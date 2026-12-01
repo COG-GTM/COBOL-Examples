@@ -62,9 +62,12 @@ Full command line args: {{ commandLine() }}
 export class ReadCommandArgs {
   private readonly router = inject(Router);
   /** Bound from the ?args= query parameter via withComponentInputBinding. */
-  readonly args = input<string | undefined>();
+  readonly args = input<string | string[] | undefined>();
 
-  protected readonly commandLine = computed(() => this.args() ?? '');
+  protected readonly commandLine = computed(() => {
+    const args = this.args();
+    return Array.isArray(args) ? args.join(' ') : (args ?? '');
+  });
   protected readonly argv = computed(() => splitCommandLine(this.commandLine()));
   protected readonly hasTestFlag = computed(() => tallyAll(this.commandLine(), '--test') > 0);
 
