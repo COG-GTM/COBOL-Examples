@@ -1,0 +1,126 @@
+:root {
+  --surface-dark: #1f2933;
+  --accent: #4fd1c5;
+  --border: #d9e2ec;
+  --muted: #627d98;
+  --ok: #1d7a46;
+  --bad: #b42318;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: #102a43;
+  background: #f5f7fa;
+}
+body {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  margin: 1rem 0 0.5rem;
+}
+a {
+  color: #1c64d6;
+}
+.card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+  margin-bottom: 0.75rem;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+label.inline {
+  flex-direction: row;
+  align-items: center;
+}
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+input:not([type='checkbox']),
+select,
+textarea {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: #102a43;
+}
+textarea,
+pre,
+code,
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+button {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid #1c64d6;
+  background: #1c64d6;
+  color: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+}
+button.secondary {
+  background: #fff;
+  color: #1c64d6;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+pre.output {
+  background: var(--surface-dark);
+  color: #e4e7eb;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  white-space: pre;
+}
+table.data {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+}
+table.data th,
+table.data td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+}
+table.data th {
+  background: #f0f4f8;
+}
+.ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+.bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+.muted {
+  color: var(--muted);
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
