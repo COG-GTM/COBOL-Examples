@@ -12,9 +12,10 @@ import { CallMode, LinkageItems, SubAppService } from './sub-app.service';
     <app-example-page path="sub-program">
       <form class="card" [formGroup]="form">
         <p>
-          <code>SubAppService</code> is a component-provided service (a fresh run unit on each visit) standing in for the called program:
-          its fields persist between calls like WORKING-STORAGE, per-call locals behave like
-          LOCAL-STORAGE, and <code>cancel()</code> resets it like <code>CANCEL</code>.
+          <code>SubAppService</code> is a component-provided service (a fresh run unit on each
+          visit) standing in for the called program: its fields persist between calls like
+          WORKING-STORAGE, per-call locals behave like LOCAL-STORAGE, and
+          <code>cancel()</code> resets it like <code>CANCEL</code>.
         </p>
         <div class="form-row">
           <label>Value for #1 (X(10)) <input formControlName="item1" maxlength="10" /></label>
