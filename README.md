@@ -18,7 +18,7 @@ It uses standalone components, signals, reactive forms and lazy-loaded routes (n
 
 ### Running it
 
-Requires Node.js 22.22.3+ or 24.15.0+ (Angular CLI 22).
+Requires Node.js `^22.22.3`, `^24.15.0` or `>=26.0.0` (Angular CLI 22).
 
 ```bash
 cd angular-app
