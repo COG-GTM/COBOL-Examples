@@ -33,7 +33,7 @@ npx ng test       # unit tests (Vitest)
 | COBOL program | Angular route | Browser equivalent |
 | --- | --- | --- |
 | `display_test/display-test.cbl` | `/display-test` | `DISPLAY ... AT` / `LINE`/`COLUMN`, colors and `WITH BELL` on a 24x80 CSS grid |
-| `display_timing/display_timing.cbl` | `/display-timing` | Times whole-screen vs per-cell redraws with `performance.now()` |
+| `display_timing/display_timing.cbl` | `/display-timing` | Times whole-screen vs per-cell DOM updates (script time, excluding paint) with `performance.now()` |
 | `mouse/mouse_example.cbl` | `/mouse` | Pointer-event drawing grid; keys `0`-`7` pick colors, `Esc` stops |
 | `screen_size/get_screen_size.cbl` | `/screen-size` | Live viewport size in pixels and monospace lines/columns |
 | `accept/accept.cbl`, `accept/accept-secure.cbl`, `accept/accept_from.cbl` | `/accept` | Reactive-form `ACCEPT` variants (timeout, auto-skip, secure, upper) and `ACCEPT FROM` date/time |

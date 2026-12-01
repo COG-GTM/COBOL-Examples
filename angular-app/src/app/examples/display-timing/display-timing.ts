@@ -1,4 +1,4 @@
-import { Component, ElementRef, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { ExamplePage } from '../../shared/example-page';
 import { summarize, TimingSummary } from '../../lib/timing';
@@ -107,6 +107,12 @@ export class DisplayTiming {
   private readonly wholeScreen = viewChild.required<ElementRef<HTMLPreElement>>('wholeScreen');
   private readonly cellScreen = viewChild.required<ElementRef<HTMLDivElement>>('cellScreen');
 
+  private destroyed = false;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => (this.destroyed = true));
+  }
+
   async start(): Promise<void> {
     this.running.set(true);
     this.results.set([]);
@@ -137,6 +143,7 @@ export class DisplayTiming {
       for (let run = 1; run <= TIMES_TO_RUN; run++) {
         this.status.set(`${strategy.name}: run ${run} of ${TIMES_TO_RUN}`);
         await nextFrame();
+        if (this.destroyed) return;
         const startTime = performance.now();
         for (let refresh = 0; refresh < REFRESHES_PER_RUN; refresh++) {
           strategy.paint(refresh % 2 ? '@' : '#');
