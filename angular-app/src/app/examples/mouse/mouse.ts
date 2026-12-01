@@ -69,7 +69,7 @@ export const CANVAS_COLUMNS = 80;
       cursor: crosshair;
       width: max-content;
       max-width: 100%;
-      overflow: hidden;
+      overflow: auto;
     }
     .swatch {
       display: inline-block;
@@ -111,6 +111,9 @@ export class MouseExample {
 
   @HostListener('window:keydown', ['$event'])
   onKey(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (event.ctrlKey || event.metaKey || event.altKey || target?.closest('input, textarea'))
+      return;
     if (/^[0-9]$/.test(event.key)) {
       this.drawColor.set(Math.min(Number(event.key), 7));
     } else if (event.key === 'Escape') {
