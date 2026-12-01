@@ -35,11 +35,23 @@ export function numval(value: string): number | null {
 /** Splits a command line into arguments, honouring single and double quotes. */
 export function splitCommandLine(commandLine: string): string[] {
   const args: string[] = [];
-  const pattern = /"([^"]*)"|'([^']*)'|(\S+)/g;
-  let match: RegExpExecArray | null;
-  while ((match = pattern.exec(commandLine)) !== null) {
-    args.push(match[1] ?? match[2] ?? match[3]);
+  let current: string | null = null;
+  let quote: string | null = null;
+  for (const ch of commandLine) {
+    if (quote) {
+      if (ch === quote) quote = null;
+      else current += ch;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+      current ??= '';
+    } else if (/\s/.test(ch)) {
+      if (current !== null) args.push(current);
+      current = null;
+    } else {
+      current = (current ?? '') + ch;
+    }
   }
+  if (current !== null) args.push(current);
   return args;
 }
 
