@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ExamplePage } from '../../shared/example-page';
-import { jsonGenerate } from '../../lib/generate';
+import { byteLength, jsonGenerate } from '../../lib/generate';
 import { DEFAULT_WS_RECORD, toWsRecord } from '../record-form';
 
 @Component({
@@ -23,7 +23,7 @@ import { DEFAULT_WS_RECORD, toWsRecord } from '../record-form';
       <div class="card">
         <p class="ok">JSON document successfully generated.</p>
         <pre class="output" data-testid="json-output">{{ json() }}</pre>
-        <p>JSON output character count: {{ json().length }}</p>
+        <p>JSON output character count: {{ byteLength(json()) }}</p>
         <h3>Pretty-printed</h3>
         <pre class="output">{{ pretty() }}</pre>
       </div>
@@ -31,6 +31,7 @@ import { DEFAULT_WS_RECORD, toWsRecord } from '../record-form';
   `,
 })
 export class JsonGenerate {
+  protected readonly byteLength = byteLength;
   protected readonly form = inject(NonNullableFormBuilder).group({ ...DEFAULT_WS_RECORD });
   private readonly values = toSignal(this.form.valueChanges, { initialValue: DEFAULT_WS_RECORD });
   protected readonly json = computed(() =>

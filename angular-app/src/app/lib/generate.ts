@@ -11,6 +11,9 @@ export interface CobolRecord {
   fields: RecordField[];
 }
 
+/** Size in bytes of the UTF-8 encoded output, as reported by COUNT IN. */
+export const byteLength = (value: string) => new TextEncoder().encode(value).length;
+
 const fieldName = (field: RecordField) => field.nameOverride ?? field.cobolName;
 
 /** JSON GENERATE: trailing spaces are removed; an all-space value keeps one space. */
@@ -39,7 +42,7 @@ export function escapeXml(value: string): string {
 /** XML GENERATE with optional declaration, attribute fields and SUPPRESS WHEN SPACES. */
 export function xmlGenerate(record: CobolRecord, options: XmlGenerateOptions = {}): string {
   const included = record.fields.filter(
-    (f) => !(options.suppressWhenSpaces && f.value.trim() === ''),
+    (f) => !(options.suppressWhenSpaces && /^ *$/.test(f.value)),
   );
   const attributes = included
     .filter((f) => f.attribute)

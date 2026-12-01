@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ExamplePage } from '../../shared/example-page';
-import { xmlGenerate } from '../../lib/generate';
+import { byteLength, xmlGenerate } from '../../lib/generate';
 import { DEFAULT_WS_RECORD, toWsRecord } from '../record-form';
 
 const DEFAULTS = {
@@ -43,12 +43,13 @@ const DEFAULTS = {
       <div class="card">
         <p class="ok">XML document successfully generated.</p>
         <pre class="output" data-testid="xml-output">{{ xml() }}</pre>
-        <p>XML output character count: {{ xml().length }}</p>
+        <p>XML output character count: {{ byteLength(xml()) }}</p>
       </div>
     </app-example-page>
   `,
 })
 export class XmlGenerate {
+  protected readonly byteLength = byteLength;
   protected readonly form = inject(NonNullableFormBuilder).group({ ...DEFAULTS });
   private readonly values = toSignal(this.form.valueChanges, { initialValue: DEFAULTS });
   protected readonly xml = computed(() => {
