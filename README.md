@@ -50,4 +50,4 @@ npx ng test       # unit tests (Vitest)
 | `xml_generate/xml_generate.cbl` | `/xml-generate` | `XML GENERATE` with declaration, attributes and `SUPPRESS WHEN SPACES` |
 | `sql/sql_example.cbl` (+ `generated_sql_ex.cbl`, `create_test_db.sql`) | `/sql` | Not ported: a note that it needs a PostgreSQL backend (no database layer is faked) |
 | `redifines/redefines.cbl` | `/redefines` | Discriminated union plus one `ArrayBuffer` read as text and as a float64 (`COMP-2`) |
-| `sub_program/main_app.cbl`, `sub_program/sub.cbl` | `/sub-program` | Root service for `CALL BY CONTENT`/`BY REFERENCE`, persistent `WORKING-STORAGE`, `CANCEL` |
+| `sub_program/main_app.cbl`, `sub_program/sub.cbl` | `/sub-program` | Component-scoped service (one run unit per visit) for `CALL BY CONTENT`/`BY REFERENCE`, persistent `WORKING-STORAGE`, `CANCEL` |

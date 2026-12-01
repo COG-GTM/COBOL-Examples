@@ -16,7 +16,7 @@ const blank = () => ({ item1: picX('', 10), item2: picX('', 10) });
  * WORKING-STORAGE (kept between calls until CANCEL); locals created inside
  * call() play the role of LOCAL-STORAGE (fresh on every call).
  */
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class SubAppService {
   private workingStorage = blank();
 

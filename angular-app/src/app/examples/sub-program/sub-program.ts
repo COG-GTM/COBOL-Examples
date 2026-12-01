@@ -7,11 +7,12 @@ import { CallMode, LinkageItems, SubAppService } from './sub-app.service';
 @Component({
   selector: 'app-sub-program',
   imports: [ExamplePage, ReactiveFormsModule],
+  providers: [SubAppService],
   template: `
     <app-example-page path="sub-program">
       <form class="card" [formGroup]="form">
         <p>
-          <code>SubAppService</code> is a root-provided service standing in for the called program:
+          <code>SubAppService</code> is a component-provided service (a fresh run unit on each visit) standing in for the called program:
           its fields persist between calls like WORKING-STORAGE, per-call locals behave like
           LOCAL-STORAGE, and <code>cancel()</code> resets it like <code>CANCEL</code>.
         </p>
