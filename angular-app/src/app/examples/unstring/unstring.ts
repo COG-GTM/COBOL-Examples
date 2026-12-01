@@ -6,11 +6,13 @@ import { unstring } from '../../lib/unstring';
 import { showSpaces } from '../../lib/pic';
 import { unstringExamples } from './unstring-examples';
 
-/** Parses "SPACE, |, <" into delimiter strings. */
+const DELIMITER_KEYWORDS: Record<string, string> = { SPACE: ' ', COMMA: ',' };
+
+/** Parses "COMMA, |, SPACE" into delimiter strings. */
 export function parseDelimiters(text: string): string[] {
   return text
     .split(',')
-    .map((d) => (d.trim().toUpperCase() === 'SPACE' ? ' ' : d.trim()))
+    .map((d) => DELIMITER_KEYWORDS[d.trim().toUpperCase()] ?? d.trim())
     .filter((d) => d.length > 0);
 }
 
@@ -24,7 +26,8 @@ export function parseDelimiters(text: string): string[] {
         <div class="form-row">
           <label class="grow">Source string <input formControlName="source" class="mono" /></label>
           <label
-            >Delimiters (comma separated, SPACE for " ") <input formControlName="delimiters"
+            >Delimiters (comma separated; SPACE, COMMA keywords)
+            <input formControlName="delimiters"
           /></label>
           <label class="inline"
             ><input type="checkbox" formControlName="all" /> DELIMITED BY ALL</label
@@ -99,11 +102,11 @@ export class Unstring {
   protected readonly examples = unstringExamples();
   protected readonly form = inject(NonNullableFormBuilder).group({
     source: ['alpha,beta||gamma delta'],
-    delimiters: [',, |, SPACE'],
+    delimiters: ['COMMA, |, SPACE'],
     all: [true],
     fields: [4, [Validators.required, Validators.min(1), Validators.max(20)]],
     length: [8, [Validators.required, Validators.min(1), Validators.max(50)]],
-    pointer: [1, [Validators.required, Validators.min(1)]],
+    pointer: [1, [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]],
   });
   private readonly value = toSignal(this.form.valueChanges, {
     initialValue: this.form.getRawValue(),
