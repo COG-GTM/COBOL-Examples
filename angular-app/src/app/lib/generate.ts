@@ -13,10 +13,11 @@ export interface CobolRecord {
 
 const fieldName = (field: RecordField) => field.nameOverride ?? field.cobolName;
 
-/** JSON GENERATE: trailing spaces are removed from alphanumeric values. */
+/** JSON GENERATE: trailing spaces are removed; an all-space value keeps one space. */
 export function jsonGenerate(record: CobolRecord): string {
   const body: Record<string, string> = {};
-  for (const field of record.fields) body[fieldName(field)] = field.value.replace(/ +$/, '');
+  for (const field of record.fields)
+    body[fieldName(field)] = field.value.replace(/ +$/, '') || field.value.slice(0, 1);
   return JSON.stringify({ [record.name]: body });
 }
 
