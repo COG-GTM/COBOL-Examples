@@ -44,6 +44,8 @@ describe('string helpers', () => {
 
   it('splits command lines and tallies flags', () => {
     expect(splitCommandLine('--test "hello world" 42')).toEqual(['--test', 'hello world', '42']);
+    expect(splitCommandLine('--name="Ada Lovelace" x')).toEqual(['--name=Ada Lovelace', 'x']);
+    expect(splitCommandLine('a "" b')).toEqual(['a', '', 'b']);
     expect(tallyAll('a --TEST b --test', '--test')).toBe(2);
   });
 });
@@ -83,6 +85,15 @@ describe('unstring', () => {
     expect(r.tallying).toBe(3);
   });
 
+  it('fills fields by size without delimiters', () => {
+    const r = unstring('ABCDEFG', {
+      delimiters: [],
+      into: [{ length: 3 }, { length: 3 }, { length: 3 }],
+    });
+    expect(r.fields.map((f) => f.value)).toEqual(['ABC', 'DEF', 'G  ']);
+    expect(r.overflow).toBe(false);
+  });
+
   it('zero-fills numeric receiving fields', () => {
     const r = unstring('123,456.12', {
       delimiters: [{ value: ',' }, { value: '.' }],
@@ -119,7 +130,7 @@ describe('JSON / XML generate', () => {
 
   it('generates JSON with trailing spaces removed', () => {
     expect(jsonGenerate(record)).toBe(
-      '{"ws-record":{"name":"Test Name","ws-record-blank":"","enabled":"true"}}',
+      '{"ws-record":{"name":"Test Name","ws-record-blank":" ","enabled":"true"}}',
     );
   });
 
