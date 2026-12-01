@@ -23,7 +23,7 @@ import { DEFAULT_WS_RECORD, toWsRecord } from '../record-form';
       <div class="card">
         <p class="ok">JSON document successfully generated.</p>
         <pre class="output" data-testid="json-output">{{ json() }}</pre>
-        <p>JSON output character count: {{ byteLength(json()) }}</p>
+        <p>JSON output character count (COUNT IN, UTF-8 bytes): {{ byteLength(json()) }}</p>
         <h3>Pretty-printed</h3>
         <pre class="output">{{ pretty() }}</pre>
       </div>

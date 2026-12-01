@@ -43,7 +43,7 @@ const DEFAULTS = {
       <div class="card">
         <p class="ok">XML document successfully generated.</p>
         <pre class="output" data-testid="xml-output">{{ xml() }}</pre>
-        <p>XML output character count: {{ byteLength(xml()) }}</p>
+        <p>XML output character count (COUNT IN, UTF-8 bytes): {{ byteLength(xml()) }}</p>
       </div>
     </app-example-page>
   `,
