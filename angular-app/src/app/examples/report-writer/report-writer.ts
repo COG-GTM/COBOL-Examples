@@ -33,10 +33,14 @@ export const SAMPLE_INPUT = Array.from({ length: 7 }, () => '003345Test Name2   
 
       @for (page of pages(); track page.pageNumber) {
         <div class="card report-page">
-          <div class="report-heading">
-            <h2>Customer Order Report</h2>
-            <span>PAGE {{ page.pageNumber }}</span>
-          </div>
+          @if (page.pageNumber === 1) {
+            <div class="report-heading">
+              <h2>Customer Order Report</h2>
+              <span>PAGE {{ page.pageNumber }}</span>
+            </div>
+          } @else {
+            <p class="muted">Page {{ page.pageNumber }} (report heading prints on page 1 only)</p>
+          }
           <table class="data">
             <thead>
               <tr>

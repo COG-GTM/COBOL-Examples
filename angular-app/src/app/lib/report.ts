@@ -54,8 +54,11 @@ function placeAt(line: string, column: number, text: string): string {
 /** Renders one page as plain text using the same column positions as the report section. */
 export function renderPageText(page: ReportPage): string {
   const lines: string[] = [];
-  lines.push(placeAt('', 44, 'Customer Order Report'));
-  lines.push(placeAt(placeAt('', 100, 'PAGE'), 105, picZ9(page.pageNumber, 3)));
+  // TYPE REPORT HEADING: printed once, at the top of the first page.
+  if (page.pageNumber === 1) {
+    lines.push(placeAt('', 44, 'Customer Order Report'));
+    lines.push(placeAt(placeAt('', 100, 'PAGE'), 105, picZ9(page.pageNumber, 3)));
+  }
   while (lines.length < REPORT_LAYOUT.firstDetail - 1) lines.push('');
   for (const row of page.rows) {
     let line = placeAt('', 4, picNine(row.studentId, 6));
