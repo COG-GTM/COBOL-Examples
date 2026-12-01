@@ -2,7 +2,7 @@ import { compBytes, picNine, picX, picXJustifiedRight, picZ9 } from './pic';
 import { cobolTrim, isNumericClass, numval, splitCommandLine, tallyAll } from './strings';
 import { unstring } from './unstring';
 import { ascending, binarySearch, mergeSort, mergeTwo, sequentialSearch } from './sorting';
-import { jsonGenerate, xmlGenerate } from './generate';
+import { byteLength, jsonGenerate, xmlGenerate } from './generate';
 import { paginate, parseStudentRecords, renderPageText, DETAIL_LINES_PER_PAGE } from './report';
 import { SharedStorage } from './storage';
 import { acceptFromValues } from './accept-from';
@@ -46,6 +46,7 @@ describe('string helpers', () => {
     expect(splitCommandLine('--test "hello world" 42')).toEqual(['--test', 'hello world', '42']);
     expect(splitCommandLine('--name="Ada Lovelace" x')).toEqual(['--name=Ada Lovelace', 'x']);
     expect(splitCommandLine('a "" b')).toEqual(['a', '', 'b']);
+    expect(splitCommandLine("O'Connor 42")).toEqual(["O'Connor", '42']);
     expect(tallyAll('a --TEST b --test', '--test')).toBe(2);
   });
 });
@@ -134,6 +135,12 @@ describe('JSON / XML generate', () => {
     );
   });
 
+  it('suppresses only ordinary spaces and counts UTF-8 bytes', () => {
+    const nbsp = { name: 'r', fields: [{ cobolName: 'f', value: '\u00a0 ' }] };
+    expect(xmlGenerate(nbsp, { suppressWhenSpaces: true })).toContain('<f>');
+    expect(byteLength('José')).toBe(5);
+  });
+
   it('generates XML with declaration, attributes and suppression', () => {
     expect(xmlGenerate(record, { xmlDeclaration: true, suppressWhenSpaces: true })).toBe(
       '<?xml version="1.0" encoding="UTF-8"?><ws-record enabled="true"><name>Test Name</name></ws-record>',
@@ -153,6 +160,9 @@ describe('report writer', () => {
     expect(text[0].indexOf('Customer Order Report')).toBe(43);
     expect(text[1].indexOf('PAGE')).toBe(99);
     expect(text[5]).toBe('   003345     Test Name2               PHY   12');
+    const page2 = renderPageText(paginate(many)[1]).split('\n');
+    expect(page2[0]).toBe('');
+    expect(page2[5]).toBe(text[5]);
   });
 });
 
