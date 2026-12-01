@@ -174,6 +174,8 @@ describe('shared storage', () => {
     storage.writeText(0, 10, 'ABC123');
     expect(storage.readText(0, 10)).toBe('ABC123    ');
     expect(storage.hex(0, 3)).toEqual(['41', '42', '43']);
+    storage.writeText(0, 10, 'Ł');
+    expect(storage.hex(0, 3)).toEqual(['C5', '81', '20']);
   });
 });
 

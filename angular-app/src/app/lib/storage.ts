@@ -11,10 +11,11 @@ export class SharedStorage {
     this.view = new DataView(this.bytes.buffer);
   }
 
-  /** MOVE to a PIC X field at offset: space-padded / truncated. */
+  /** MOVE to a PIC X field at offset: UTF-8 encoded, space-padded / truncated to the byte length. */
   writeText(offset: number, length: number, value: string): void {
+    const encoded = new TextEncoder().encode(value);
     for (let i = 0; i < length; i++) {
-      this.bytes[offset + i] = i < value.length ? value.charCodeAt(i) & 0xff : 0x20;
+      this.bytes[offset + i] = i < encoded.length ? encoded[i] : 0x20;
     }
   }
 
