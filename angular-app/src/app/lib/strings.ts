@@ -33,16 +33,18 @@ export function numval(value: string): number | null {
 }
 
 /** Splits a command line into arguments, honouring single and double quotes. */
-export function splitCommandLine(commandLine: string): string[] {
+export function splitCommandLine(commandLine: string, literalQuotes = new Set<number>()): string[] {
   const args: string[] = [];
+  let quoteAt = -1;
   let current: string | null = null;
   let quote: string | null = null;
-  for (const ch of commandLine) {
+  for (const [i, ch] of [...commandLine].entries()) {
     if (quote) {
       if (ch === quote) quote = null;
       else current += ch;
-    } else if (ch === '"' || ch === "'") {
+    } else if ((ch === '"' || ch === "'") && !literalQuotes.has(i)) {
       quote = ch;
+      quoteAt = i;
       current ??= '';
     } else if (/\s/.test(ch)) {
       if (current !== null) args.push(current);
@@ -51,6 +53,8 @@ export function splitCommandLine(commandLine: string): string[] {
       current = (current ?? '') + ch;
     }
   }
+  // An unmatched quote is kept as a literal character (e.g. O'Connor).
+  if (quote) return splitCommandLine(commandLine, new Set([...literalQuotes, quoteAt]));
   if (current !== null) args.push(current);
   return args;
 }
