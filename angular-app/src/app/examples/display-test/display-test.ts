@@ -15,6 +15,8 @@ export interface ScreenText {
   bell?: boolean;
 }
 
+const INTEGER = Validators.pattern(/^\d+$/);
+
 export const SCREEN_LINES = 24;
 export const SCREEN_COLUMNS = 80;
 
@@ -125,8 +127,8 @@ export class DisplayTest {
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     text: ['hello angular', Validators.required],
-    line: [12, [Validators.required, Validators.min(1), Validators.max(SCREEN_LINES)]],
-    column: [5, [Validators.required, Validators.min(1), Validators.max(SCREEN_COLUMNS)]],
+    line: [12, [Validators.required, Validators.min(1), Validators.max(SCREEN_LINES), INTEGER]],
+    column: [5, [Validators.required, Validators.min(1), Validators.max(SCREEN_COLUMNS), INTEGER]],
     foreground: [7],
     background: [1],
   });
