@@ -56,10 +56,11 @@ export function unstring(source: string, options: UnstringOptions): UnstringResu
   for (const target of options.into) {
     if (pos >= source.length) break;
 
-    let matchAt = source.length;
+    const delimiters = options.delimiters.filter((d) => d.value);
+    let matchAt = delimiters.length ? source.length : Math.min(pos + target.length, source.length);
     let matched: UnstringDelimiter | undefined;
-    for (let i = pos; i < source.length && !matched; i++) {
-      matched = options.delimiters.find((d) => d.value && source.startsWith(d.value, i));
+    for (let i = pos; i < source.length && delimiters.length && !matched; i++) {
+      matched = delimiters.find((d) => source.startsWith(d.value, i));
       if (matched) matchAt = i;
     }
 
