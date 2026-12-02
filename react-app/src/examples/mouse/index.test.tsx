@@ -54,4 +54,13 @@ describe('mouse page', () => {
     expect(cell(4, 4).className).toContain('bg-1')
     expect(cell(8, 8).className).not.toContain('bg-1')
   })
+
+  it('releases the implicit touch capture so a drag reaches the cells under the finger', () => {
+    render(<Page />, { wrapper: MemoryRouter })
+    const start = cell(5, 3)
+    const releasePointerCapture = vi.fn()
+    Object.assign(start, { hasPointerCapture: () => true, releasePointerCapture })
+    fireEvent.pointerDown(start, { button: 0, pointerId: 7 })
+    expect(releasePointerCapture).toHaveBeenCalledWith(7)
+  })
 })
