@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import ExamplePage from '../../components/ExamplePage.tsx'
 import { beep } from '../../cobol/beep.ts'
+import { isExitKey } from '../../cobol/keys.ts'
 import ScreenView from '../../cobol/ScreenView.tsx'
 import { runDisplayTest, STATEMENTS } from './logic.ts'
 
@@ -64,7 +65,7 @@ export default function Page() {
           screen={runDisplayTest({ executed, fill: fill ? '.' : undefined })}
           label="Terminal"
           tabIndex={finished ? 0 : undefined}
-          onKeyDown={finished ? () => setEnded(true) : undefined}
+          onKeyDown={finished ? (e) => isExitKey(e) && setEnded(true) : undefined}
         />
       )}
       <p className="screen-note">

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import ExamplePage from '../../components/ExamplePage.tsx'
+import { isExitKey } from '../../cobol/keys.ts'
 import ScreenView from '../../cobol/ScreenView.tsx'
 import {
   methodForRead,
@@ -118,7 +119,7 @@ export default function Page() {
           label="Terminal"
           tabIndex={0}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' || state.done) enter()
+            if (e.key === 'Enter' || (state.done && isExitKey(e))) enter()
           }}
         />
       )}

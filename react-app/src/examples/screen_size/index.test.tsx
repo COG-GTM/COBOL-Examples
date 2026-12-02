@@ -35,6 +35,11 @@ describe('screen_size page', () => {
     await user.click(enter)
     expect(terminalRows()[8]).toBe('Done.')
 
+    screen.getByRole('group', { name: 'Terminal' }).focus()
+    await user.keyboard('{Shift}')
+    await user.tab()
+    expect(screen.getByRole('group', { name: 'Terminal' })).toBeInTheDocument()
+
     await user.click(screen.getByRole('button', { name: 'Press a key to exit' }))
     expect(screen.queryByRole('group', { name: 'Terminal' })).not.toBeInTheDocument()
     expect(screen.getByText('The program has ended.')).toBeInTheDocument()
