@@ -1,0 +1,7 @@
+Search value: %tester%                                          
+Length: +00008
+ 
+ACCOUNTS:
+ 
+ ID   | First    | Last     | Phone      | Address                | Enabled 
+------|----------|----------|------------|------------------------|---------
