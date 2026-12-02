@@ -33,3 +33,7 @@ it('truncates each field to its PIC X size', () => {
 it('escapes control characters', () => {
   expect(generateJson({ ...DEFAULT_RECORD, name: 'a\tb\u0001' })).toContain('"name":"a\\tb\\u0001"')
 })
+
+it('trims padding after content that ends in a line separator', () => {
+  expect(generateJson({ ...DEFAULT_RECORD, name: 'a\u2028' })).toContain('"name":"a\u2028"')
+})
