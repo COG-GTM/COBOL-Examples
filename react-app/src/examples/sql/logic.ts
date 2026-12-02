@@ -139,9 +139,11 @@ export const MENU: readonly string[] = [
 
 export type MenuAction = { choice: '1' | '2' } | { choice: '3'; search: string } | { choice: '4' }
 
+export const SEARCH_AGAIN_PROMPT = 'Search again? (Y/[N]) '
+
 /**
  * Console lines for one pass through the main menu, starting with the echoed "Selection:" prompt.
- * A query answers "N" to "Search again?", returning to the menu like the program does.
+ * A query stops at the "Search again?" prompt; answer it with answerSearchAgain.
  */
 export function runMenuChoice(accounts: readonly Account[], action: MenuAction): string[] {
   const selection = `Selection: ${action.choice}`
@@ -150,23 +152,34 @@ export function runMenuChoice(accounts: readonly Account[], action: MenuAction):
       return [selection, ...displayAccountResults(fetchAllAccounts(accounts)), ...MENU]
     case '2':
       return [selection, ...displayAccountResults(fetchDisabledAccounts(accounts)), ...MENU]
-    case '3': {
-      const value = buildSearchValue(action.search)
-      return [
-        selection,
-        ' ',
-        `Enter search value: ${action.search}`,
-        `Search value: ${value.text}`,
-        `Length: ${displaySignedBinary(value.length)}`,
-        ...displayAccountResults(fetchQueryAccounts(accounts, value.text.slice(0, value.length))),
-        ' ',
-        'Search again? (Y/[N]) N',
-        ...MENU,
-      ]
-    }
+    case '3':
+      return [selection, ...runQuery(accounts, action.search)]
     case '4':
       return [selection, 'Disconnected.', ' ']
   }
+}
+
+/** One pass of the query-accounts loop, ending at the "Search again?" prompt. */
+function runQuery(accounts: readonly Account[], search: string): string[] {
+  const value = buildSearchValue(search)
+  return [
+    ' ',
+    `Enter search value: ${search}`,
+    `Search value: ${value.text}`,
+    `Length: ${displaySignedBinary(value.length)}`,
+    ...displayAccountResults(fetchQueryAccounts(accounts, value.text.slice(0, value.length))),
+    ' ',
+    SEARCH_AGAIN_PROMPT,
+  ]
+}
+
+/**
+ * Console lines that replace the pending "Search again?" prompt: Y loops back to "Enter search
+ * value:" with `search`, N leaves query-accounts and shows the main menu.
+ */
+export function answerSearchAgain(accounts: readonly Account[], answer: 'Y' | 'N', search: string): string[] {
+  const echoed = `${SEARCH_AGAIN_PROMPT}${answer}`
+  return answer === 'Y' ? [echoed, ...runQuery(accounts, search)] : [echoed, ...MENU]
 }
 
 /** Lines shown when the program starts and connects, ending at the first menu. */

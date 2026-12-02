@@ -44,6 +44,16 @@ describe('SQL example page', () => {
     await user.click(screen.getByRole('button', { name: '3) Query accounts' }))
     expect(log()).toContain('Length: +00006')
     expect(log()).toContain('00012 | Ann      | Lake     | 1555550221 | 112 Lake St, Nowhere   | Y')
+
+    const againSearch = screen.getByLabelText('Search value')
+    await user.clear(againSearch)
+    await user.type(againSearch, 'Sea')
+    await user.click(screen.getByRole('button', { name: 'Y) Search again' }))
+    expect(log()).toContain('Search again? (Y/[N]) Y')
+    expect(log()).toContain('00008 | Jane     |')
+    await user.click(screen.getByRole('button', { name: 'N) Back to menu' }))
+    expect(log()).toContain('Search again? (Y/[N]) N')
+    expect(screen.getByRole('button', { name: '1) Display all accounts' })).toBeInTheDocument()
   })
 
   it('disconnects on exit and can run again', async () => {

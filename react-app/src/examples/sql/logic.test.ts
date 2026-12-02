@@ -1,5 +1,6 @@
 import {
   SEED_ACCOUNTS,
+  answerSearchAgain,
   buildSearchValue,
   displayAccountResults,
   displaySignedBinary,
@@ -131,7 +132,7 @@ describe('menu', () => {
     ])
   })
 
-  it('runs a query and returns to the menu', () => {
+  it('runs a query and stops at the search-again prompt', () => {
     const lines = runMenuChoice(SEED_ACCOUNTS, { choice: '3', search: 'Tester1' })
     expect(lines.slice(0, 5)).toEqual([
       'Selection: 3',
@@ -142,8 +143,17 @@ describe('menu', () => {
     ])
     expect(lines).toContain(ROWS[1])
     expect(lines).toContain(ROWS[10])
-    expect(lines).toContain('Search again? (Y/[N]) N')
-    expect(lines.at(-1)).toBe('4) Exit')
+    expect(lines.at(-1)).toBe('Search again? (Y/[N]) ')
+  })
+
+  it('searches again on Y and returns to the menu on N', () => {
+    const again = answerSearchAgain(SEED_ACCOUNTS, 'Y', 'Sea')
+    expect(again.slice(0, 3)).toEqual(['Search again? (Y/[N]) Y', ' ', 'Enter search value: Sea'])
+    expect(again).toContain(ROWS[7])
+    expect(again.at(-1)).toBe('Search again? (Y/[N]) ')
+    const back = answerSearchAgain(SEED_ACCOUNTS, 'N', 'Sea')
+    expect(back[0]).toBe('Search again? (Y/[N]) N')
+    expect(back.at(-1)).toBe('4) Exit')
   })
 
   it('disconnects on exit', () => {

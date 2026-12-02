@@ -3,6 +3,7 @@ import Console from '../../components/Console.tsx'
 import ExamplePage from '../../components/ExamplePage.tsx'
 import {
   SEED_ACCOUNTS,
+  answerSearchAgain,
   insertAccount,
   runMenuChoice,
   setEnabled,
@@ -27,17 +28,30 @@ export default function Page() {
   const [draft, setDraft] = useState<NewAccount>(EMPTY_ROW)
   const [search, setSearch] = useState('Tester1')
   const [lines, setLines] = useState(startProgram)
-  const [running, setRunning] = useState(true)
+  const [mode, setMode] = useState<'menu' | 'search-again' | 'exited'>('menu')
 
   const run = (action: MenuAction) => {
     setLines((previous) => [...previous, ...runMenuChoice(accounts, action)])
-    if (action.choice === '4') setRunning(false)
+    if (action.choice === '3') setMode('search-again')
+    if (action.choice === '4') setMode('exited')
+  }
+
+  const answer = (choice: 'Y' | 'N') => {
+    setLines((previous) => [...previous.slice(0, -1), ...answerSearchAgain(accounts, choice, search)])
+    if (choice === 'N') setMode('menu')
   }
 
   const restart = () => {
     setLines(startProgram())
-    setRunning(true)
+    setMode('menu')
   }
+
+  const searchField = (
+    <label className="field">
+      Search value
+      <input value={search} maxLength={48} onChange={(e) => setSearch(e.target.value)} />
+    </label>
+  )
 
   const insert = (event: FormEvent) => {
     event.preventDefault()
@@ -122,7 +136,7 @@ export default function Page() {
       </form>
 
       <h3 className="sql-section-title">Program menu</h3>
-      {running ? (
+      {mode === 'menu' && (
         <div className="sql-menu" role="group" aria-label="Menu">
           <button type="button" onClick={() => run({ choice: '1' })}>
             1) Display all accounts
@@ -130,10 +144,7 @@ export default function Page() {
           <button type="button" onClick={() => run({ choice: '2' })}>
             2) Display disabled accounts
           </button>
-          <label className="field">
-            Search value
-            <input value={search} maxLength={48} onChange={(e) => setSearch(e.target.value)} />
-          </label>
+          {searchField}
           <button type="button" onClick={() => run({ choice: '3', search })}>
             3) Query accounts
           </button>
@@ -141,7 +152,19 @@ export default function Page() {
             4) Exit
           </button>
         </div>
-      ) : (
+      )}
+      {mode === 'search-again' && (
+        <div className="sql-menu" role="group" aria-label="Search again?">
+          {searchField}
+          <button type="button" onClick={() => answer('Y')}>
+            Y) Search again
+          </button>
+          <button type="button" onClick={() => answer('N')}>
+            N) Back to menu
+          </button>
+        </div>
+      )}
+      {mode === 'exited' && (
         <div className="sql-menu">
           <button type="button" onClick={restart}>
             Run again
