@@ -46,7 +46,7 @@ async fn the_accept_form_runs_the_program(app: Application) {
 
     app.post("/examples/accept")
         .form([
-            ("simple", "a value longer than sixteen"),
+            ("simple", "  two spaces in front"),
             ("timeout", ""),
             ("auto_skip", "1234567890123456"),
             ("no_echo", "hidden"),
@@ -54,8 +54,8 @@ async fn the_accept_form_runs_the_program(app: Application) {
         ])
         .await
         .assert_ok()
-        .assert_see("Simple accept. Enter a value: a value longer than sixteen")
-        .assert_see("You entered: a value longer t")
+        .assert_see("Simple accept. Enter a value:   two spaces in front")
+        .assert_see("You entered:   two spaces in ")
         .assert_see("TEST ME")
         .assert_see(accept_secure_exit());
 }
