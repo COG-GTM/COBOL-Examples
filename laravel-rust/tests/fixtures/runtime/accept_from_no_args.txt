@@ -1,0 +1,22 @@
+ 
+ACCEPT... FROM... Example Program
+---------------------------------
+Pass command line parameters to demo that feature
+ 
+accept from command-line:                                                   
+accept from argument-number: 000000000                                         
+Before environment setting set:
+accept from environment:                                                   
+accept from exception status: 000001537                                         
+After environment setting set:
+accept from environment: NOW SET!                                          
+accept from date: 240229                                            
+accept from date yyyymmdd: 20240229                                          
+accept from day: 24060                                             
+accept from day yyyyddd: 2024060                                           
+accept from time: 13050972                                          
+accept from day-of-week: 4                                                 
+accept from user name: ubuntu                                            
+Enter value: typed
+accept from console: typed                                             
+Press enter to enter screen mode.

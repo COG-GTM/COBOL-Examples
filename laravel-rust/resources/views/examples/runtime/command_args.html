@@ -1,0 +1,16 @@
+{% extends "layouts.app" %}
+
+{% block title %}{{ example.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }} <a href="/examples/{{ example.slug }}/source">Read the COBOL source</a>.</p>
+<form method="get">
+    <label>Command line <input name="args" value="{{ command_line }}" placeholder="hello --test &quot;two words&quot;"></label>
+    <button>Run</button>
+</form>
+<h2>read_cmd_line_args.cbl</h2>
+<pre>{{ full }}</pre>
+<h2>read_specific_cmd_line_args.cbl</h2>
+<pre>{{ each }}</pre>
+{% endblock %}

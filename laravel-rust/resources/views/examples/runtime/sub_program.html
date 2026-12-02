@@ -1,0 +1,15 @@
+{% extends "layouts.app" %}
+
+{% block title %}{{ example.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }} <a href="/examples/{{ example.slug }}/source">Read the COBOL source</a>.</p>
+<form method="get">
+    <label>Value #1 <input name="first" value="{{ first }}"></label>
+    <label>Value #2 <input name="second" value="{{ second }}"></label>
+    <button>Run</button>
+</form>
+<h2>Output</h2>
+<pre>{{ output }}</pre>
+{% endblock %}
