@@ -1,0 +1,3 @@
+(plain) Enter a value:   42       is not numeric.
+(right justify, zero fill) Enter another value: 00000004 2 is not numeric.
+(trim) Enter a third value:  is numeric!
