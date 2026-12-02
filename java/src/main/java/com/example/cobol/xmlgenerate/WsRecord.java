@@ -77,7 +77,7 @@ public final class WsRecord {
     }
 
     static String xmlText(String field) {
-        String text = field.replaceFirst(" +$", "");
+        String text = field.replaceFirst(" +\\z", "");
         return text.isEmpty() ? null : text;
     }
 }

@@ -31,6 +31,7 @@ class XmlGenerateExampleTest {
     @Test
     void onlyTrailingSpacesAreRemoved() {
         assertEquals("a\t", WsRecord.xmlText("a\t  "));
+        assertEquals("a \n", WsRecord.xmlText("a \n  "));
         assertEquals(null, WsRecord.xmlText("    "));
     }
 
