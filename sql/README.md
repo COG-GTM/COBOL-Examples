@@ -71,7 +71,14 @@ become JDBC calls (PostgreSQL JDBC driver), so no esqlOC, unixODBC or ODBC drive
 | `SqlExample.Cursor` | `DECLARE ... CURSOR` over a `PreparedStatement` with `open` / `fetch` / `close` |
 | `AccountRecord` | `ws-sql-account-record` / `ws-account-record`: one row in the PIC sizes of the host variables |
 
-Run it against a database prepared with `create_test_db.sql`:
+Run it against a database prepared with `create_test_db.sql`. PostgreSQL rejects the script's first
+statement (`CREATE DATABASE IF NOT EXISTS`), so create the database first; psql reports that one error
+and runs the rest of the script:
+
+```
+createdb -U postgres cobol_db_example
+psql -U postgres -d cobol_db_example -f sql/create_test_db.sql
+```
 
 ```
 cd java
