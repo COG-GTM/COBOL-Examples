@@ -4,6 +4,7 @@ import static com.example.cobol.unstring.Unstring.Delimiter.all;
 import static com.example.cobol.unstring.Unstring.Delimiter.of;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.example.cobol.support.Golden;
@@ -62,5 +63,10 @@ class UnstringExampleTest {
     void dollarEditedPicture() {
         assertEquals("$123,456.12", UnstringExample.dollarEdited(12345612));
         assertEquals("$000,001.05", UnstringExample.dollarEdited(105));
+    }
+
+    @Test
+    void delimiterListIsRequired() {
+        assertThrows(IllegalArgumentException.class, () -> Unstring.unstring("ABCD", List.of(), 2));
     }
 }

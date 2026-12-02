@@ -203,7 +203,8 @@ straight after it. Receivers that the statement does not reach keep their old va
 raised in two cases: the pointer starts outside the source, or every receiver is filled and source
 characters are left.
 
-Differences: none in output. Each COBOL working-storage item is a field in `UnstringExample`, and
+Differences: none in output. `Unstring` needs at least one delimiter. An `UNSTRING` with no
+`DELIMITED BY`, which splits by receiver width, is not modelled and throws `IllegalArgumentException`. Each COBOL working-storage item is a field in `UnstringExample`, and
 PIC sizes are applied when a value is stored.
 
 `UnstringExampleTest` compares the output with `java/src/test/resources/golden/unstring/unstring.txt`.

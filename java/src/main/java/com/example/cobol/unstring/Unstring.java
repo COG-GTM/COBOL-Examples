@@ -11,7 +11,8 @@ import java.util.List;
  * {@code ALL} delimiter also consumes immediately repeated occurrences of itself; a field that
  * reaches the end of the source has no delimiter (DELIMITER IN receives spaces). Receivers not
  * reached are left untouched by the caller. OVERFLOW is raised when the pointer starts outside the
- * source, or when every receiver was used and source characters remain.
+ * source, or when every receiver was used and source characters remain. At least one delimiter is
+ * required: UNSTRING without DELIMITED BY (split by receiver width) is not modelled.
  */
 public final class Unstring {
 
@@ -58,6 +59,9 @@ public final class Unstring {
     }
 
     public static Result unstring(String source, List<Delimiter> delimiters, int pointer, int receivers) {
+        if (delimiters.isEmpty()) {
+            throw new IllegalArgumentException("UNSTRING without DELIMITED BY splits by receiver size; not supported");
+        }
         int length = source.length();
         List<Field> fields = new ArrayList<>();
         if (pointer < 1 || pointer > length) {
