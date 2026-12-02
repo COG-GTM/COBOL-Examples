@@ -1,9 +1,11 @@
-use laravel::db::seeder;
+use laravel::db::{self, seeder};
 use laravel::model::row;
 
 use crate::http::handlers::sql::Account;
 
-/// The fake accounts `sql/create_test_db.sql` inserts for the embedded SQL example.
+/// The fake accounts `sql/create_test_db.sql` inserts for the embedded SQL example. Like that
+/// script, which drops and recreates the table, it starts from an empty table so reseeding
+/// never duplicates rows.
 #[seeder]
 pub async fn accounts() -> laravel::Result<()> {
     let accounts = [
@@ -19,6 +21,8 @@ pub async fn accounts() -> laravel::Result<()> {
         ("Lucy", "Tester9", "1555550209", "114 Beach St, Nowhere", "Y"),
         ("Richard", "Tester10", "1555550210", "113 Water St, Nowhere", "Y"),
     ];
+
+    db::table("accounts").truncate().await?;
 
     Account::insert(
         accounts

@@ -30,6 +30,15 @@ async fn the_seeder_inserts_the_test_accounts(app: Application) {
 }
 
 #[laravel::test]
+async fn reseeding_does_not_duplicate_accounts(app: Application) {
+    app.seed(seeders::accounts).await;
+    app.seed(seeders::accounts).await;
+
+    app.assert_database_count("accounts", 11).await;
+    assert_cursor_output(&app, "cursor=all", "all").await;
+}
+
+#[laravel::test]
 async fn the_page_shows_the_menu_before_a_cursor_is_chosen(app: Application) {
     app.get("/examples/sql-example")
         .await
