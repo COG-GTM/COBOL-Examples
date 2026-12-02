@@ -12,8 +12,7 @@ public final class AcceptExample {
     private final Duration timeoutUnit;
 
     /**
-     * @param timeoutUnit length of one TIMEOUT unit: 1 second by default, like GnuCOBOL's
-     *     COB_TIMEOUT_SCALE default
+     * @param timeoutUnit length of one TIMEOUT unit: see {@link #timeoutUnit(String)}
      */
     AcceptExample(ScreenIo io, Duration timeoutUnit) {
         this.io = io;
@@ -21,7 +20,18 @@ public final class AcceptExample {
     }
 
     public static void main(String[] args) {
-        new AcceptExample(ScreenIo.system(), Duration.ofSeconds(1)).run();
+        new AcceptExample(ScreenIo.system(), timeoutUnit(System.getenv("COB_TIMEOUT_SCALE"))).run();
+    }
+
+    /** COB_TIMEOUT_SCALE: 0 (default) = 1000 ms, 1 = 100 ms, 2 = 10 ms, 3 = 1 ms per TIMEOUT unit. */
+    static Duration timeoutUnit(String scale) {
+        String s = scale == null ? "" : scale.strip();
+        return switch (s) {
+            case "1" -> Duration.ofMillis(100);
+            case "2" -> Duration.ofMillis(10);
+            case "3" -> Duration.ofMillis(1);
+            default -> Duration.ofSeconds(1);
+        };
     }
 
     void run() {
