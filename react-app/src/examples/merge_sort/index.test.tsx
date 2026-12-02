@@ -29,6 +29,10 @@ describe('merge_sort page', () => {
     await user.click(contract)
     await user.paste('12345678901234567')
     expect(output.textContent).toMatch(/descending contract id\.\.\.\.\n0{5} +34567/)
+
+    await user.clear(contract)
+    await user.paste('1e3')
+    expect(output.textContent).toMatch(/files\.\.\.\n0{5} +01000 /)
   })
 
   it('re-runs the merge when a record is edited, added or removed', async () => {

@@ -15,10 +15,12 @@ const COLUMNS = [
 
 const EMPTY_RECORD: CustomerRecord = { id: 0, lastName: '', firstName: '', contractId: 0, comment: '' }
 
-// Only the last five integer digits reach the PIC 9(5) field; keeping 15 avoids float rounding.
+// Only the last five integer digits reach the PIC 9(5) field, so long plain integers are cut to
+// 15 digits before parsing to avoid float rounding.
 function toNumber(value: string): number {
-  if (value.trim().startsWith('-')) return 0
-  return Number(value.split('.')[0].replace(/\D/g, '').slice(-15)) || 0
+  const plain = /^\s*\+?(\d+)(\.\d*)?\s*$/.exec(value)
+  const number = plain ? Number(plain[1].slice(-15)) : Number(value)
+  return Number.isFinite(number) ? Math.max(0, Math.trunc(number)) : 0
 }
 
 interface CustomerFileProps {
