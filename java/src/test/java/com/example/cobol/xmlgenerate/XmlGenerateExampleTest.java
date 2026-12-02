@@ -30,6 +30,16 @@ class XmlGenerateExampleTest {
         assertEquals(xml.length(), generated.count());
     }
 
+    /** GnuCOBOL 3.1.2 writes A&gt;B&quot;&#13;C for this value (libxml2 escaping). */
+    @Test
+    void textEscapingMatchesLibxml2() {
+        WsRecord record = new WsRecord();
+        record.setName("A>B\"\rC");
+        XmlGenerateExample.Generated generated = XmlGenerateExample.generate(record, 256, false);
+        assertEquals("<ws-record enabled=\"false\"><name>A&gt;B&quot;&#13;C</name></ws-record>",
+                generated.output().stripTrailing());
+    }
+
     @Test
     void onlyTrailingSpacesAreRemoved() {
         assertEquals("a\t", WsRecord.xmlText("a\t  "));

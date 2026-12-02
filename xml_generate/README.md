@@ -56,6 +56,7 @@ and checks escaping, `SUPPRESS WHEN SPACES` and the overflow exception against G
 | `with xml-declaration` | `XmlGenerateExample.XML_DECLARATION` (`<?xml version="1.0"?>` + newline, as libxml2 writes it) |
 | `name of ws-record-name is "name", ...` | `@JacksonXmlProperty(localName = "name")` etc. |
 | `type of ws-record-flag is attribute` | `@JacksonXmlProperty(isAttribute = true)` |
+| libxml2 escaping (`&amp; &lt; &gt; &quot; &#13;`, plus `&#10; &#9;` in attributes) | Woodstox `EscapingWriterFactory` (`Libxml2Escapes`) |
 | `suppress when spaces` | all-space fields map to `null` with `@JsonInclude(NON_NULL)`; trailing spaces are dropped |
 | `count in ws-xml-char-count` (`pic 9(4)`) | `Generated.count()`, displayed with `Pic.nine(count, 4)` |
 | `ws-xml-output pic x(256)` | `Generated.output()`, padded to 256; `function trim` = `Cobol.trim` |
