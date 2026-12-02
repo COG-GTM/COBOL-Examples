@@ -10,6 +10,8 @@ Requires Rust 1.99 or later.
 cd laravel-rust
 cp .env.example .env
 cargo run -- key:generate
+cargo run -- migrate
+cargo run -- db:seed
 cargo run
 ```
 
