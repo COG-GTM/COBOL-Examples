@@ -403,6 +403,9 @@ pub fn split(command_line: &str) -> Vec<String> {
 
     for c in command_line.chars() {
         if escaped {
+            if quote.is_some() && !matches!(c, '"' | '\\' | '$' | '`') {
+                arg.push('\\');
+            }
             arg.push(c);
             escaped = false;
             continue;
@@ -429,6 +432,9 @@ pub fn split(command_line: &str) -> Vec<String> {
                 started = true;
             }
         }
+    }
+    if escaped {
+        arg.push('\\');
     }
     if started {
         args.push(arg);
