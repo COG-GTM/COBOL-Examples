@@ -33,6 +33,7 @@ fn a_command_line_splits_like_a_shell() {
         args(&["this is one", "two  words", "plain"])
     );
     assert_eq!(split(r#"a "" b"#), args(&["a", "", "b"]));
+    assert_eq!(split(r#"two\ words "a \" b""#), args(&["two words", "a \" b"]));
     assert!(split("   ").is_empty());
 }
 
@@ -93,6 +94,25 @@ fn sub_program_matches_cobc() {
 }
 
 #[test]
+fn sub_program_values_never_change_the_headings() {
+    let out = sub_program::run("at start", "");
+
+    assert_eq!(out.matches("values at start:").count(), 6);
+    assert_eq!(out.matches("values at end:").count(), 6);
+    assert!(out.contains("ws-test-item-1: at start"));
+}
+
+#[test]
+fn a_short_screen_only_paints_its_rows() {
+    let short = Terminal {
+        lines: 3,
+        ..terminal(&[])
+    };
+
+    assert_eq!(accept_from::screen(&short).lines().count(), 3);
+}
+
+#[test]
 fn display_timing_matches_the_cobc_harness() {
     let times = [
         ("10000000", "10000005"),
@@ -138,7 +158,7 @@ async fn the_command_args_page_runs_both_programs(app: Application) {
         .assert_ok()
         .assert_see("Full command line args: hello --test two words")
         .assert_see("You entered the '--test' cmd arg!")
-        .assert_see("two words");
+        .assert_see(&format!("two words{}\n", " ".repeat(90)));
 }
 
 #[laravel::test]

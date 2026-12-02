@@ -399,9 +399,19 @@ pub fn split(command_line: &str) -> Vec<String> {
     let mut arg = String::new();
     let mut quote = None;
     let mut started = false;
+    let mut escaped = false;
 
     for c in command_line.chars() {
+        if escaped {
+            arg.push(c);
+            escaped = false;
+            continue;
+        }
         match (quote, c) {
+            (None | Some('"'), '\\') => {
+                escaped = true;
+                started = true;
+            }
             (Some(q), c) if c == q => quote = None,
             (Some(_), c) => arg.push(c),
             (None, '"' | '\'') => {
