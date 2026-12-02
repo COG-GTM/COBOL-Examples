@@ -59,7 +59,8 @@ The slug is the example's folder name at the repository root (for example `trim`
    `renderPage` from `src/test/renderPage.tsx`).
 
 For a program that ACCEPTs input, show each prompt followed by what was typed, as a terminal
-would (`INPUT: 5`), then the program's own DISPLAY lines.
+would (`INPUT: 5`), then the program's own DISPLAY lines. For `SECURE` or `NO-ECHO` fields, echo
+what the terminal shows instead (asterisks or nothing), never the typed text.
 
 No registration is needed: `pages.ts` picks up the new folder, the catalog marks the example
 "Interactive", and you only touch files inside your own folder (plus `src/cobol/` for shared
