@@ -9,11 +9,11 @@ export function trim(value: string, mode: TrimMode = 'both'): string {
   return value.replace(/^ +| +$/g, '')
 }
 
-const NUMVAL_FORMAT = /^ *(?:([+-]) *)?(\d+(?:\.\d*)?|\.\d+) *(?:([+-]|CR|DB) *)?$/i
+const NUMVAL_FORMAT = /^ *(?:([+-]) *)?(\d+(?:\.\d*)?|\.\d+) *(?:([+-]|CR|DB) *)?$/
 
 /**
  * FUNCTION NUMVAL as an exact decimal string: '  -12.5', '12.5-', '12.5 CR' give '-12.5'.
- * Anything else (commas, letters, exponents) is '0', as in GnuCOBOL 3.1.2.
+ * Anything else (commas, letters, exponents, lowercase cr/db) is '0', as in GnuCOBOL 3.1.2.
  */
 export function numvalDecimal(text: string): string {
   const match = NUMVAL_FORMAT.exec(text)
