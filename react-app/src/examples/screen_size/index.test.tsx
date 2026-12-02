@@ -71,5 +71,10 @@ describe('screen_size page', () => {
     await user.tripleClick(cols)
     await user.keyboard('100{Enter}')
     expect(screen.getByRole('group', { name: 'Terminal' }).textContent).toContain('Columns: 100')
+
+    const lines = screen.getByLabelText('Terminal lines')
+    await user.tripleClick(lines)
+    await user.keyboard('5{Enter}')
+    expect(screen.getByRole('group', { name: 'Terminal' }).textContent).toContain('Lines:  12')
   })
 })
