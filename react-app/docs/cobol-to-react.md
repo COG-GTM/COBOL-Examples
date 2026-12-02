@@ -10,8 +10,8 @@ Every example folder at the repository root has one page at `#/examples/<folder-
 by its entry in `src/examples/registry.ts`. A page has two parts:
 
 - **Try it**: the interactive port, or a "not ported yet" notice.
-- **Original source**: the example's `.cbl` files and any `.sql` or `.txt` data file checked in
-  next to them, loaded verbatim from the repository root (files a program writes at run time are
+- **Original source**: the `.cbl`, `.sql` or `.txt` files listed in the example's `sources`, loaded
+  verbatim from the repository root (files a program writes at run time are
   not shown), with a link to the file on GitHub. Pages never carry a copy of the source:
   the dev server reloads an edited `.cbl` file at once, and a deployed site picks it up when it is
   rebuilt and redeployed.
@@ -68,9 +68,10 @@ When a port cannot match GnuCOBOL exactly, the page's pull request names the inp
 ## Adding or changing an example
 
 - **New COBOL example:** add its folder at the repository root, then add an entry to
-  `src/examples/registry.ts`. It gets a source-only page right away. `.cbl` files load
-  automatically; a `.txt` or `.sql` data file must also be listed in `src/lib/sources.ts` and in the
-  dev-server allowlist in `vite.config.ts`.
+  `src/examples/registry.ts` whose `sources` lists every file to show. It gets a source-only page
+  right away. Adding a file to an existing example also means adding it to that entry's `sources`.
+  `.cbl` files load automatically; a `.txt` or `.sql` data file must also be listed in
+  `src/lib/sources.ts` and in the dev-server allowlist in `vite.config.ts`.
 - **Port it:** add `src/examples/<folder-name>/` as described in [../README.md](../README.md).
   Nothing else needs registering.
 - **Shared COBOL behavior:** put it in `src/cobol/` with tests, so other ports reuse the same rules.
