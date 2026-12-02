@@ -1,0 +1,45 @@
+.sql-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+  margin-bottom: 1rem;
+}
+
+.sql-menu .field {
+  margin: 0;
+}
+
+.sql-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 1rem;
+}
+
+.sql-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.sql-table th,
+.sql-table td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.sql-table th {
+  color: var(--blue-900);
+  background: var(--blue-100);
+}
+
+.sql-table input {
+  width: 100%;
+  min-width: 6rem;
+}
+
+.sql-section-title {
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+  color: var(--blue-900);
+}
