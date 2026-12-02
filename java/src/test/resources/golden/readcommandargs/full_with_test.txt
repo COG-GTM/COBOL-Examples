@@ -1,0 +1,5 @@
+ 
+Pass arg '--test' for special message
+Full command line args: --TEST foo                                                                                                                                                                                                                                                      
+You entered the '--test' cmd arg!
+ 
