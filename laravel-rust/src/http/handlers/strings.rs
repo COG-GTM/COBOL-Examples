@@ -22,13 +22,9 @@ fn program(slug: &str, inputs: Vec<Field>, output: String) -> View {
     )
 }
 
-/// The line typed at an ACCEPT. Before the form is first run the page shows the README input;
-/// after that a blank field (null once `ConvertEmptyStringsToNull` sees it) is an empty line.
-fn typed(run: &Option<String>, value: Option<String>, readme: &str) -> String {
-    match run {
-        Some(_) => value.unwrap_or_default(),
-        None => readme.to_string(),
-    }
+/// The line typed at an ACCEPT, or the README input before the form is first run.
+fn typed(value: Option<String>, readme: &str) -> String {
+    value.unwrap_or_else(|| readme.to_string())
 }
 
 /// A `PIC X(width)` field: truncated on the right and padded with spaces.
@@ -331,16 +327,15 @@ pub mod is_numeric {
 
     #[laravel::query]
     pub struct Lines {
-        run: Option<String>,
         plain: Option<String>,
         justified: Option<String>,
         trimmed: Option<String>,
     }
 
     pub async fn show(Query(lines): Query<Lines>) -> View {
-        let plain = typed(&lines.run, lines.plain, "123");
-        let justified = typed(&lines.run, lines.justified, "123");
-        let trimmed = typed(&lines.run, lines.trimmed, "123");
+        let plain = typed(lines.plain, "123");
+        let justified = typed(lines.justified, "123");
+        let trimmed = typed(lines.trimmed, "123");
         let output = run(&plain, &justified, &trimmed);
 
         let inputs = vec![
@@ -397,14 +392,13 @@ pub mod numval {
 
     #[laravel::query]
     pub struct Lines {
-        run: Option<String>,
         first: Option<String>,
         second: Option<String>,
     }
 
     pub async fn show(Query(lines): Query<Lines>) -> View {
-        let first = typed(&lines.run, lines.first, "12.5");
-        let second = typed(&lines.run, lines.second, "7");
+        let first = typed(lines.first, "12.5");
+        let second = typed(lines.second, "7");
         let output = run(&first, &second);
 
         let inputs = vec![
@@ -578,12 +572,11 @@ pub mod comp {
 
     #[laravel::query]
     pub struct Lines {
-        run: Option<String>,
         input: Option<String>,
     }
 
     pub async fn show(Query(lines): Query<Lines>) -> View {
-        let input = typed(&lines.run, lines.input, "5");
+        let input = typed(lines.input, "5");
         let output = run(&input);
 
         let inputs = vec![Field {

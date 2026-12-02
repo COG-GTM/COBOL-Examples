@@ -21,7 +21,7 @@ fn url(path: &str, query: &[(&str, &str)]) -> String {
         .map(|(key, value)| format!("{key}={}", encode(value)))
         .collect();
 
-    format!("{path}?run=1&{}", pairs.join("&"))
+    format!("{path}?{}", pairs.join("&"))
 }
 
 #[laravel::test]
@@ -49,8 +49,7 @@ async fn is_numeric_runs_the_readme_input_by_default(app: Application) {
         .await
         .assert_ok()
         .assert_view_has("output", fixture!("is-numeric-readme"))
-        .assert_see("0000000123 is numeric!")
-        .assert_see_html(r#"<input type="hidden" name="run" value="1">"#);
+        .assert_see("0000000123 is numeric!");
 }
 
 #[laravel::test]
@@ -64,7 +63,7 @@ async fn is_numeric_keeps_spaces_and_truncates_to_the_field(app: Application) {
     ];
 
     for (query, expected) in cases {
-        app.get(format!("/examples/is-numeric?run=1&{query}"))
+        app.get(format!("/examples/is-numeric?{query}"))
             .await
             .assert_ok()
             .assert_view_has("output", expected);
