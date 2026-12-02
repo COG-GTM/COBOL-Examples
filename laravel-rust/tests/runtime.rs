@@ -225,3 +225,22 @@ async fn every_runtime_example_is_ported(app: Application) {
             .assert_dont_see("hasn't been ported yet");
     }
 }
+
+#[laravel::test]
+async fn submitting_empty_fields_runs_every_form(app: Application) {
+    for url in [
+        "/examples/read-command-args?args=",
+        "/examples/accept-from?args=&console=&user=&lines=&columns=",
+        "/examples/sub-program?first=&second=",
+    ] {
+        app.get(url).await.assert_ok();
+    }
+}
+
+#[laravel::test]
+async fn sub_program_values_keep_their_spaces(app: Application) {
+    app.get("/examples/sub-program?first=+lead&second=x")
+        .await
+        .assert_ok()
+        .assert_see("Main app:  lead     x");
+}
