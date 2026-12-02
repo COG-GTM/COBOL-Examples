@@ -17,6 +17,17 @@ class RedefinesExampleTest {
     }
 
     @Test
+    void repeatedRunsPrintTheSameOutput() {
+        String once = StdoutCapture.run(() -> RedefinesExample.main(new String[0]));
+        String twice = StdoutCapture.run(() -> {
+            RedefinesExample example = new RedefinesExample(System.out);
+            example.run();
+            example.run();
+        });
+        assertEquals(once + once, twice);
+    }
+
+    @Test
     void corpNameIsAViewOverFirstAndLastName() {
         CustomerRecord c = new CustomerRecord();
         c.setCorpName("SET CORP VALUE");

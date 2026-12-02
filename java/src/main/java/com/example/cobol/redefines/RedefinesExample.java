@@ -29,6 +29,7 @@ public final class RedefinesExample {
     }
 
     private void setupTestData() {
+        customers.clear();
         display(" ");
         display("1. Person record with first/last name entered.");
         CustomerRecord c1 = new CustomerRecord();
