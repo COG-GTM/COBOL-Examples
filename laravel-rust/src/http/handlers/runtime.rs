@@ -191,8 +191,8 @@ pub mod sub_program {
         fn call(&mut self, linkage: &mut [String; 2], out: &mut String) {
             let local_storage = [pic_x("", 10), pic_x("", 10)];
             *out += &format!("In sub program: {} {}\n \n", linkage[0], linkage[1]);
-            *out += &storage("working-storage", "ws", &self.working_storage);
-            *out += &storage("local-storage", "ls", &local_storage);
+            *out += &storage("working-storage", "start", "ws", &self.working_storage);
+            *out += &storage("local-storage", "start", "ls", &local_storage);
             *out += "Moving linkage section values to ws and ls vars..\n";
 
             self.working_storage = linkage.clone();
@@ -202,8 +202,8 @@ pub mod sub_program {
             *linkage = [pic_x("replace1", 10), pic_x("replace2", 10)];
 
             *out += " \n";
-            *out += &storage("working-storage", "ws", &self.working_storage).replace("at start", "at end");
-            *out += &storage("local-storage", "ls", &local_storage).replace("at start", "at end");
+            *out += &storage("working-storage", "end", "ws", &self.working_storage);
+            *out += &storage("local-storage", "end", "ls", &local_storage);
             *out += &format!("Exit sub program: {} {}\n", linkage[0], linkage[1]);
         }
     }
@@ -238,9 +238,9 @@ pub mod sub_program {
         *out += &format!("Main app: {}{}\n", items[0], items[1]);
     }
 
-    fn storage(section: &str, prefix: &str, items: &[String; 2]) -> String {
+    fn storage(section: &str, moment: &str, prefix: &str, items: &[String; 2]) -> String {
         format!(
-            "{section} values at start:\n{prefix}-test-item-1: {}\n{prefix}-test-item-2: {}\n \n",
+            "{section} values at {moment}:\n{prefix}-test-item-1: {}\n{prefix}-test-item-2: {}\n \n",
             items[0], items[1]
         )
     }
