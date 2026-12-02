@@ -2,6 +2,7 @@ package com.example.cobol.numvaltest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.example.cobol.common.Pic;
 import com.example.cobol.support.Golden;
 import com.example.cobol.support.StdoutCapture;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -27,5 +28,20 @@ class NumvalExampleTest {
     })
     void totalIsNumvalPlusNumericField(String xVal, long nineVal, double expected) {
         assertEquals(expected, NumvalExample.total(xVal, nineVal));
+    }
+
+    /** Expected values from running numval_test.cbl with GnuCOBOL 3.1.2 (second input 0). */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "0.1|0.09999999999999999",
+        "-0.1|-0.09999999999999999",
+        "9.95|9.949999999999999",
+        "0.01|0.009999999999999998",
+        "1.1|1.1",
+        "0.3|0.3",
+        "12 CR|-12"
+    })
+    void comp2TotalMatchesGnuCobolDisplay(String first, String expected) {
+        assertEquals(expected, Pic.comp2(NumvalExample.total(Pic.x(first, 10), 0)));
     }
 }

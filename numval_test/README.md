@@ -25,7 +25,7 @@ mvn -q compile exec:java -Dexec.mainClass=com.example.cobol.numvaltest.NumvalExa
 | `accept ws-x-val` (`pic x(10)`) | `Pic.x(Cobol.accept(in), 10)` |
 | `accept ws-9-val` (`pic 9(10)`) | `Pic.acceptNumeric(line, 10)` |
 | `function numval(ws-x-val)` | `Numval.numval(xVal)`, which returns a `BigDecimal` (invalid text gives zero) |
-| `compute ws-total = ... + ws-9-val` (`comp-2`) | `BigDecimal.add(...).doubleValue()` |
+| `compute ws-total = ... + ws-9-val` (`comp-2`) | `BigDecimal.add(...)`, then `toComp2`, which rounds toward zero like GnuCOBOL (`0.1` is shown as `0.09999999999999999`) |
 | `display ws-total` | `Pic.comp2(total)` (GnuCOBOL's 16-significant-digit format) |
 
 Differences: none for the tested inputs. Both fields keep only the first 10 characters typed, as

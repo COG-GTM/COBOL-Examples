@@ -33,6 +33,15 @@ public final class NumvalExample {
 
     /** NUMVAL of the alphanumeric field plus the numeric field, stored in a COMP-2 (double). */
     static double total(String xVal, long nineVal) {
-        return Numval.numval(xVal).add(BigDecimal.valueOf(nineVal)).doubleValue();
+        return toComp2(Numval.numval(xVal).add(BigDecimal.valueOf(nineVal)));
+    }
+
+    /** GnuCOBOL truncates toward zero when storing a decimal result in COMP-2 (0.1 -> 0.09999999999999999). */
+    static double toComp2(BigDecimal value) {
+        double d = value.doubleValue();
+        if (new BigDecimal(d).abs().compareTo(value.abs()) > 0) {
+            d = d > 0 ? Math.nextDown(d) : Math.nextUp(d);
+        }
+        return d;
     }
 }
