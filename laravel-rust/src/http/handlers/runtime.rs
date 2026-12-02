@@ -147,6 +147,7 @@ pub mod accept_from {
         ];
 
         rows.iter()
+            .take(terminal.lines as usize)
             .map(|row| pic_x(row, terminal.columns as usize) + "\n")
             .collect()
     }
