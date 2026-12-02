@@ -10,8 +10,9 @@ Every example folder at the repository root has one page at `#/examples/<folder-
 by its entry in `src/examples/registry.ts`. A page has two parts:
 
 - **Try it**: the interactive port, or a "not ported yet" notice.
-- **Original source**: every `.cbl`, `.sql` or `.txt` file the example uses, loaded verbatim from
-  the repository root, with a link to the file on GitHub. Pages never carry a copy of the source:
+- **Original source**: the example's `.cbl` files and any `.sql` or `.txt` data file checked in
+  next to them, loaded verbatim from the repository root (files a program writes at run time are
+  not shown), with a link to the file on GitHub. Pages never carry a copy of the source:
   the dev server reloads an edited `.cbl` file at once, and a deployed site picks it up when it is
   rebuilt and redeployed.
 
