@@ -1,6 +1,6 @@
 # COBOL Examples on Laravel for Rust
 
-The GnuCOBOL programs in this repository, ported to [Laravel for Rust](https://laravel.com/rust/docs/installation). Each example gets a page that runs the Rust port in the browser, next to the original COBOL source.
+The GnuCOBOL programs in this repository, ported to [Laravel for Rust](https://laravel.com/rust/docs/installation). Every example has a page that shows its original COBOL source. As each one is ported, that page runs the Rust port in the browser.
 
 ## Running it
 
