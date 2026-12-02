@@ -51,6 +51,7 @@ Requires Node.js `^22.12.0`, `^24.0.0` or `>=26.0.0`.
 
 ```sh
 cd react-app
+npm install        # once per checkout
 npm run build      # static site in react-app/dist
 npm run preview    # serve dist/ locally at http://localhost:4173
 ```
