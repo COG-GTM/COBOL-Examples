@@ -37,7 +37,8 @@ the mouse) becomes an input or a control on the page, labelled as a stand-in for
 
 1. **Against GnuCOBOL.** Compile the original with `cobc -x <file>.cbl` (fixed format; do not pass
    `-free`), run it from its example folder (programs such as `report_test` open their input file
-   relative to the working directory), and pin its real output in `logic.test.ts`. Keep the captured output next to
+   relative to the working directory), and pin its real output in `logic.test.ts`, including any
+   file it writes (`report_test` prints status lines and writes the paged report to `report.txt`). Keep the captured output next to
    the test when it is long (for example `gnucobol-output.txt`). Programs split over several files
    compile together, as their `Tectonics` header shows (`cobc -x main_app.cbl sub.cbl` for
    `sub_program`). `json_generate` and `xml_generate` need a GnuCOBOL built with json-c and
