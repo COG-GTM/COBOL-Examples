@@ -8,16 +8,23 @@ import { paintStep, startPaint, type PaintEvent } from './logic.ts'
 export default function Page() {
   const [state, setState] = useState(startPaint)
   const terminal = useRef<HTMLDivElement>(null)
+  // The pointer that pressed the left button; other fingers or pens do not end its stroke.
+  const drawingPointer = useRef<number | null>(null)
+  const isOtherPointer = (pointerId: number) =>
+    drawingPointer.current !== null && pointerId !== drawingPointer.current
   const send = (event: PaintEvent) => setState((current) => paintStep(current, event))
 
   // The button can be released outside the terminal; the program still sees LEFT-RELEASED.
   useEffect(() => {
-    const release = () =>
+    const release = (event: globalThis.PointerEvent) => {
+      if (isOtherPointer(event.pointerId)) return
+      drawingPointer.current = null
       setState((current) =>
         current.clicked && current.cursor
           ? paintStep(current, { type: 'left-released', position: current.cursor })
           : current,
       )
+    }
     window.addEventListener('pointerup', release)
     window.addEventListener('pointercancel', release)
     return () => {
@@ -29,6 +36,7 @@ export default function Page() {
   function onPointer(type: 'left-pressed' | 'left-released' | 'mouse-move') {
     return (event: PointerEvent<HTMLDivElement>) => {
       if (type !== 'mouse-move' && event.button !== 0) return
+      if (isOtherPointer(event.pointerId)) return
       if (type === 'left-pressed') {
         // Touch input captures the pointer to the first cell; release it so moves hit-test.
         const target = event.target as Element
@@ -41,6 +49,9 @@ export default function Page() {
       if (type === 'left-pressed') {
         event.preventDefault()
         terminal.current?.focus()
+        drawingPointer.current = event.pointerId
+      } else if (type === 'left-released' || leftUp) {
+        drawingPointer.current = null
       }
       send({ type: leftUp && state.clicked ? 'left-released' : type, position })
     }

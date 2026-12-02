@@ -43,4 +43,15 @@ describe('mouse page', () => {
     expect(cell(3, 4).className).not.toContain('bg-1')
     expect(cell(3, 5).className).not.toContain('bg-1')
   })
+
+  it('keeps drawing when a second finger lifts', () => {
+    render(<Page />, { wrapper: MemoryRouter })
+    fireEvent.pointerDown(cell(4, 3), { button: 0, pointerId: 1 })
+    fireEvent.pointerDown(cell(8, 8), { button: 0, pointerId: 2 })
+    fireEvent.pointerUp(window, { button: 0, pointerId: 2 })
+    fireEvent.pointerMove(cell(4, 4), { buttons: 1, pointerId: 1 })
+    expect(cell(4, 3).className).toContain('bg-1')
+    expect(cell(4, 4).className).toContain('bg-1')
+    expect(cell(8, 8).className).not.toContain('bg-1')
+  })
 })
