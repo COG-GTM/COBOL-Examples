@@ -8,8 +8,8 @@ All program were written using [GnuCOBOL](https://gnucobol.sourceforge.io/) in L
 ## Laravel for Rust port
 
 [`laravel-rust/`](laravel-rust/) ports these programs to [Laravel for Rust](https://laravel.com/rust/docs/installation).
-It is a server-rendered web app: each example gets a page that runs its Rust port in the browser once it is
-ported, next to the original COBOL source. The COBOL programs in this repository stay as they are.
+It is a server-rendered web app: once an example is ported, its page runs the Rust port on the server and
+shows the output next to the original COBOL source. The COBOL programs in this repository stay as they are.
 
 ### Running it
 
