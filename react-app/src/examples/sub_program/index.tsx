@@ -26,6 +26,12 @@ export default function Page() {
   const [input2, setInput2] = useState('world')
   const [session, setSession] = useState(() => startSession('hello', 'world'))
 
+  function edit(value1: string, value2: string) {
+    setInput1(value1)
+    setInput2(value2)
+    setSession(startSession(value1, value2))
+  }
+
   function call(byReference: boolean) {
     setSession((s) => {
       const result = callSubApp(s.storage, ...s.items)
@@ -51,18 +57,18 @@ export default function Page() {
     <ExamplePage slug="sub_program">
       <label className="field">
         Enter value for #1
-        <input value={input1} onChange={(e) => setInput1(e.target.value)} />
+        <input value={input1} onChange={(e) => edit(e.target.value, input2)} />
       </label>
       <label className="field">
         Enter value for #2
-        <input value={input2} onChange={(e) => setInput2(e.target.value)} />
+        <input value={input2} onChange={(e) => edit(input1, e.target.value)} />
       </label>
       <Console label="main_app output" lines={runMainApp(input1, input2)} />
 
       <h3>Make the calls yourself</h3>
       <p>
-        Start from the values above, then CALL and CANCEL sub-app in any order to see which storage
-        survives.
+        Editing the values above starts over; CALL and CANCEL sub-app in any order to see which
+        storage survives.
       </p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
         <button type="button" onClick={() => call(false)}>

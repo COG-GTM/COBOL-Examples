@@ -16,6 +16,9 @@ describe('sub_program page', () => {
     await user.clear(screen.getByLabelText('Enter value for #1'))
     await user.type(screen.getByLabelText('Enter value for #1'), 'foo')
     expect(log).toHaveTextContent('In sub program: foo world')
+    expect(screen.getByRole('table', { name: 'Storage' })).toHaveTextContent(
+      /main-app.*foo\s+world/,
+    )
   })
 
   it('keeps sub-app WORKING-STORAGE until CANCEL', async () => {
