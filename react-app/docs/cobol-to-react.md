@@ -53,9 +53,9 @@ the mouse) becomes an input or a control on the page, labelled as a stand-in for
    that database. The program connects with the defaults in its
    `ws-db-connection-string` (PostgreSQL on `localhost:5432`, user `postgres`), so match them only
    in a disposable PostgreSQL instance that holds nothing else, on a machine no one else can log in
-   to (for example a container bound to `localhost` on your own laptop), and remove it afterward: the password is public and `postgres` is a superuser. If you edit the connection string instead, never commit it
-   or build the site from that checkout with a real password in it: the app bundles and shows the
-   source.
+   to (for example a container bound to `localhost` on your own laptop), and remove it afterward: the password is public and `postgres` is a superuser. If you edit the connection string instead, never commit it,
+   and never build or serve the site (`npm run dev` included) from that checkout with a real
+   password in it: the app bundles and shows the source.
 2. **Edge cases.** Test the inputs where COBOL differs from JavaScript: truncation into short
    fields, signs, non-numeric input, values that overflow a `PIC`.
 3. **Rendering.** `index.test.tsx` renders the page and checks that editing an input updates the
