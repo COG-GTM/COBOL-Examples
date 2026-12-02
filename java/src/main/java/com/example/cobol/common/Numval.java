@@ -4,11 +4,15 @@ import java.math.BigDecimal;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** FUNCTION NUMVAL: converts a numeric string (optional leading/trailing sign, CR/DB) to BigDecimal. */
+/**
+ * FUNCTION NUMVAL as implemented by GnuCOBOL 3.1.2: optional leading or trailing +/- sign, decimal
+ * point, surrounding spaces. A trailing upper-case CR or DB is accepted but, as in GnuCOBOL 3.1.2,
+ * does not make the value negative; lower-case cr/db and any other text are invalid and yield zero.
+ */
 public final class Numval {
     private static final Pattern LEADING = Pattern.compile("([+-]?)\\s*(\\d*\\.?\\d*)");
     private static final Pattern TRAILING =
-            Pattern.compile("(\\d*\\.?\\d*)\\s*([+-]|CR|DB)?", Pattern.CASE_INSENSITIVE);
+            Pattern.compile("(\\d*\\.?\\d*)\\s*([+-]|CR|DB)?");
 
     private Numval() {
     }
@@ -34,8 +38,7 @@ public final class Numval {
         m = TRAILING.matcher(s);
         if (m.matches() && hasDigit(m.group(1))) {
             BigDecimal v = new BigDecimal(normalize(m.group(1)));
-            String sign = m.group(2) == null ? "" : m.group(2).toUpperCase();
-            return sign.equals("-") || sign.equals("CR") || sign.equals("DB") ? v.negate() : v;
+            return "-".equals(m.group(2)) ? v.negate() : v;
         }
         return null;
     }

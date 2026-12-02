@@ -24,11 +24,12 @@ build() { # name, sources...
   (cd "$WORK" && cobc -x -o "$name" "$@")
 }
 
-out() { mkdir -p "$GOLDEN/$1"; echo "$GOLDEN/$1/$2"; }
+out() { mkdir -p "$GOLDEN/$1"; rm -f "$GOLDEN/$1/$2"; echo "$GOLDEN/$1/$2"; }
 
 screen() { # topic, file, size, env, steps, program args...
   local topic=$1 file=$2 size=$3 env=$4 steps=$5; shift 5
-  (cd "$WORK" && python3 "$HERE/ptyrun.py" "$size" "$env" "$steps" -- "$@") > "$(out "$topic" "$file")"
+  (cd "$WORK" && python3 "$HERE/ptyrun.py" "$size" "$env" "$steps" -- "$@") > "$WORK/screen.out"
+  mv "$WORK/screen.out" "$(out "$topic" "$file")"
 }
 
 build comp_test "$SRC/comp_test/comp_test.cbl"
@@ -49,9 +50,9 @@ build read_specific "$SRC/read_command_args/read_specific_cmd_line_args.cbl"
 "$WORK/read_specific" one two three > "$(out readcommandargs specific.txt)"
 
 build accept_from "$SRC/accept/accept_from.cbl"
-(cd "$WORK" && printf 'value\n' | USER=tester ./accept_from "this is one cmd arg" these are) \
+(cd "$WORK" && printf 'value\n' | env -u TERM -u COB_TEST_ENV_KEY ./accept_from "this is one cmd arg" these are) \
   > "$(out accept accept_from_line_mode.txt)" 2>/dev/null || true
-screen accept accept_from_screen.txt 24x80 USER=tester '["value\r", "\r", "<snap>", "\r"]' ./accept_from aa bb
+screen accept accept_from_screen.txt 24x80 - '["value\r", "\r", "<snap>", "\r"]' ./accept_from aa bb
 build accept "$SRC/accept/accept.cbl"
 screen accept accept_screen.txt 24x80 - '["test\r", "x", "\r", "abc\r", "1234567890123456", "secret\r", "mixed\r"]' ./accept
 build accept_secure "$SRC/accept/accept-secure.cbl"

@@ -61,10 +61,18 @@ public final class Pic {
         return Long.parseLong(d);
     }
 
-    /** ACCEPT into an unsigned PIC 9(n) item: numeric text is converted, anything else yields zero. */
+    /**
+     * ACCEPT into an unsigned PIC 9(n) item: the entry is clipped to the field size (GnuCOBOL keeps
+     * the leftmost n characters, so "1234" into 9(3) is 123), then numeric text is converted and
+     * anything else yields zero.
+     */
     public static long acceptNumeric(String input, int digits) {
+        String entry = input.strip();
+        if (entry.length() > digits) {
+            entry = entry.substring(0, digits);
+        }
         try {
-            BigDecimal v = new BigDecimal(input.strip());
+            BigDecimal v = new BigDecimal(entry);
             return truncate(v.longValue(), digits);
         } catch (NumberFormatException e) {
             return 0;

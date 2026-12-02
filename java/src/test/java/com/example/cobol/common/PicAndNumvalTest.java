@@ -32,5 +32,17 @@ class PicAndNumvalTest {
         assertEquals(new BigDecimal("0.5"), Numval.numval(".5"));
         assertEquals(BigDecimal.ZERO, Numval.numval("  -1,234.5 "));
         assertEquals(BigDecimal.ZERO, Numval.numval("abc"));
+        assertEquals(new BigDecimal("-12"), Numval.numval("- 12"));
+        assertEquals(new BigDecimal("12"), Numval.numval("12 CR"));
+        assertEquals(new BigDecimal("12"), Numval.numval("12DB"));
+        assertEquals(BigDecimal.ZERO, Numval.numval("12cr"));
+        assertEquals(BigDecimal.ZERO, Numval.numval("12db"));
+    }
+
+    @Test
+    void acceptNumericClipsEntryToFieldSize() {
+        assertEquals(42, Pic.acceptNumeric("42", 3));
+        assertEquals(123, Pic.acceptNumeric("1234", 3));
+        assertEquals(0, Pic.acceptNumeric("abc", 3));
     }
 }
