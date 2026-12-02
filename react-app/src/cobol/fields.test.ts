@@ -31,6 +31,8 @@ describe('acceptPic9', () => {
   it('matches GnuCOBOL for separators and junk', () => {
     expect(acceptPic9('1,2', 10)).toBe(12)
     expect(acceptPic9('1 2', 10)).toBe(12)
+    expect(acceptPic9('1\t2', 10)).toBe(12)
+    expect(acceptPic9('\t12', 10)).toBe(12)
     expect(acceptPic9('1,2,3', 10)).toBe(123)
     expect(acceptPic9('1a2', 10)).toBe(0)
     expect(acceptPic9('12a3', 10)).toBe(0)
