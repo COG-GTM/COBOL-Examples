@@ -14,6 +14,13 @@ function lines(output: string): string[] {
 }
 
 describe('report_writer', () => {
+  it('drops CRLF terminators like GnuCOBOL instead of keeping the carriage return', () => {
+    expect(readRecords('003345Test Name2          PHY1\r\n003346Other Name          MAT12\r\n')).toEqual([
+      '003345Test Name2          PHY1 ',
+      '003346Other Name          MAT12',
+    ])
+  })
+
   it('prints and writes exactly what the COBOL program does for input.txt', () => {
     const result = run(inputTxt)
     expect(result.display).toEqual(lines(programOutput))

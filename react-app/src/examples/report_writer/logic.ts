@@ -12,8 +12,8 @@ const PAGE_ADVANCE = PAGE_LIMIT - 1
 export function readRecords(text: string): string[] {
   if (text === '') return []
   return text
-    .replace(/\n$/, '')
-    .split('\n')
+    .replace(/\r?\n$/, '')
+    .split(/\r?\n/)
     .map((line) => line.slice(0, RECORD_LENGTH).padEnd(RECORD_LENGTH, ' '))
 }
 
