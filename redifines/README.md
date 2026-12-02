@@ -69,3 +69,31 @@ ws-data-comp-value comp-2: 12345.63
  
 ```
 
+
+
+## Java equivalent
+
+Package `com.example.cobol.redefines` in [`java/`](../java):
+
+| Class | Role |
+|---|---|
+| `RedefinesExample` | Port of `redefines.cbl` (`main`) |
+| `CustomerRecord` | One `ws-customer` occurrence: a 58-byte `byte[]` with views for every field |
+| `DataTypeRecord` | One `ws-diff-data-types` occurrence: an 11-byte `byte[]` with the `pic x(10)` and `comp-2` views |
+
+Run: `cd java && mvn -q compile exec:java -Dexec.mainClass=com.example.cobol.redefines.RedefinesExample`
+
+Test: `RedefinesExampleTest` compares stdout byte for byte with `java/src/test/resources/golden/redefines/redefines.txt` and unit-tests the shared-storage views.
+
+**COBOL to Java mapping**
+
+| COBOL | Java |
+|---|---|
+| Group item storage | `byte[]` field in a view class, offsets as constants |
+| `ws-corp-name redefines ws-customer-name` | `corpName()` / `setCorpName()` read and write bytes 1-30, the same bytes as `firstName()` (1-10) and `lastName()` (11-30) |
+| `ws-data-comp-value redefines ws-data-disp-value comp-2` | `compValue()` / `setCompValue()` read and write the first 8 bytes of the `pic x(10)` area as a little-endian `double` (`ByteBuffer`) |
+| `88` level `set ... to true` / `if ...` | `setType(char)`, `isPerson()`, `isCorp()` |
+| `occurs ... depending on` | `List<CustomerRecord>` |
+| `DISPLAY` of a `comp-2` | `Pic.comp2(double)` |
+
+**Behaviour differences:** none in output. The raw bytes of the `comp-2` value are written to stdout unchanged, as GnuCOBOL does. The byte order is fixed to little-endian (GnuCOBOL on x86-64), so the output is the same on every platform.
