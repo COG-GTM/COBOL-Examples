@@ -66,6 +66,7 @@ fn generate_matches_cobc_for_each_record() {
         ("-disabled", Record::new("Test Name", "Test Value", "", false)),
         ("-escaped", Record::new("  A&B<C>", "'\"q/\\>x", "", true)),
         ("-blank", Record::new("", "", " x", true)),
+        ("-nbsp", Record::new("\u{a0}", "ééééé", "", true)),
     ];
 
     for (suffix, record) in cases {
@@ -78,6 +79,13 @@ fn generate_matches_cobc_for_each_record() {
             fixture(&format!("xml-generate{suffix}.txt"))
         );
     }
+}
+
+#[test]
+fn xml_generate_self_closes_an_empty_record() {
+    let record = Record::new("", "", "", true);
+
+    assert_eq!(xml_generate::output(&record), fixture("xml-generate-empty.txt"));
 }
 
 #[test]
@@ -98,6 +106,14 @@ async fn the_redefines_page_shows_both_views_of_the_storage(app: Application) {
 }
 
 #[laravel::test]
+async fn the_search_page_reads_a_cleared_box_as_zero(app: Application) {
+    app.get("/examples/search?id=&id_1=2&id_2=102&id_3=499&unkeyed_id=&submitted=1")
+        .await
+        .assert_ok()
+        .assert_see_in_order(&["Item not found.", "Item Name: test item 2", "Item not found."]);
+}
+
+#[laravel::test]
 async fn the_search_page_runs_the_readme_input_by_default(app: Application) {
     app.get("/examples/search").await.assert_ok().assert_see_in_order(&[
         "Item id-1: 0003",
@@ -108,7 +124,7 @@ async fn the_search_page_runs_the_readme_input_by_default(app: Application) {
 
 #[laravel::test]
 async fn the_search_page_searches_for_the_typed_ids(app: Application) {
-    app.get("/examples/search?id=1&id_1=3&id_2=103&id_3=498&unkeyed_id=9")
+    app.get("/examples/search?id=1&id_1=3&id_2=103&id_3=498&unkeyed_id=9&submitted=1")
         .await
         .assert_ok()
         .assert_see_in_order(&["Item Name: test item 1", "Item Name: test item 3", "Item not found."]);

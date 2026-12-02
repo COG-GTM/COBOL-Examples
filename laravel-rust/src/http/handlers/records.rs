@@ -15,9 +15,22 @@ fn page(template: &str, slug: &str, output: &[u8], form: impl Serialize) -> lara
     Ok(view(template, data! { example, output, form }))
 }
 
-/// Left-justifies `text` into a `PIC X(width)` field, truncating or padding with spaces.
+/// Left-justifies `text` into a `PIC X(width)` field of bytes, truncating at a character
+/// boundary or padding with spaces.
 fn pic_x(text: &str, width: usize) -> String {
-    format!("{:<width$.width$}", text)
+    let mut end = text.len().min(width);
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    format!(
+        "{:<width$}",
+        &text[..end],
+        width = width - (end - text[..end].chars().count())
+    )
+}
+
+fn trim_spaces(field: &str) -> &str {
+    field.trim_end_matches(' ')
 }
 
 pub mod redefines {
@@ -189,6 +202,7 @@ pub mod search {
         id_3: Option<String>,
         id: Option<String>,
         unkeyed_id: Option<String>,
+        submitted: Option<u8>,
     }
 
     /// The five lines typed at the program's ACCEPT prompts, in order.
@@ -212,13 +226,16 @@ pub mod search {
     }
 
     pub async fn show(Query(lookup): Query<Lookup>) -> laravel::Result<View> {
-        let sample = Input::SAMPLE;
-        let input = Input {
-            id: lookup.id.as_deref().unwrap_or(sample.id),
-            id_1: lookup.id_1.as_deref().unwrap_or(sample.id_1),
-            id_2: lookup.id_2.as_deref().unwrap_or(sample.id_2),
-            id_3: lookup.id_3.as_deref().unwrap_or(sample.id_3),
-            unkeyed_id: lookup.unkeyed_id.as_deref().unwrap_or(sample.unkeyed_id),
+        let input = match lookup.submitted {
+            // Empty boxes arrive as `None`; ACCEPT reads an empty line as zero.
+            Some(_) => Input {
+                id: lookup.id.as_deref().unwrap_or(""),
+                id_1: lookup.id_1.as_deref().unwrap_or(""),
+                id_2: lookup.id_2.as_deref().unwrap_or(""),
+                id_3: lookup.id_3.as_deref().unwrap_or(""),
+                unkeyed_id: lookup.unkeyed_id.as_deref().unwrap_or(""),
+            },
+            None => Input::SAMPLE,
         };
         let output = output(&input);
 
@@ -348,10 +365,10 @@ impl Record {
 
     fn form(&self) -> RecordFields<'_> {
         RecordFields {
-            name: self.name.trim_end(),
-            value: self.value.trim_end(),
-            blank: self.blank.trim_end(),
-            enabled: self.flag.trim_end() == "true",
+            name: trim_spaces(&self.name),
+            value: trim_spaces(&self.value),
+            blank: trim_spaces(&self.blank),
+            enabled: trim_spaces(&self.flag) == "true",
         }
     }
 }
@@ -366,14 +383,14 @@ struct RecordFields<'a> {
 
 /// Mimics the program's trailing-space trimming, which keeps one space for an all-space field.
 fn trim_field(field: &str) -> &str {
-    match field.trim_end() {
+    match trim_spaces(field) {
         "" => &field[..field.len().min(1)],
         trimmed => trimmed,
     }
 }
 
 fn generated(label: &str, shown_as: &str, record: &Record, document: &str) -> String {
-    let count = document.chars().count();
+    let count = document.len();
     format!(
         "{label} document successfully generated.\nGenerated {shown_as} for record: {}\n\
          ----------------------------\n{document}\n----------------------------\n\
@@ -448,27 +465,33 @@ pub mod xml_generate {
     pub fn output(record: &Record) -> String {
         let document = document(record);
         // The program generates into a PIC X(256) buffer; libxml2 reports 400 when it overflows.
-        if document.chars().count() > 256 {
+        if document.len() > 256 {
             return "Error generating xml error +000000400\n".into();
         }
         generated("XML", "xml", record, &document)
     }
 
     pub fn document(record: &Record) -> String {
-        let mut xml = format!(
-            "<?xml version=\"1.0\"?>\n<ws-record enabled=\"{}\">",
-            trim_field(&record.flag)
-        );
+        let mut elements = String::new();
         for (element, field) in [
             ("name", &record.name),
             ("value", &record.value),
             ("ws-record-blank", &record.blank),
         ] {
-            if !field.trim_end().is_empty() {
-                let _ = write!(xml, "<{element}>{}</{element}>", escape(trim_field(field)));
+            if !trim_spaces(field).is_empty() {
+                let _ = write!(elements, "<{element}>{}</{element}>", escape(trim_field(field)));
             }
         }
-        xml + "</ws-record>"
+        let root = format!(
+            "<?xml version=\"1.0\"?>\n<ws-record enabled=\"{}\"",
+            trim_field(&record.flag)
+        );
+        // libxml2 self-closes the root when every element was suppressed.
+        if elements.is_empty() {
+            root + "/>"
+        } else {
+            format!("{root}>{elements}</ws-record>")
+        }
     }
 
     fn escape(text: &str) -> String {
