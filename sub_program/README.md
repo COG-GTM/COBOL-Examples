@@ -99,3 +99,33 @@ Main app: replace1  replace2
 ```
 
 
+
+
+## Java equivalent
+
+Package `com.example.cobol.subprogram` in [`java/`](../java):
+
+| Class | Role |
+|---|---|
+| `MainApp` | Port of `main_app.cbl` (`main`) |
+| `SubApp` | Port of `sub.cbl` (`sub-app`) |
+| `PicX` | Mutable `PIC X(n)` item (space padded, truncated), the holder passed between the programs |
+
+Run: `cd java && mvn -q compile exec:java -Dexec.mainClass=com.example.cobol.subprogram.MainApp`
+
+Test: `MainAppTest` feeds `aaa\nbbb\n` and `hello\nworld\n` on stdin and compares stdout with `java/src/test/resources/golden/subprogram/`.
+
+**COBOL to Java mapping**
+
+| COBOL | Java |
+|---|---|
+| `call "sub-app" using by reference a b` | `subApp.call(a, b)`: the same `PicX` instances, so the callee's `move` is visible to the caller |
+| `call "sub-app" using by content a b` | `subApp.call(a.copy(), b.copy())`: the callee changes only the copies |
+| `LINKAGE SECTION` / `procedure division using` | `call(PicX lTestItem1, PicX lTestItem2)` parameters |
+| `WORKING-STORAGE` of the subprogram | `SubApp` instance fields, kept between calls on the same instance |
+| `LOCAL-STORAGE` | Locals of `call()`, new on every call |
+| First `call` loads the program | `MainApp` creates the `SubApp` the first time it calls it |
+| `cancel "sub-app"` | `MainApp` drops its `SubApp` instance, so the next call gets fresh `WORKING-STORAGE` |
+| `accept` into `pic x(10)` | `PicX.set(Cobol.accept(in))` |
+
+**Behaviour differences:** none in output.

@@ -1,0 +1,40 @@
+100007Student 1           CS 03
+100014Student 2           MTH06
+100021Student 3           BIO09
+100028Student 4           ENG12
+100035Student 5           PHY15
+100042Student 6           CS 18
+100049Student 7           MTH21
+100056Student 8           BIO24
+100063Student 9           ENG27
+100070Student 10          PHY30
+100077Student 11          CS 33
+100084Student 12          MTH36
+100091Student 13          BIO39
+100098Student 14          ENG42
+100105Student 15          PHY45
+100112Student 16          CS 48
+100119Student 17          MTH51
+100126Student 18          BIO54
+100133Student 19          ENG57
+100140Student 20          PHY60
+100147Student 21          CS 63
+100154Student 22          MTH66
+100161Student 23          BIO69
+100168Student 24          ENG72
+100175Student 25          PHY75
+100182Student 26          CS 78
+100189Student 27          MTH81
+100196Student 28          BIO84
+100203Student 29          ENG87
+100210Student 30          PHY90
+100217Student 31          CS 93
+100224Student 32          MTH96
+100231Student 33          BIO99
+100238Student 34          ENG02
+100245Student 35          PHY05
+100252Student 36          CS 08
+100259Student 37          MTH11
+100266Student 38          BIO14
+100273Student 39          ENG17
+100280Student 40          PHY20

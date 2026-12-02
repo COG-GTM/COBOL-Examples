@@ -1,0 +1,131 @@
+                                           Customer Order Report
+                                                                                                   PAGE   1
+
+
+
+   100007     Student 1                CS    03
+   100014     Student 2                MTH   06
+   100021     Student 3                BIO   09
+   100028     Student 4                ENG   12
+   100035     Student 5                PHY   15
+   100042     Student 6                CS    18
+   100049     Student 7                MTH   21
+   100056     Student 8                BIO   24
+   100063     Student 9                ENG   27
+   100070     Student 10               PHY   30
+   100077     Student 11               CS    33
+   100084     Student 12               MTH   36
+   100091     Student 13               BIO   39
+   100098     Student 14               ENG   42
+   100105     Student 15               PHY   45
+   100112     Student 16               CS    48
+   100119     Student 17               MTH   51
+   100126     Student 18               BIO   54
+   100133     Student 19               ENG   57
+   100140     Student 20               PHY   60
+   100147     Student 21               CS    63
+   100154     Student 22               MTH   66
+   100161     Student 23               BIO   69
+   100168     Student 24               ENG   72
+   100175     Student 25               PHY   75
+   100182     Student 26               CS    78
+   100189     Student 27               MTH   81
+   100196     Student 28               BIO   84
+   100203     Student 29               ENG   87
+   100210     Student 30               PHY   90
+   100217     Student 31               CS    93
+   100224     Student 32               MTH   96
+   100231     Student 33               BIO   99
+   100238     Student 34               ENG   02
+   100245     Student 35               PHY   05
+   100252     Student 36               CS    08
+   100259     Student 37               MTH   11
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   100266     Student 38               BIO   14
+   100273     Student 39               ENG   17
+   100280     Student 40               PHY   20
+   100280     Student 40               PHY   20
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
