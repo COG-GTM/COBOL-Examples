@@ -119,6 +119,7 @@ public final class MouseExample {
                 Thread.sleep(5);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
+                exit = true;
                 return null;
             }
         }
