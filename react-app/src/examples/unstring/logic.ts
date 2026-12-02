@@ -23,10 +23,10 @@ const RULE = '================================================='
 const DASHES = '-------------------------------------------'
 const WS_DELIMITER = '|'
 
-/** MOVE to PIC $999,999.99: sign dropped, truncated to cents and to six integer digits. */
-export function editDollars(amount: number): string {
-  const cents = Math.trunc(Number((Math.abs(amount) * 100).toFixed(6))) % 100_000_000
-  const digits = String(cents).padStart(8, '0')
+/** MOVE of a numeric literal to PIC $999,999.99: sign dropped, truncated to cents and to six integer digits. */
+export function editDollars(amount: string): string {
+  const [, integer = '', fraction = ''] = /^\s*[+-]?(\d*)(?:\.(\d*))?\s*$/.exec(amount) ?? []
+  const digits = integer.padStart(6, '0').slice(-6) + fraction.padEnd(2, '0').slice(0, 2)
   return `$${digits.slice(0, 3)},${digits.slice(3, 6)}.${digits.slice(6)}`
 }
 
@@ -130,7 +130,7 @@ export function run(inputs: UnstringInputs): string[] {
   out.push('TOTALS: ', `FIELDS FILLED: ${pic9(multi.fields.length, 2)}`)
 
   out.push(' ', RULE, 'EX 6 : UNSTRING FORMATTED NUMBER', ' ')
-  const edited = editDollars(Number(inputs.amount) || 0)
+  const edited = editDollars(inputs.amount)
   out.push(`SOURCE VALUE: ${edited}`)
   const parts = unstring(edited.slice(1), [{ value: ',' }, { value: '.' }], 3).fields
   for (let i = 0; i < 3; i++) out.push(`PART ${i + 1}: ${moveToPic9(parts[i]?.value ?? '', 3)}`)

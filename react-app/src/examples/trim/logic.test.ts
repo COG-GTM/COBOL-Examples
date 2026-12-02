@@ -3,7 +3,7 @@ import { DEFAULT_VALUE, run } from './logic.ts'
 
 describe('trim', () => {
   it('matches the GnuCOBOL output for the original value', () => {
-    expect(run(DEFAULT_VALUE)).toEqual(gnucobolOutput.trimEnd().split('\n'))
+    expect(run(DEFAULT_VALUE)).toEqual(gnucobolOutput.trimEnd().split(/\r?\n/))
   })
 
   it('truncates input to the 30-character field', () => {
