@@ -20,13 +20,13 @@ describe('numval', () => {
     ['+ 3', 3],
     ['3.', 3],
     ['2.5 DB', -2.5],
-    ['2.5cr', -2.5],
+    ['2.5CR', -2.5],
     ['2.5+', 2.5],
   ])('reads %j as %d', (text, value) => {
     expect(numval(text)).toBe(value)
   })
 
-  it.each(['', '1,000', '1e3', '- 1 -', '1.2.3', '$5'])('returns 0 for %j', (text) => {
+  it.each(['', '1,000', '1e3', '- 1 -', '1.2.3', '$5', '5cr', '5 Db'])('returns 0 for %j', (text) => {
     expect(numval(text)).toBe(0)
   })
 })
@@ -42,6 +42,9 @@ describe('displayComp2', () => {
     [-2.5, '-2.5'],
     [100000, '100000'],
     [0, '0'],
+    [9999999999.0078125, '9999999999.007812'],
+    [9999999999.0234375, '9999999999.023438'],
+    [-9999999999.0078125, '-9999999999.007812'],
   ])('prints %d as %s', (value, expected) => {
     expect(displayComp2(value)).toBe(expected)
   })

@@ -23,9 +23,17 @@ const RULE = '================================================='
 const DASHES = '-------------------------------------------'
 const WS_DELIMITER = '|'
 
-/** MOVE of a numeric literal to PIC $999,999.99: sign dropped, truncated to cents and to six integer digits. */
+/** MOVE of a numeric literal (`123.45`, `1.25E+3`) to PIC $999,999.99: unsigned, truncated to 6.2 digits. */
 export function editDollars(amount: string): string {
-  const [, integer = '', fraction = ''] = /^\s*[+-]?(\d*)(?:\.(\d*))?\s*$/.exec(amount) ?? []
+  const match = /^\s*[+-]?(\d*)(?:\.(\d*))?(?:E([+-]?\d+))?\s*$/i.exec(amount)
+  let [integer, fraction] = [match?.[1] ?? '', match?.[2] ?? '']
+  if (match?.[3]) {
+    const all = integer + fraction
+    // Digits shifted past the 6.2 field are dropped anyway, so clamp huge exponents.
+    const point = Math.min(Math.max(integer.length + Number(match[3]), -2), all.length + 6)
+    integer = point > 0 ? all.padEnd(point, '0').slice(0, point) : ''
+    fraction = point > 0 ? all.slice(point) : '0'.repeat(-point) + all
+  }
   const digits = integer.padStart(6, '0').slice(-6) + fraction.padEnd(2, '0').slice(0, 2)
   return `$${digits.slice(0, 3)},${digits.slice(3, 6)}.${digits.slice(6)}`
 }

@@ -13,11 +13,11 @@ export function pic9(value: number, digits: number): string {
 
 /**
  * ACCEPT into unsigned PIC 9(digits), as GnuCOBOL 3.1.2 does it: reads the first `digits` characters,
- * skips one sign and any spaces or commas between digits, and drops the fraction. Trailing junk is
+ * skips one sign and any spaces, tabs or commas between digits, and drops the fraction. Trailing junk is
  * ignored, but junk followed by a digit before any `.` makes the value 0: `1,2` is 12, `1a2` is 0.
  */
 export function acceptPic9(input: string, digits: number): number {
-  const [, integer, rest] = /^ *[+-]? *([\d ,]*)(.*)$/s.exec(input.slice(0, digits)) ?? ['', '', '']
+  const [, integer, rest] = /^[ \t]*[+-]?[ \t]*([\d \t,]*)(.*)$/s.exec(input.slice(0, digits)) ?? ['', '', '']
   if (/\d/.test(rest.split('.')[0])) return 0
   const kept = integer.replace(/\D/g, '')
   return kept === '' ? 0 : Number(kept)
