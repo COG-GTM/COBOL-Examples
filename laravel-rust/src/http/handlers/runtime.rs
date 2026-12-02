@@ -74,7 +74,10 @@ pub mod accept_from {
 
     pub async fn show(Query(input): Query<Runtime>) -> laravel::Result<View> {
         let args = split(&input.args);
-        let user = input.user.unwrap_or_else(|| "cobol".into());
+        let user = input
+            .user
+            .filter(|user| !user.is_empty())
+            .unwrap_or_else(|| "cobol".into());
         let terminal = Terminal {
             args: &args,
             console: &input.console,
