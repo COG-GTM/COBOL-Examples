@@ -40,7 +40,8 @@ the mouse) becomes an input or a control on the page, labelled as a stand-in for
    relative to the working directory), and pin its real output in `logic.test.ts`. Keep the captured output next to
    the test when it is long (for example `gnucobol-output.txt`). Programs split over several files
    compile together, as their `Tectonics` header shows (`cobc -x main_app.cbl sub.cbl` for
-   `sub_program`). Embedded SQL needs the esqlOC precompiler and an ODBC database, so follow
+   `sub_program`). `json_generate` and `xml_generate` need a GnuCOBOL built with json-c and
+   libxml2 respectively (see their READMEs). Embedded SQL needs the esqlOC precompiler and an ODBC database, so follow
    [sql/README.md](../../sql/README.md) and run it against the database seeded from
    `create_test_db.sql`, so the fixture shows which rows each cursor returns. On PostgreSQL, create
    `cobol_db_example` yourself and run the script without its first three lines (PostgreSQL has
