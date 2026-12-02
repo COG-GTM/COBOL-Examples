@@ -1,0 +1,26 @@
+import { commandLine, splitArgs } from './commandLine.ts'
+
+describe('splitArgs', () => {
+  it('splits on whitespace and groups quoted text', () => {
+    expect(splitArgs('"this is one cmd arg" these are individual')).toEqual([
+      'this is one cmd arg',
+      'these',
+      'are',
+      'individual',
+    ])
+  })
+
+  it('handles single quotes, escapes, empty quoted args and extra spaces', () => {
+    expect(splitArgs(`  a\\ b  'c d' "" e"f"  `)).toEqual(['a b', 'c d', '', 'ef'])
+  })
+
+  it('returns no arguments for blank input', () => {
+    expect(splitArgs('   ')).toEqual([])
+  })
+})
+
+describe('commandLine', () => {
+  it('joins the arguments with single spaces', () => {
+    expect(commandLine(['this is one cmd arg', 'these'])).toBe('this is one cmd arg these')
+  })
+})
