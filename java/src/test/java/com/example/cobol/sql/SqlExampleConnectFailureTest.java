@@ -25,6 +25,12 @@ class SqlExampleConnectFailureTest {
     }
 
     @Test
+    void searchTrimKeepsTabs() {
+        assertEquals("\t", SqlExample.trimSpaces("  \t  "));
+        assertEquals("a b", SqlExample.trimSpaces(" a b "));
+    }
+
+    @Test
     void sqlCodeUsesVendorCodeWhenPresent() {
         assertEquals(-1, SqlExample.sqlCode(new SQLException("x", "08001", 0)));
         assertEquals(-911, SqlExample.sqlCode(new SQLException("x", "40001", -911)));

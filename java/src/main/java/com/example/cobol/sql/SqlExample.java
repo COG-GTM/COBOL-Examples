@@ -199,8 +199,8 @@ public final class SqlExample {
             Cobol.displayNoAdvancing(out, "Enter search value: ");
             String searchString = acceptPicX(48);
 
-            String searchValueText = Pic.x("%" + Cobol.trim(searchString) + "%", 50);
-            int searchValueLen = searchValueText.stripTrailing().length();
+            String searchValueText = Pic.x("%" + trimSpaces(searchString) + "%", 50);
+            int searchValueLen = searchValueText.replaceFirst(" +\\z", "").length();
 
             Cobol.display(out, "Search value: ", searchValueText);
             Cobol.display(out, "Length: ", Pic.signed(searchValueLen, 5));
@@ -212,6 +212,11 @@ public final class SqlExample {
             Cobol.displayNoAdvancing(out, "Search again? (Y/[N]) ");
             searchAgain = acceptPicX(1).toUpperCase(Locale.ROOT).equals("Y");
         }
+    }
+
+    /** FUNCTION TRIM: removes leading and trailing spaces only, keeping tabs. */
+    static String trimSpaces(String value) {
+        return value.replaceFirst("^ +", "").replaceFirst(" +\\z", "");
     }
 
     /** display-account-results. */
