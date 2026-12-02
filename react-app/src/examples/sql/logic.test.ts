@@ -87,10 +87,11 @@ describe('likeMatcher', () => {
   })
 
   it('handles wildcard-heavy patterns without catastrophic backtracking', () => {
-    const value = buildSearchValue('_%'.repeat(24)).text.trimEnd() + 'z'
+    // A regex translation of this 48-character search takes seconds on a 48-character value.
+    const search = buildSearchValue(`${'a%'.repeat(23)}b`)
     const started = performance.now()
-    expect(fetchQueryAccounts(SEED_ACCOUNTS, value)).toEqual([])
-    expect(performance.now() - started).toBeLessThan(100)
+    expect(likeMatcher(search.text.slice(0, search.length))('a'.repeat(48))).toBe(false)
+    expect(performance.now() - started).toBeLessThan(50)
     expect(likeMatcher('%a%b%')('xxaxxbxx')).toBe(true)
     expect(likeMatcher('a_c')('abbc')).toBe(false)
     expect(likeMatcher('%')('')).toBe(true)
