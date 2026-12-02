@@ -2,6 +2,7 @@ package com.example.cobol.xmlgenerate;
 
 import com.example.cobol.common.Cobol;
 import com.example.cobol.common.Pic;
+import com.ctc.wstx.stax.WstxOutputFactory;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.dataformat.xml.XmlFactory;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
@@ -32,7 +33,7 @@ public final class XmlGenerateExample {
             .build());
 
     private static XMLOutputFactory libxml2Escaping() {
-        XMLOutputFactory factory = XMLOutputFactory.newFactory();
+        XMLOutputFactory factory = new WstxOutputFactory();
         factory.setProperty(XMLOutputFactory2.P_TEXT_ESCAPER, new Libxml2Escapes(false));
         factory.setProperty(XMLOutputFactory2.P_ATTR_VALUE_ESCAPER, new Libxml2Escapes(true));
         return factory;
