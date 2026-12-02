@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { AppRoutes } from './App.tsx'
+import { isPorted } from './examples/pages.ts'
 import { EXAMPLES } from './examples/registry.ts'
 
 function renderAt(path: string) {
@@ -24,6 +25,15 @@ describe('app routes', () => {
       await screen.findByRole('heading', { level: 1, name: 'Positioned DISPLAY' }),
     ).toBeInTheDocument()
     expect(await screen.findByText(/program-id\. display-test\./)).toBeInTheDocument()
+  })
+
+  const unported = EXAMPLES.find((example) => !isPorted(example.slug))
+
+  it.skipIf(!unported)('shows only the COBOL source for an example not yet ported', async () => {
+    renderAt(`/examples/${unported!.slug}`)
+    expect(screen.getByRole('heading', { level: 1, name: unported!.title })).toBeInTheDocument()
+    expect(screen.getByText(/has not been ported yet/)).toBeInTheDocument()
+    expect((await screen.findAllByText(/program-id\./i)).length).toBeGreaterThan(0)
   })
 
   it('shows a not-found page for unknown routes', () => {
