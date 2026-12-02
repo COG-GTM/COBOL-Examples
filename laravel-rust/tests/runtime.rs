@@ -100,7 +100,8 @@ fn sub_program_values_never_change_the_headings() {
 
     assert_eq!(out.matches("values at start:").count(), 6);
     assert_eq!(out.matches("values at end:").count(), 6);
-    assert!(out.contains("ws-test-item-1: at start"));
+    assert_eq!(out.matches("ws-test-item-1: at start").count(), 3);
+    assert_eq!(out.matches("ls-test-item-1: at start").count(), 2);
 }
 
 #[test]
