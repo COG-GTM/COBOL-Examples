@@ -1,0 +1,48 @@
+package com.example.cobol.jsongenerate;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.example.cobol.support.Golden;
+import com.example.cobol.support.StdoutCapture;
+import org.junit.jupiter.api.Test;
+
+class JsonGenerateExampleTest {
+    @Test
+    void outputMatchesGolden() {
+        String actual = StdoutCapture.run(() -> JsonGenerateExample.main(new String[0]));
+        assertEquals(Golden.read("jsongenerate", "json_generate.txt"), actual);
+    }
+
+    @Test
+    void trailingSpacesAreDroppedButBlankFieldsKeepOneSpace() {
+        WsRecord record = new WsRecord();
+        record.setName("A \"q\" ");
+        JsonGenerateExample.Generated generated = JsonGenerateExample.generate(record, 256);
+        assertFalse(generated.onException());
+        String json = "{\"ws-record\":{\"name\":\"A \\\"q\\\"\",\"value\":\" \",\"ws-record-blank\":\" \","
+                + "\"enabled\":\"false\"}}";
+        assertEquals(json, generated.output().stripTrailing());
+        assertEquals(json.length(), generated.count());
+    }
+
+    @Test
+    void documentLongerThanReceiverRaisesException() {
+        WsRecord record = new WsRecord();
+        record.setEnabled(true);
+        JsonGenerateExample.Generated generated = JsonGenerateExample.generate(record, 20);
+        assertTrue(generated.onException());
+        assertEquals(JsonGenerateExample.JSON_CODE_RECEIVER_TOO_SMALL, generated.jsonCode());
+        assertEquals("{\"ws-record\":{\"name\"", generated.output());
+    }
+
+    @Test
+    void groupDisplayIsFixedWidth() {
+        WsRecord record = new WsRecord();
+        record.setName("Longer than ten");
+        assertEquals("Longer tha" + " ".repeat(20) + "false", record.display());
+        assertEquals(35, record.display().length());
+        assertFalse(record.isEnabled());
+    }
+}
