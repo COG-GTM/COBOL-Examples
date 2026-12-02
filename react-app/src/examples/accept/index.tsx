@@ -12,12 +12,13 @@ function AcceptExample() {
   const [beforeTimeout, setBeforeTimeout] = useState('typed')
   const [autoSkip, setAutoSkip] = useState('1234567890123456')
   const [noEcho, setNoEcho] = useState('secret')
+  const [noEchoEntered, setNoEchoEntered] = useState(true)
   const [upper, setUpper] = useState('mixed Case')
   const output = runAccept({
     simple,
     beforeTimeout: timedOut ? null : beforeTimeout,
     autoSkip,
-    noEcho,
+    noEcho: noEchoEntered ? noEcho : null,
     upper,
   })
 
@@ -52,15 +53,17 @@ function AcceptExample() {
           AUTO-SKIP
           <input value={autoSkip} maxLength={16} onChange={(e) => setAutoSkip(e.target.value)} />
         </label>
-        <label className="field">
-          NO-ECHO
-          <input
-            type="password"
-            value={noEcho}
-            maxLength={16}
-            onChange={(e) => setNoEcho(e.target.value)}
-          />
-        </label>
+        <form onSubmit={(e) => (e.preventDefault(), setNoEchoEntered(true))}>
+          <label className="field">
+            NO-ECHO (Enter to accept)
+            <input
+              type="password"
+              value={noEcho}
+              maxLength={16}
+              onChange={(e) => (setNoEcho(e.target.value), setNoEchoEntered(false))}
+            />
+          </label>
+        </form>
         <label className="field">
           UPPER
           <input value={upper} maxLength={16} onChange={(e) => setUpper(e.target.value)} />
@@ -74,19 +77,22 @@ function AcceptExample() {
 
 function AcceptSecureExample() {
   const [password, setPassword] = useState('password')
+  const [entered, setEntered] = useState(true)
   return (
     <section aria-labelledby="accept-secure-cbl">
       <h3 id="accept-secure-cbl">accept-secure.cbl</h3>
-      <label className="field">
-        Enter password (SECURE)
-        <input
-          type="password"
-          value={password}
-          maxLength={16}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-      </label>
-      <Console label="accept-secure.cbl screen" lines={runAcceptSecure(password)} />
+      <form onSubmit={(e) => (e.preventDefault(), setEntered(true))}>
+        <label className="field">
+          Enter password (SECURE, Enter to accept)
+          <input
+            type="password"
+            value={password}
+            maxLength={16}
+            onChange={(e) => (setPassword(e.target.value), setEntered(false))}
+          />
+        </label>
+      </form>
+      <Console label="accept-secure.cbl screen" lines={runAcceptSecure(password, entered)} />
     </section>
   )
 }

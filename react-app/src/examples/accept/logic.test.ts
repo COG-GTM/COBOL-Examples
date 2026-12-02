@@ -55,6 +55,13 @@ describe('accept.cbl', () => {
       'You entered: abcdefghijklmnop',
     )
   })
+
+  it('leaves the NO-ECHO value off the screen until Enter is pressed', () => {
+    const { screen } = runAccept({ ...inputs, noEcho: null })
+    expect(screen[4]).toBe('Enter a value (no echo):')
+    expect(screen[5]).toBe('')
+    expect(screen.join('\n')).not.toContain('secret')
+  })
 })
 
 describe('accept-secure.cbl', () => {
@@ -64,6 +71,10 @@ describe('accept-secure.cbl', () => {
       '   You entered: password',
       'end of program, please press a key to exit',
     ])
+  })
+
+  it('shows only asterisks until Enter is pressed', () => {
+    expect(runAcceptSecure('passw', false)).toEqual(['Enter password: *****'])
   })
 })
 

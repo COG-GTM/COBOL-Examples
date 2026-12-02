@@ -19,7 +19,8 @@ export interface AcceptInputs {
   /** null when the user lets the 3 second TIMEOUT expire. */
   beforeTimeout: string | null
   autoSkip: string
-  noEcho: string
+  /** null while the user is still typing (Enter not pressed yet). */
+  noEcho: string | null
   upper: string
 }
 
@@ -48,10 +49,14 @@ export function runAccept(inputs: AcceptInputs): ProgramOutput {
     { line: 3, col: 30, text: typed(inputs.autoSkip) },
     { line: 4, col: 1, text: 'You entered: ' },
     { line: 4, col: 14, text: field(inputs.autoSkip) },
-    // NO-ECHO shows nothing while typing.
+    // NO-ECHO shows nothing while typing; the value is DISPLAYed only after Enter.
     { line: 5, col: 1, text: 'Enter a value (no echo): ' },
-    { line: 6, col: 1, text: 'You entered: ' },
-    { line: 6, col: 14, text: field(inputs.noEcho) },
+    ...(inputs.noEcho === null
+      ? []
+      : [
+          { line: 6, col: 1, text: 'You entered: ' },
+          { line: 6, col: 14, text: field(inputs.noEcho) },
+        ]),
     { line: 7, col: 1, text: 'Enter a value: ' },
     { line: 7, col: 16, text: upper },
     { line: 8, col: 1, text: 'You entered: ' },
@@ -60,12 +65,19 @@ export function runAccept(inputs: AcceptInputs): ProgramOutput {
   return { console, screen }
 }
 
-/** accept-secure.cbl: ACCEPT ws-password PIC X(16) SECURE echoes asterisks. */
-export function runAcceptSecure(password: string): string[] {
+/**
+ * accept-secure.cbl: ACCEPT ws-password PIC X(16) SECURE echoes asterisks; the program DISPLAYs
+ * the value only once Enter is pressed.
+ */
+export function runAcceptSecure(password: string, entered = true): string[] {
   const typed = password.slice(0, 16)
-  return withExitMessage([
+  const prompt = [
     { line: 1, col: 1, text: 'Enter password: ' },
     { line: 1, col: 17, text: '*'.repeat(typed.length) },
+  ]
+  if (!entered) return renderScreen(prompt)
+  return withExitMessage([
+    ...prompt,
     { line: 2, col: 4, text: 'You entered: ' },
     { line: 2, col: 17, text: picX(typed, 16) },
   ])
