@@ -2,8 +2,8 @@
 
 /**
  * Splits text typed after the program name into argv entries the way a POSIX shell would:
- * whitespace separates arguments, single or double quotes group them, a backslash escapes
- * (inside double quotes only before " \ $ or `).
+ * spaces, tabs and newlines (the default IFS) separate arguments, single or double quotes group
+ * them, a backslash escapes (inside double quotes only before " \ $ or `).
  */
 export function splitArgs(text: string): string[] {
   const args: string[] = []
@@ -23,7 +23,7 @@ export function splitArgs(text: string): string[] {
     } else if (ch === '\\' && i + 1 < text.length) {
       current += text[++i]
       inArg = true
-    } else if (/\s/.test(ch)) {
+    } else if (' \t\n'.includes(ch)) {
       if (inArg) args.push(current)
       current = ''
       inArg = false

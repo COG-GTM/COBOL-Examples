@@ -31,4 +31,7 @@ describe('commandLine', () => {
   it('joins the arguments with single spaces', () => {
     expect(commandLine(['this is one cmd arg', 'these'])).toBe('this is one cmd arg these')
   })
+  it('splits only on space, tab and newline, as the default IFS does', () => {
+    expect(splitArgs('a\u00a0b c\td')).toEqual(['a\u00a0b', 'c', 'd'])
+  })
 })
