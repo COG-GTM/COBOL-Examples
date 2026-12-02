@@ -27,12 +27,12 @@ Tests: `mvn test -Dtest=CompTestTest` (golden file `java/src/test/resources/gold
 
 | COBOL | Java |
 |---|---|
-| `PIC 999 COMP` | `int`, kept in 0..999 (`value % 1000`, as GnuCOBOL truncates binary items to their PICTURE without `binary-truncate: no`) |
+| `PIC 999 COMP` | `short` (2-byte binary), kept in 0..999 (`value % 1000`, as GnuCOBOL truncates binary items to their PICTURE without `binary-truncate: no`) |
 | `COMPUTE ws-comp-val = ws-comp-val * 2` | `comp(wsCompVal * 2L)` |
 | `DISPLAY` of a `COMP` item / `PIC 999` item | `Pic.nine(value, 3)` (`024`) |
 | `PIC ZZ9` | `Pic.zeroSuppressed(value, 3)` (` 24`) |
 | `ACCEPT ws-input` into `PIC 999` | `NumericMove.accept(line, 3)`: GnuCOBOL's alphanumeric-to-numeric move (entry clipped to the field size, leading spaces and one sign skipped, digits right-aligned, decimals dropped, invalid input gives zero) |
-| `MOVE ws-input TO ws-comp-val` | `Integer.parseInt` of the display digits |
+| `MOVE ws-input TO ws-comp-val` | `Long.parseLong` of the display digits, truncated back into the `short` |
 
 **Behaviour differences**
 

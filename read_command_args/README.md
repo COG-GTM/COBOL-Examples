@@ -30,7 +30,7 @@ Tests: `mvn test -Dtest=ReadCommandArgsTest` (golden files in `java/src/test/res
 
 | COBOL | Java |
 |---|---|
-| `ACCEPT ws-cmd-args FROM COMMAND-LINE` | `String.join(" ", args)`, or a single space when there are no arguments, into a `PIC X(100)` field (`Pic.x`) |
+| `ACCEPT ws-cmd-args FROM COMMAND-LINE` | `String.join(" ", args)`, or a single space when there are no arguments, into a `PIC X(256)` field (`Pic.x`) |
 | `INSPECT FUNCTION LOWER-CASE(...) TALLYING ... FOR ALL "--test"` | non-overlapping occurrence count on `toLowerCase(Locale.ROOT)` |
 | `ACCEPT ws-num-args FROM ARGUMENT-NUMBER` | `args.length` |
 | `DISPLAY n UPON ARGUMENT-NUMBER` | `CommandLineArguments.selectArgument(n)` |
