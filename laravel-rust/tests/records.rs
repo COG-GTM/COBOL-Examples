@@ -114,7 +114,7 @@ async fn the_redefines_page_shows_both_views_of_the_storage(app: Application) {
 
 #[laravel::test]
 async fn the_search_page_reads_a_cleared_box_as_zero(app: Application) {
-    app.get("/examples/search?id=&id_1=2&id_2=102&id_3=499&unkeyed_id=&submitted=1")
+    app.get("/examples/search?id=&id_1=2&id_2=102&id_3=499&unkeyed_id=")
         .await
         .assert_ok()
         .assert_see_in_order(&["Item not found.", "Item Name: test item 2", "Item not found."]);
@@ -160,7 +160,7 @@ async fn the_record_pages_keep_leading_spaces(app: Application) {
         .await
         .assert_ok()
         .assert_see(r#""name":"  Ada","#);
-    app.get("/examples/search?id=%20%20%2012345&id_1=2&id_2=102&id_3=499&unkeyed_id=1&submitted=1")
+    app.get("/examples/search?id=%20%20%2012345&id_1=2&id_2=102&id_3=499&unkeyed_id=1")
         .await
         .assert_ok()
         .assert_see("Item Name: test item 1");

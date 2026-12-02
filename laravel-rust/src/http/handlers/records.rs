@@ -202,7 +202,6 @@ pub mod search {
         id_3: Option<String>,
         id: Option<String>,
         unkeyed_id: Option<String>,
-        submitted: Option<u8>,
     }
 
     /// The five lines typed at the program's ACCEPT prompts, in order.
@@ -226,20 +225,17 @@ pub mod search {
     }
 
     pub async fn show(Query(lookup): Query<Lookup>) -> laravel::Result<View> {
-        let submitted = lookup.submitted.is_some()
-            || [&lookup.id, &lookup.id_1, &lookup.id_2, &lookup.id_3, &lookup.unkeyed_id]
-                .iter()
-                .any(|field| field.is_some());
-        let input = match submitted {
-            // Empty boxes arrive as `None`; ACCEPT reads an empty line as zero.
-            true => Input {
+        let fields = [&lookup.id, &lookup.id_1, &lookup.id_2, &lookup.id_3, &lookup.unkeyed_id];
+        let input = if fields.iter().all(|field| field.is_none()) {
+            Input::SAMPLE
+        } else {
+            Input {
                 id: lookup.id.as_deref().unwrap_or(""),
                 id_1: lookup.id_1.as_deref().unwrap_or(""),
                 id_2: lookup.id_2.as_deref().unwrap_or(""),
                 id_3: lookup.id_3.as_deref().unwrap_or(""),
                 unkeyed_id: lookup.unkeyed_id.as_deref().unwrap_or(""),
-            },
-            false => Input::SAMPLE,
+            }
         };
         let output = output(&input);
 
