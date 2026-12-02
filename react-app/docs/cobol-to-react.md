@@ -27,7 +27,7 @@ Ports follow these rules:
 | Literals and `VALUE` clauses worth varying | Inputs that default to the program's original value |
 | `PIC X(n)`, `PIC 9(n)` and other fixed-width fields | Helpers in `src/cobol/` that pad, truncate and zero-fill the way the field would |
 | Program logic | Pure functions in `src/examples/<name>/logic.ts` that return the console lines |
-| Input files | The example's own `.txt` files, read as text, plus editable copies where useful |
+| Input files | The example's checked-in `.txt` files, read as text, plus editable copies where useful. Files the program writes for itself (`merge_sort`'s inputs) are not in the repository, so the port builds them in `logic.ts` |
 | Screen section, positioning, colors | Rendered in the browser at the same line and column |
 | Embedded SQL | A small in-browser table seeded from the example's `.sql` file, so no database is needed |
 
