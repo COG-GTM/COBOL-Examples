@@ -64,8 +64,8 @@ export interface SearchValue {
  */
 export function buildSearchValue(input: string): SearchValue {
   const accepted = picX(input, 48)
-  const text = picX(`%${accepted.trim()}%`, 50)
-  return { text, length: text.trimEnd().length }
+  const text = picX(`%${accepted.replace(/^ +| +$/g, '')}%`, 50)
+  return { text, length: text.replace(/ +$/, '').length }
 }
 
 type LikeToken = { kind: 'any' } | { kind: 'one' } | { kind: 'char'; ch: string }

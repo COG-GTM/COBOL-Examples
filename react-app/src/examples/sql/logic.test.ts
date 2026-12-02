@@ -72,6 +72,13 @@ describe('cursors', () => {
   })
 })
 
+describe('buildSearchValue trimming', () => {
+  it('trims only spaces, like COBOL TRIM', () => {
+    expect(buildSearchValue('  \u00a0 ').text.trimEnd()).toBe('%\u00a0%')
+    expect(buildSearchValue('\tBob').length).toBe(6)
+  })
+})
+
 describe('likeMatcher', () => {
   it('treats regular expression characters literally and honours backslash escapes', () => {
     expect(likeMatcher('a.c')('abc')).toBe(false)
