@@ -1,0 +1,4 @@
+00005dup-east                                          first-a                                           00100east-5
+00002last-2                                            first-2                                           00100east-2
+23456big-id                                            first-big                                         77777truncated
+00000zero                                              first-0                                           00005

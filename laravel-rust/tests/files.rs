@@ -54,14 +54,25 @@ fn merge_sort_keeps_equal_keys_in_input_order_and_truncates_numbers_to_five_digi
 }
 
 #[test]
-fn merge_sort_writes_line_sequential_files_without_trailing_spaces() {
-    let run = merge_sort::run(&customers(CUSTOM_FILE_1), &[]);
+fn merge_sort_writes_the_files_the_cobol_program_does() {
+    let run = merge_sort::run(&customers(CUSTOM_FILE_1), &customers(CUSTOM_FILE_2));
 
     assert_eq!(
-        run.test_file_1[3],
-        "00000zero                                              first-0                                           00005"
+        run.test_file_1,
+        lines(include_str!("fixtures/files/merge-sort-custom-test-file-1.txt"))
     );
-    assert_eq!(run.merge_output.len(), 4);
+    assert_eq!(
+        run.test_file_2,
+        lines(include_str!("fixtures/files/merge-sort-custom-test-file-2.txt"))
+    );
+    assert_eq!(
+        run.merge_output,
+        lines(include_str!("fixtures/files/merge-sort-custom-merge-output.txt"))
+    );
+    assert_eq!(
+        run.sorted_contract_id,
+        lines(include_str!("fixtures/files/merge-sort-custom-sorted-contract-id.txt"))
+    );
 }
 
 #[test]
