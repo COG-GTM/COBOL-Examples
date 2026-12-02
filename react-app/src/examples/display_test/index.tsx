@@ -8,6 +8,7 @@ export default function Page() {
   const [executed, setExecuted] = useState(0)
   const [fill, setFill] = useState(false)
   const [bells, setBells] = useState(0)
+  const [ended, setEnded] = useState(false)
   const finished = executed >= STATEMENTS.length
 
   function runUpTo(count: number) {
@@ -28,7 +29,18 @@ export default function Page() {
         <button type="button" onClick={() => runUpTo(STATEMENTS.length)} disabled={finished}>
           Run to end
         </button>
-        <button type="button" onClick={() => setExecuted(0)}>
+        {finished && !ended && (
+          <button type="button" onClick={() => setEnded(true)}>
+            Press a key to exit
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            setExecuted(0)
+            setEnded(false)
+          }}
+        >
           Reset
         </button>
         <label className="checkbox">
@@ -43,12 +55,18 @@ export default function Page() {
           </li>
         ))}
       </ol>
-      <ScreenView
-        key={bells}
-        className={bells > 0 ? 'bell' : undefined}
-        screen={runDisplayTest({ executed, fill: fill ? '.' : undefined })}
-        label="Terminal"
-      />
+      {ended ? (
+        <p className="notice">The program has ended.</p>
+      ) : (
+        <ScreenView
+          key={bells}
+          className={bells > 0 ? 'bell' : undefined}
+          screen={runDisplayTest({ executed, fill: fill ? '.' : undefined })}
+          label="Terminal"
+          tabIndex={finished ? 0 : undefined}
+          onKeyDown={finished ? () => setEnded(true) : undefined}
+        />
+      )}
       <p className="screen-note">
         The terminal is 80×24. WITH BELL sounds a short beep and flashes the border. Turn on the dot
         fill to see that WITH BLANK LINE clears the whole line first, and WITH ERASE EOL clears

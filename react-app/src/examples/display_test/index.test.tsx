@@ -22,6 +22,10 @@ describe('display_test page', () => {
     await user.click(screen.getByRole('button', { name: 'Run to end' }))
     expect(terminalRows()[9]).toBe('    hello world')
     expect(terminalRows()[10]).toBe('end of program, please press a key to exit')
+
+    screen.getByRole('group', { name: 'Terminal' }).focus()
+    await user.keyboard('x')
+    expect(screen.getByText('The program has ended.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Step' })).toBeDisabled()
 
     await user.click(screen.getByRole('button', { name: 'Reset' }))
