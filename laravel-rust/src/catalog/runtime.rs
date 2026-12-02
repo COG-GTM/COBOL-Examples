@@ -5,7 +5,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "read-command-args",
         title: "Command-line arguments",
         summary: "Read all or one specific command-line argument.",
-        ported: false,
+        ported: true,
         sources: &[
             Source {
                 path: "read_command_args/read_cmd_line_args.cbl",
@@ -21,7 +21,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "accept-from",
         title: "ACCEPT FROM",
         summary: "Read the date, time, day and environment from the runtime.",
-        ported: false,
+        ported: true,
         sources: &[
             Source {
                 path: "accept/accept_from.cbl",
@@ -37,7 +37,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "sub-program",
         title: "Sub programs",
         summary: "CALL by content and by reference, WORKING-STORAGE vs LOCAL-STORAGE, CANCEL.",
-        ported: false,
+        ported: true,
         sources: &[
             Source {
                 path: "sub_program/main_app.cbl",
@@ -57,7 +57,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "display-timing",
         title: "DISPLAY timing",
         summary: "Time how long repeated DISPLAY statements take.",
-        ported: false,
+        ported: true,
         sources: &[Source {
             path: "display_timing/display_timing.cbl",
             text: include_str!("../../../display_timing/display_timing.cbl"),

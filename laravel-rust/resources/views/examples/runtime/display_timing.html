@@ -1,0 +1,22 @@
+{% extends "layouts.app" %}
+
+{% block title %}{{ example.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }} Each run paints a 20&times;80 screen of <code>@</code> 100 times, timed with <code>ACCEPT ... FROM TIME</code> in hundredths of a second. <a href="/examples/{{ example.slug }}/source">Read the COBOL source</a>.</p>
+<p><a href="/examples/{{ example.slug }}">Run again</a></p>
+{% for timing in timings %}
+<h2><code>{{ timing.syntax }}</code></h2>
+<table>
+    <thead><tr><th>Run</th><th>Start</th><th>End</th><th>Diff</th></tr></thead>
+    <tbody>
+    {% for run in timing.runs %}
+        <tr><td>{{ loop.index }}</td><td><code>{{ run.start }}</code></td><td><code>{{ run.end }}</code></td><td><code>{{ run.diff }}</code></td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+<h3>Average screen</h3>
+<pre>{{ timing.screen }}</pre>
+{% endfor %}
+{% endblock %}
