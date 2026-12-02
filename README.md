@@ -8,8 +8,8 @@ All program were written using [GnuCOBOL](https://gnucobol.sourceforge.io/) in L
 ## Laravel for Rust port
 
 [`laravel-rust/`](laravel-rust/) ports these programs to [Laravel for Rust](https://laravel.com/rust/docs/installation).
-It is a server-rendered web app: each example gets a page that runs the Rust port in the browser, next to the
-original COBOL source it was ported from. The COBOL programs in this repository stay as they are.
+It is a server-rendered web app: each example gets a page that runs its Rust port in the browser once it is
+ported, next to the original COBOL source. The COBOL programs in this repository stay as they are.
 
 ### Running it
 
@@ -47,8 +47,8 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 ```
 
-Tests compare each port with the real output of the COBOL program, compiled with `cobc -x` and saved as
-fixtures under `laravel-rust/tests/fixtures/`.
+Each ported example's tests compare its output with the real output of the COBOL program, compiled with
+`cobc -x` and saved as fixtures under `laravel-rust/tests/fixtures/<group>/`.
 
 See [`laravel-rust/README.md`](laravel-rust/README.md) and [`laravel-rust/AGENTS.md`](laravel-rust/AGENTS.md)
 for the project layout and how to port an example.
