@@ -1,0 +1,3 @@
+Enter password: ****************
+   You entered: abcdefghijklmnoz
+end of program, please press a key to exit

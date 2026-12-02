@@ -5,7 +5,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "accept",
         title: "ACCEPT",
         summary: "Console and screen-mode input.",
-        ported: false,
+        ported: true,
         sources: &[
             Source {
                 path: "accept/accept.cbl",
@@ -21,7 +21,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "accept-secure",
         title: "ACCEPT SECURE",
         summary: "Masked password input.",
-        ported: false,
+        ported: true,
         sources: &[Source {
             path: "accept/accept-secure.cbl",
             text: include_str!("../../../accept/accept-secure.cbl"),
@@ -31,7 +31,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "screen-size",
         title: "Screen size",
         summary: "Read the terminal's lines and columns.",
-        ported: false,
+        ported: true,
         sources: &[
             Source {
                 path: "screen_size/get_screen_size.cbl",
@@ -47,7 +47,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "mouse",
         title: "Mouse",
         summary: "A small drawing program driven by the mouse.",
-        ported: false,
+        ported: true,
         sources: &[
             Source {
                 path: "mouse/mouse_example.cbl",

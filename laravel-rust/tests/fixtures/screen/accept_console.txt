@@ -1,0 +1,3 @@
+Simple accept. Enter a value: test
+You entered: test
+Press any key to enter screen mode.

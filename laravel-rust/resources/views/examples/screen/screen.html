@@ -1,0 +1,4 @@
+<pre class="terminal" aria-label="Terminal">
+{%- for row in rows %}{% for run in row %}<span{% if run.class %} class="{{ run.class }}"{% endif %}>{{ run.text }}</span>{% endfor %}
+{% endfor -%}
+</pre>

@@ -1,0 +1,28 @@
+{% extends "layouts.app" %}
+
+{% block title %}Screen size{% endblock %}
+
+{% block content %}
+{% include "examples.screen.terminal" %}
+<h1>Screen size</h1>
+<p><code>get_screen_size.cbl</code> reads the terminal's size three times with <code>ACCEPT ... FROM LINES / COLS</code>, then three times with <code>CBL_GET_SCR_SIZE</code>, waiting for Enter after each read. Set the terminal's size here as you would resize the window. <a href="/examples/screen-size/source">Read the COBOL source</a>.</p>
+
+{% if done %}
+<p class="notice">The program has ended. <a href="/examples/screen-size">Run it again</a>.</p>
+{% else %}
+<p>Read {{ terminal.read }} of {{ last_read }}, using <code>{{ method }}</code>.</p>
+<form method="GET" action="/examples/screen-size" class="screen-form">
+    <input type="hidden" name="read" value="{{ terminal.read + 1 }}">
+    {% if terminal.read < last_read %}
+    <label>Lines <input name="lines" type="number" min="10" max="300" value="{{ terminal.lines }}"></label>
+    <label>Columns <input name="columns" type="number" min="40" max="300" value="{{ terminal.columns }}"></label>
+    {% else %}
+    <input type="hidden" name="lines" value="{{ terminal.lines }}">
+    <input type="hidden" name="columns" value="{{ terminal.columns }}">
+    {% endif %}
+    <button type="submit" autofocus>Press enter to continue</button>
+</form>
+{% endif %}
+
+{% include "examples.screen.screen" %}
+{% endblock %}
