@@ -58,4 +58,13 @@ describe('screen_size page', () => {
     await user.tab()
     expect(lines).toHaveValue(12)
   })
+
+  it('reads the new size when Enter is pressed in a size field', async () => {
+    const user = userEvent.setup()
+    render(<Page />, { wrapper: MemoryRouter })
+    const cols = screen.getByLabelText('Terminal columns')
+    await user.tripleClick(cols)
+    await user.keyboard('100{Enter}')
+    expect(screen.getByRole('group', { name: 'Terminal' }).textContent).toContain('Columns: 100')
+  })
 })

@@ -34,19 +34,20 @@ export default function Page() {
     }
   }
 
-  function commit(key: keyof TerminalSize) {
+  function commit(key: keyof TerminalSize): TerminalSize {
     const value = clamp(Number(drafts[key] || NaN), LIMITS[key])
     setDrafts((d) => ({ ...d, [key]: String(value) }))
     setTerminal((size) => ({ ...size, [key]: value }))
+    return { ...terminal, [key]: value }
   }
 
-  function enter() {
+  function enter(size = terminal) {
     if (!state) return
     if (state.done) {
       setState(null)
       setEnded(true)
     } else {
-      setState(pressEnter(state, terminal))
+      setState(pressEnter(state, size))
     }
   }
 
@@ -69,6 +70,9 @@ export default function Page() {
             value={drafts.lines}
             onChange={(e) => edit('lines', e.target.value)}
             onBlur={() => commit('lines')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') enter(commit('lines'))
+            }}
           />
         </label>
         <label className="field">
@@ -80,10 +84,13 @@ export default function Page() {
             value={drafts.cols}
             onChange={(e) => edit('cols', e.target.value)}
             onBlur={() => commit('cols')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') enter(commit('cols'))
+            }}
           />
         </label>
         {state ? (
-          <button type="button" onClick={enter}>
+          <button type="button" onClick={() => enter()}>
             {state.done ? 'Press a key to exit' : 'Press Enter'}
           </button>
         ) : (
