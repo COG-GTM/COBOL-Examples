@@ -35,6 +35,7 @@ fn a_command_line_splits_like_a_shell() {
     assert_eq!(split(r#"a "" b"#), args(&["a", "", "b"]));
     assert_eq!(split(r#"two\ words "a \" b""#), args(&["two words", "a \" b"]));
     assert_eq!(split(r#""c:\dir" end\"#), args(&[r"c:\dir", r"end\"]));
+    assert_eq!(split("one\u{a0}arg"), args(&["one\u{a0}arg"]));
     assert!(split("   ").is_empty());
 }
 

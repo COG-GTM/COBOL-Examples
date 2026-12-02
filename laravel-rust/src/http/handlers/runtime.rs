@@ -421,7 +421,7 @@ pub fn split(command_line: &str) -> Vec<String> {
                 quote = Some(c);
                 started = true;
             }
-            (None, c) if c.is_whitespace() => {
+            (None, ' ' | '\t' | '\n') => {
                 if started {
                     args.push(std::mem::take(&mut arg));
                     started = false;
