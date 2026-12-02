@@ -10,23 +10,23 @@
 <form method="POST" action="/examples/accept" class="screen-form">
     {{ csrf_field() }}
     <label>Simple accept. Enter a value:
-        <input name="simple" value="{{ old('simple', input.simple or '') }}" autofocus>
+        <input name="simple" value="{{ old('simple', input.simple) }}" autofocus>
     </label>
     {% if error('simple') %}<p class="error">{{ error('simple') }}</p>{% endif %}
     <label>Enter value or wait 3 seconds (<code>TIMEOUT 3</code>, leave blank to let it run out):
-        <input name="timeout" value="{{ old('timeout', input.timeout or '') }}">
+        <input name="timeout" value="{{ old('timeout', input.timeout) }}">
     </label>
     {% if error('timeout') %}<p class="error">{{ error('timeout') }}</p>{% endif %}
     <label>Enter 16 chars to auto skip (<code>AUTO-SKIP</code>):
-        <input name="auto_skip" maxlength="16" value="{{ old('auto_skip', input.auto_skip or '') }}">
+        <input name="auto_skip" maxlength="16" value="{{ old('auto_skip', input.auto_skip) }}">
     </label>
     {% if error('auto_skip') %}<p class="error">{{ error('auto_skip') }}</p>{% endif %}
     <label>Enter a value (<code>NO-ECHO</code>):
-        <input name="no_echo" class="no-echo" autocomplete="off" value="{{ old('no_echo', input.no_echo or '') }}">
+        <input name="no_echo" class="no-echo" autocomplete="off" value="{{ old('no_echo', input.no_echo) }}">
     </label>
     {% if error('no_echo') %}<p class="error">{{ error('no_echo') }}</p>{% endif %}
     <label>Enter a value (<code>UPPER</code>):
-        <input name="upper" class="upper" value="{{ old('upper', input.upper or '') }}">
+        <input name="upper" class="upper" value="{{ old('upper', input.upper) }}">
     </label>
     {% if error('upper') %}<p class="error">{{ error('upper') }}</p>{% endif %}
     <button type="submit">Run</button>

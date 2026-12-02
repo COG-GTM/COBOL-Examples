@@ -12,11 +12,11 @@ fn fixture(name: &str) -> String {
 
 fn readme_input() -> AcceptInput {
     AcceptInput {
-        simple: Some("test".into()),
-        timeout: None,
-        auto_skip: Some("1234567890123456".into()),
-        no_echo: Some("test".into()),
-        upper: Some("Test me".into()),
+        simple: "test".into(),
+        timeout: String::new(),
+        auto_skip: "1234567890123456".into(),
+        no_echo: "test".into(),
+        upper: "Test me".into(),
     }
 }
 

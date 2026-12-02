@@ -158,15 +158,20 @@ pub mod accept {
     #[derive(Default, Serialize)]
     pub struct AcceptInput {
         #[validate(max_length(255))]
-        pub simple: Option<String>,
+        #[serde(default)]
+        pub simple: String,
         #[validate(max_length(255))]
-        pub timeout: Option<String>,
+        #[serde(default)]
+        pub timeout: String,
         #[validate(max_length(16))]
-        pub auto_skip: Option<String>,
+        #[serde(default)]
+        pub auto_skip: String,
         #[validate(max_length(255))]
-        pub no_echo: Option<String>,
+        #[serde(default)]
+        pub no_echo: String,
         #[validate(max_length(255))]
-        pub upper: Option<String>,
+        #[serde(default)]
+        pub upper: String,
     }
 
     pub async fn create() -> View {
@@ -185,7 +190,7 @@ pub mod accept {
 
     /// The program's line-mode half, before ACCEPT OMITTED switches it to screen mode.
     pub fn console(input: &AcceptInput) -> Vec<String> {
-        let typed = input.simple.as_deref().unwrap_or_default();
+        let typed = &input.simple;
 
         vec![
             format!("Simple accept. Enter a value: {typed}"),
@@ -205,7 +210,7 @@ pub mod accept {
         screen.display(2, 1, "You entered: ");
         screen.display(2, 14, &timed);
 
-        let skipped = pic_x(input.auto_skip.as_deref().unwrap_or_default(), FIELD_WIDTH);
+        let skipped = pic_x(&input.auto_skip, FIELD_WIDTH);
         screen.display(3, 1, "Enter 16 chars to auto skip: ");
         screen.display(3, 30, &skipped);
         screen.display(4, 1, "You entered: ");
@@ -226,8 +231,8 @@ pub mod accept {
         screen
     }
 
-    fn field(typed: &Option<String>) -> String {
-        typed_into_field(typed.as_deref().unwrap_or_default(), FIELD_WIDTH)
+    fn field(typed: &str) -> String {
+        typed_into_field(typed, FIELD_WIDTH)
     }
 }
 
@@ -241,7 +246,8 @@ pub mod accept_secure {
     #[validate(anyone)]
     pub struct SecureInput {
         #[validate(max_length(255))]
-        pub password: Option<String>,
+        #[serde(default)]
+        pub password: String,
     }
 
     pub async fn create() -> View {
@@ -249,7 +255,7 @@ pub mod accept_secure {
     }
 
     pub async fn store(Valid(input): Valid<SecureInput>) -> View {
-        let rows = screen(input.password.as_deref().unwrap_or_default()).rows();
+        let rows = screen(&input.password).rows();
 
         view("examples.screen.accept_secure", data! { rows })
     }
