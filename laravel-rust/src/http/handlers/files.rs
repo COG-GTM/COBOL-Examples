@@ -47,13 +47,15 @@ pub mod merge_sort {
     #[laravel::query]
     pub struct Files {
         pub submitted: Option<String>,
-        pub file_1: Option<String>,
-        pub file_2: Option<String>,
+        #[default]
+        pub file_1: String,
+        #[default]
+        pub file_2: String,
     }
 
     pub async fn show(Query(files): Query<Files>) -> View {
         let (file_1, file_2) = match files.submitted {
-            Some(_) => (files.file_1.unwrap_or_default(), files.file_2.unwrap_or_default()),
+            Some(_) => (files.file_1, files.file_2),
             None => (TEST_FILE_1.to_owned(), TEST_FILE_2.to_owned()),
         };
 
@@ -192,12 +194,13 @@ pub mod report_writer {
     #[laravel::query]
     pub struct Input {
         pub submitted: Option<String>,
-        pub input: Option<String>,
+        #[default]
+        pub input: String,
     }
 
     pub async fn show(Query(query): Query<Input>) -> View {
         let input = match query.submitted {
-            Some(_) => query.input.unwrap_or_default(),
+            Some(_) => query.input,
             None => INPUT_TXT.to_owned(),
         };
         let run = run(&input);
