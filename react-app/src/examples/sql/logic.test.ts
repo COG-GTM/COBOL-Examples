@@ -78,6 +78,16 @@ describe('likeMatcher', () => {
     expect(likeMatcher('100\\%')('100%')).toBe(true)
     expect(likeMatcher('100\\%')('1000')).toBe(false)
   })
+
+  it('handles wildcard-heavy patterns without catastrophic backtracking', () => {
+    const value = buildSearchValue('_%'.repeat(24)).text.trimEnd() + 'z'
+    const started = performance.now()
+    expect(fetchQueryAccounts(SEED_ACCOUNTS, value)).toEqual([])
+    expect(performance.now() - started).toBeLessThan(100)
+    expect(likeMatcher('%a%b%')('xxaxxbxx')).toBe(true)
+    expect(likeMatcher('a_c')('abbc')).toBe(false)
+    expect(likeMatcher('%')('')).toBe(true)
+  })
 })
 
 describe('search value', () => {

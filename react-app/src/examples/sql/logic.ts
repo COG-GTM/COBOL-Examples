@@ -68,18 +68,42 @@ export function buildSearchValue(input: string): SearchValue {
   return { text, length: text.trimEnd().length }
 }
 
+type LikeToken = { kind: 'any' } | { kind: 'one' } | { kind: 'char'; ch: string }
+
 /** PostgreSQL LIKE: case-sensitive, '%' any run, '_' any one character, '\' escapes the next one. */
 export function likeMatcher(pattern: string): (value: string) => boolean {
-  let source = ''
-  for (let i = 0; i < pattern.length; i++) {
-    const ch = pattern[i]
-    if (ch === '\\' && i + 1 < pattern.length) source += escapeRegExp(pattern[++i])
-    else if (ch === '%') source += '[\\s\\S]*'
-    else if (ch === '_') source += '[\\s\\S]'
-    else source += escapeRegExp(ch)
+  const chars = Array.from(pattern)
+  const tokens: LikeToken[] = []
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i]
+    if (ch === '\\' && i + 1 < chars.length) tokens.push({ kind: 'char', ch: chars[++i] })
+    else if (ch === '%') tokens.push({ kind: 'any' })
+    else if (ch === '_') tokens.push({ kind: 'one' })
+    else tokens.push({ kind: 'char', ch })
   }
-  const regex = new RegExp(`^${source}$`, 'u')
-  return (value) => regex.test(value)
+  // Greedy wildcard matching that backtracks only to the last '%', so it stays O(text * pattern).
+  return (value) => {
+    const text = Array.from(value)
+    let t = 0
+    let p = 0
+    let lastAny = -1
+    let resumeAt = 0
+    while (t < text.length) {
+      const token = tokens[p]
+      if (token && token.kind === 'any') {
+        lastAny = p++
+        resumeAt = t
+      } else if (token && (token.kind === 'one' || token.ch === text[t])) {
+        t++
+        p++
+      } else if (lastAny >= 0) {
+        p = lastAny + 1
+        t = ++resumeAt
+      } else return false
+    }
+    while (tokens[p]?.kind === 'any') p++
+    return p === tokens.length
+  }
 }
 
 /** The display-account-results paragraph. */
@@ -161,8 +185,4 @@ export function setEnabled(accounts: readonly Account[], id: number, isEnabled: 
 
 function byId(accounts: readonly Account[]): Account[] {
   return [...accounts].sort((a, b) => a.id - b.id)
-}
-
-function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
