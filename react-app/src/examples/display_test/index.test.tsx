@@ -37,6 +37,23 @@ describe('display_test page', () => {
     expect(screen.getByRole('group', { name: 'Terminal' })).not.toHaveClass('bell')
   })
 
+  it('keeps running when the browser cannot play the bell', async () => {
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        constructor() {
+          throw new Error('audio unavailable')
+        }
+      },
+    )
+    const user = userEvent.setup()
+    render(<Page />, { wrapper: MemoryRouter })
+    await user.click(screen.getByRole('button', { name: 'Run to end' }))
+    expect(terminalRows()[10]).toBe('end of program, please press a key to exit')
+    expect(screen.getByRole('group', { name: 'Terminal' })).toHaveClass('bell')
+    vi.unstubAllGlobals()
+  })
+
   it('fills the screen with dots when asked', async () => {
     const user = userEvent.setup()
     render(<Page />, { wrapper: MemoryRouter })
