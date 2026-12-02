@@ -15,8 +15,10 @@ const COLUMNS = [
 
 const EMPTY_RECORD: CustomerRecord = { id: 0, lastName: '', firstName: '', contractId: 0, comment: '' }
 
+// Only the last five integer digits reach the PIC 9(5) field; keeping 15 avoids float rounding.
 function toNumber(value: string): number {
-  return Math.max(0, Math.trunc(Number(value) || 0))
+  if (value.trim().startsWith('-')) return 0
+  return Number(value.split('.')[0].replace(/\D/g, '').slice(-15)) || 0
 }
 
 interface CustomerFileProps {

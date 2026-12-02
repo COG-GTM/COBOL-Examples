@@ -19,6 +19,18 @@ describe('merge_sort page', () => {
     expect(output.textContent).toMatch(/Sorting merged file on descending contract id\.\.\.\.\n00005last-5 /)
   })
 
+  it('keeps the low five digits of a pasted oversized id without float rounding', async () => {
+    const user = userEvent.setup()
+    const output = renderPage()
+    const file2 = within(screen.getByRole('region', { name: 'test-file-2.txt' }))
+    await user.click(file2.getByRole('button', { name: 'Add record' }))
+    const contract = file2.getByRole('spinbutton', { name: 'Contract id, record 6' })
+    await user.clear(contract)
+    await user.click(contract)
+    await user.paste('12345678901234567')
+    expect(output.textContent).toMatch(/descending contract id\.\.\.\.\n0{5} +34567/)
+  })
+
   it('re-runs the merge when a record is edited, added or removed', async () => {
     const user = userEvent.setup()
     const output = renderPage()
