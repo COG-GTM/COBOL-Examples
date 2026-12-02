@@ -1,0 +1,92 @@
+.cobol-screen {
+  display: inline-block;
+  max-width: 100%;
+  overflow: auto;
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 4px solid var(--blue-800);
+  background: #000;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  line-height: 1.2;
+  white-space: pre;
+}
+
+.cobol-screen:focus-visible {
+  outline: 3px solid var(--blue-500);
+  outline-offset: 2px;
+}
+
+.cobol-screen-row {
+  display: block;
+  height: 1.2em;
+}
+
+.cobol-screen .fg-0 { color: #000; }
+.cobol-screen .fg-1 { color: #2563eb; }
+.cobol-screen .fg-2 { color: #16a34a; }
+.cobol-screen .fg-3 { color: #0891b2; }
+.cobol-screen .fg-4 { color: #dc2626; }
+.cobol-screen .fg-5 { color: #c026d3; }
+.cobol-screen .fg-6 { color: #ca8a04; }
+.cobol-screen .fg-7 { color: #cbd5e1; }
+.cobol-screen .hl { font-weight: 700; filter: brightness(1.35); }
+.cobol-screen .fg-7.hl { color: #fff; }
+
+.cobol-screen .bg-0 { background: #000; }
+.cobol-screen .bg-1 { background: #1d4ed8; }
+.cobol-screen .bg-2 { background: #15803d; }
+.cobol-screen .bg-3 { background: #0e7490; }
+.cobol-screen .bg-4 { background: #b91c1c; }
+.cobol-screen .bg-5 { background: #a21caf; }
+.cobol-screen .bg-6 { background: #a16207; }
+.cobol-screen .bg-7 { background: #cbd5e1; }
+
+.screen-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.screen-controls .field {
+  margin-bottom: 0;
+}
+
+.screen-controls .checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.screen-note {
+  font-size: 0.85rem;
+  color: var(--muted);
+  max-width: 75ch;
+}
+
+.statement-list {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  padding-left: 1.5rem;
+}
+
+.statement-list li.done {
+  color: var(--muted);
+}
+
+.statement-list li.next {
+  font-weight: 700;
+  color: var(--blue-700);
+}
+
+.cobol-screen.bell {
+  animation: screen-bell 0.3s ease-out;
+}
+
+@keyframes screen-bell {
+  from { border-color: #facc15; }
+  to { border-color: var(--blue-800); }
+}

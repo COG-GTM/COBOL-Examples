@@ -1,0 +1,44 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import Page from './index.tsx'
+
+function terminalRows() {
+  return Array.from(screen.getByRole('group', { name: 'Terminal' }).children).map((row) =>
+    (row.textContent ?? '').trimEnd(),
+  )
+}
+
+describe('screen_size page', () => {
+  it('reads the terminal size again each time Enter is pressed', async () => {
+    const user = userEvent.setup()
+    render(<Page />, { wrapper: MemoryRouter })
+    expect(terminalRows()[3]).toBe('Columns:  80')
+    expect(terminalRows()).toHaveLength(24)
+
+    fireEvent.change(screen.getByLabelText('Terminal columns'), { target: { value: '120' } })
+    fireEvent.change(screen.getByLabelText('Terminal lines'), { target: { value: '30' } })
+    expect(terminalRows()).toHaveLength(30)
+    expect(terminalRows()[3]).toBe('Columns:  80')
+
+    const enter = screen.getByRole('button', { name: 'Press Enter' })
+    await user.click(enter)
+    expect(terminalRows()[3]).toBe('Columns: 120')
+    expect(terminalRows()[4]).toBe('  Lines:  30')
+
+    await user.click(enter)
+    await user.click(enter)
+    expect(terminalRows()[0]).toBe("Using 'CBL_GET_SCR_SIZE' to get screen size:")
+
+    await user.click(enter)
+    await user.click(enter)
+    await user.click(enter)
+    expect(terminalRows()[8]).toBe('Done.')
+
+    await user.click(screen.getByRole('button', { name: 'Press a key to exit' }))
+    expect(screen.queryByRole('group', { name: 'Terminal' })).not.toBeInTheDocument()
+    expect(screen.getByText('The program has ended.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Run again' }))
+    expect(terminalRows()[3]).toBe('Columns: 120')
+  })
+})

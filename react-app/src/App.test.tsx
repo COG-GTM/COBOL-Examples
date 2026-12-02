@@ -20,7 +20,9 @@ describe('app routes', () => {
 
   it('shows the original COBOL source on an example page', async () => {
     renderAt('/examples/display_test')
-    expect(screen.getByRole('heading', { level: 1, name: 'Positioned DISPLAY' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Positioned DISPLAY' }),
+    ).toBeInTheDocument()
     expect(await screen.findByText(/program-id\. display-test\./)).toBeInTheDocument()
   })
 

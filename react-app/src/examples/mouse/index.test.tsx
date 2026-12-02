@@ -1,0 +1,36 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import Page from './index.tsx'
+
+function cell(line: number, column: number) {
+  const terminal = screen.getByRole('group', { name: 'Terminal' })
+  return terminal.querySelector(`[data-line="${line}"][data-column="${column}"]`) as HTMLElement
+}
+
+describe('mouse page', () => {
+  it('draws with the mouse in the color picked on the keyboard', () => {
+    render(<Page />, { wrapper: MemoryRouter })
+    const terminal = screen.getByRole('group', { name: 'Terminal' })
+    fireEvent.keyDown(terminal, { key: '4' })
+    expect(screen.getByText('red')).toBeInTheDocument()
+    expect(cell(19, 21)).toHaveClass('bg-4')
+
+    fireEvent.pointerDown(cell(2, 3), { button: 0 })
+    fireEvent.pointerMove(cell(2, 4))
+    fireEvent.pointerUp(cell(2, 4), { button: 0 })
+    fireEvent.pointerMove(cell(2, 5))
+    expect(cell(2, 3)).toHaveClass('bg-4')
+    expect(cell(2, 4)).toHaveClass('bg-4')
+    expect(cell(2, 5)).toHaveClass('bg-0')
+  })
+
+  it('ends on Esc and can run again', async () => {
+    const user = userEvent.setup()
+    render(<Page />, { wrapper: MemoryRouter })
+    fireEvent.keyDown(screen.getByRole('group', { name: 'Terminal' }), { key: 'Escape' })
+    expect(screen.queryByRole('group', { name: 'Terminal' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Run again' }))
+    expect(cell(19, 21)).toHaveClass('bg-1')
+  })
+})
