@@ -34,10 +34,10 @@ async fn the_seeder_inserts_the_test_accounts(app: Application) {
 #[laravel::test]
 async fn seeding_replaces_existing_accounts(app: Application) {
     Account::insert([row!(Account {
-        first_name: "John",
-        last_name: "Tester",
-        phone: "15555550100",
-        address: "123 Fake St, Nowhere",
+        first_name: "Stale",
+        last_name: "Account",
+        phone: "15555550999",
+        address: "1 Old St, Nowhere",
         is_enabled: "Y",
     })])
     .await
@@ -45,6 +45,8 @@ async fn seeding_replaces_existing_accounts(app: Application) {
 
     app.seed(seeders::accounts).await;
 
+    app.assert_database_missing("accounts", json!({ "first_name": "Stale" }))
+        .await;
     app.assert_database_count("accounts", 11).await;
     assert_cursor_output(&app, "cursor=all", "all").await;
 }
