@@ -33,3 +33,7 @@ it('raises XML-CODE 400 when the document does not fit in PIC X(256)', () => {
     'Error generating xml error +000000400',
   ])
 })
+
+it('suppresses only space-filled fields, not other whitespace', () => {
+  expect(generateXml({ ...DEFAULT_RECORD, name: '\u00a0', value: '', blank: '' })).toContain('<name>\u00a0</name>')
+})
