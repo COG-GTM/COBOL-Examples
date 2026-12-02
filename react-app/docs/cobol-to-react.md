@@ -42,7 +42,9 @@ the mouse) becomes an input or a control on the page, labelled as a stand-in for
    compile together, as their `Tectonics` header shows (`cobc -x main_app.cbl sub.cbl` for
    `sub_program`). Embedded SQL needs the esqlOC precompiler and an ODBC database, so follow
    [sql/README.md](../../sql/README.md) and run it against the database seeded from
-   `create_test_db.sql`, so the fixture shows which rows each cursor returns.
+   `create_test_db.sql`, so the fixture shows which rows each cursor returns. On PostgreSQL, create
+   `cobol_db_example` yourself and run the script without its first three lines (PostgreSQL has
+   no `CREATE DATABASE IF NOT EXISTS`).
 2. **Edge cases.** Test the inputs where COBOL differs from JavaScript: truncation into short
    fields, signs, non-numeric input, values that overflow a `PIC`.
 3. **Rendering.** `index.test.tsx` renders the page and checks that editing an input updates the
