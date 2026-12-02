@@ -36,7 +36,11 @@ the mouse) becomes an input or a control on the page, labelled as a stand-in for
 
 1. **Against GnuCOBOL.** Compile the original with `cobc -x <file>.cbl` (fixed format; do not pass
    `-free`), run it, and pin its real output in `logic.test.ts`. Keep the captured output next to
-   the test when it is long (for example `gnucobol-output.txt`).
+   the test when it is long (for example `gnucobol-output.txt`). Programs split over several files
+   compile together, as their `Tectonics` header shows (`cobc -x main_app.cbl sub.cbl` for
+   `sub_program`). Embedded SQL needs the esqlOC precompiler and an ODBC database, so follow
+   [sql/README.md](../../sql/README.md) or compile a copy with the SQL replaced by its `DISPLAY`
+   output.
 2. **Edge cases.** Test the inputs where COBOL differs from JavaScript: truncation into short
    fields, signs, non-numeric input, values that overflow a `PIC`.
 3. **Rendering.** `index.test.tsx` renders the page and checks that editing an input updates the
