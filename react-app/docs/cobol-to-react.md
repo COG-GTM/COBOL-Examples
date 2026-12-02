@@ -11,8 +11,9 @@ by its entry in `src/examples/registry.ts`. A page has two parts:
 
 - **Try it**: the interactive port, or a "not ported yet" notice.
 - **Original source**: every `.cbl`, `.sql` or `.txt` file the example uses, loaded verbatim from
-  the repository root, with a link to the file on GitHub. Pages never carry a copy of the source,
-  so a change to a `.cbl` file shows up on its page automatically.
+  the repository root, with a link to the file on GitHub. Pages never carry a copy of the source:
+  the dev server reloads an edited `.cbl` file at once, and a deployed site picks it up when it is
+  rebuilt and redeployed.
 
 ## How COBOL features map
 
