@@ -1,0 +1,9 @@
+{% extends "layouts.app" %}
+
+{% block title %}{{ example.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }}</p>
+<p class="notice">This example hasn't been ported yet. <a href="/examples/{{ example.slug }}/source">Read its COBOL source</a>.</p>
+{% endblock %}
