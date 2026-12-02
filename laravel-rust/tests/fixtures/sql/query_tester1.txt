@@ -1,0 +1,9 @@
+Search value: %Tester1%                                         
+Length: +00009
+ 
+ACCOUNTS:
+ 
+ ID   | First    | Last     | Phone      | Address                | Enabled 
+------|----------|----------|------------|------------------------|---------
+00002 | Mike     | Tester1  | 1555555012 | 122 Real St, Nowhere   | Y
+00011 | Richard  | Tester10 | 1555550210 | 113 Water St, Nowhere  | Y

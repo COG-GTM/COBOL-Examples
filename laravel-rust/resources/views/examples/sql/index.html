@@ -1,0 +1,26 @@
+{% extends "layouts.app" %}
+
+{% block title %}{{ example.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }} <a href="/examples/{{ example.slug }}/source">Read the COBOL source</a>.</p>
+
+<nav class="sql-cursors">
+    <a href="?cursor=all"{% if cursor == "all" %} aria-current="page"{% endif %}>1 - List all accounts</a>
+    <a href="?cursor=disabled"{% if cursor == "disabled" %} aria-current="page"{% endif %}>2 - List disabled accounts</a>
+</nav>
+
+<form method="get" action="/examples/{{ example.slug }}">
+    <input type="hidden" name="cursor" value="query">
+    <label for="search">3 - Query accounts (first name, last name, phone or address)</label>
+    <input id="search" name="search" value="{{ search }}" maxlength="48" placeholder="Enter search string">
+    <button type="submit">Search</button>
+</form>
+
+{% if output %}
+<pre class="sql-output">{{ output }}</pre>
+{% else %}
+<p class="notice">Pick a cursor to fetch accounts.</p>
+{% endif %}
+{% endblock %}

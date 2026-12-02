@@ -1,1 +1,80 @@
+use app::seeders;
+use laravel::testing::prelude::*;
 
+fn fixture(name: &str) -> String {
+    std::fs::read_to_string(format!("{}/tests/fixtures/sql/{name}.txt", env!("CARGO_MANIFEST_DIR"))).unwrap()
+}
+
+async fn assert_cursor_output(app: &Application, query: &str, fixture_name: &str) {
+    let response = app.get(format!("/examples/sql-example?{query}")).await;
+    response.assert_ok();
+
+    let expected = fixture(fixture_name);
+    let body = response.text();
+    let start = body.find("<pre class=\"sql-output\">").unwrap() + "<pre class=\"sql-output\">".len();
+    let end = start + body[start..].find("</pre>").unwrap();
+
+    assert_eq!(&body[start..end], expected, "?{query}");
+}
+
+#[laravel::test]
+async fn the_seeder_inserts_the_test_accounts(app: Application) {
+    app.seed(seeders::accounts).await;
+
+    app.assert_database_count("accounts", 11).await;
+    app.assert_database_has(
+        "accounts",
+        json!({ "first_name": "Paula", "phone": "1555550165", "is_enabled": "N" }),
+    )
+    .await;
+}
+
+#[laravel::test]
+async fn the_page_shows_the_menu_before_a_cursor_is_chosen(app: Application) {
+    app.get("/examples/sql-example")
+        .await
+        .assert_ok()
+        .assert_see("List all accounts")
+        .assert_see("List disabled accounts")
+        .assert_see("Query accounts")
+        .assert_dont_see("ACCOUNTS:");
+}
+
+#[laravel::test]
+async fn the_all_cursor_fetches_every_account(app: Application) {
+    app.seed(seeders::accounts).await;
+
+    assert_cursor_output(&app, "cursor=all", "all").await;
+}
+
+#[laravel::test]
+async fn the_disabled_cursor_fetches_disabled_accounts(app: Application) {
+    app.seed(seeders::accounts).await;
+
+    assert_cursor_output(&app, "cursor=disabled", "disabled").await;
+}
+
+#[laravel::test]
+async fn the_query_cursor_matches_the_cobol_program(app: Application) {
+    app.seed(seeders::accounts).await;
+
+    for (search, fixture_name) in [
+        ("Tester1", "query_tester1"),
+        ("555", "query_phone_555"),
+        ("", "query_blank"),
+        ("tester", "query_lowercase"),
+        ("a_e", "query_wildcard"),
+        ("5%250", "query_percent"),
+    ] {
+        assert_cursor_output(&app, &format!("cursor=query&search={search}"), fixture_name).await;
+    }
+}
+
+#[laravel::test]
+async fn an_empty_table_fetches_no_rows(app: Application) {
+    app.get("/examples/sql-example?cursor=all")
+        .await
+        .assert_ok()
+        .assert_see("ACCOUNTS:")
+        .assert_dont_see("Tester");
+}

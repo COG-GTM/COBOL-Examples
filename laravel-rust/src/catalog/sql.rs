@@ -4,7 +4,7 @@ pub const EXAMPLES: &[Example] = &[Example {
     slug: "sql-example",
     title: "Embedded SQL",
     summary: "Connect, query and fetch rows with a cursor (esqlOC + PostgreSQL).",
-    ported: false,
+    ported: true,
     sources: &[
         Source {
             path: "sql/sql_example.cbl",

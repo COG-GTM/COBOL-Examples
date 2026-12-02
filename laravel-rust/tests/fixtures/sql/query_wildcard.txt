@@ -1,0 +1,11 @@
+Search value: %a_e%                                             
+Length: +00005
+ 
+ACCOUNTS:
+ 
+ ID   | First    | Last     | Phone      | Address                | Enabled 
+------|----------|----------|------------|------------------------|---------
+00001 | John     | Tester   | 1555555010 | 123 Fake St, Nowhere   | Y
+00007 | James    | Tester6  | 1555550176 | 117 Land St, Nowhere   | Y
+00008 | Jane     | Tester7  | 1555550187 | 116 Sea St, Nowhere    | Y
+00011 | Richard  | Tester10 | 1555550210 | 113 Water St, Nowhere  | Y
