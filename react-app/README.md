@@ -57,6 +57,13 @@ The slug is the example's folder name at the repository root (for example `trim`
    with `<Console lines={...} />`.
 4. Add a render test in `src/examples/<slug>/index.test.tsx`.
 
+Screen-mode programs (`DISPLAY ... AT`, `LINE`/`COLUMN`, colors, mouse) don't fit a line
+console. Model them with the virtual terminal in `src/cobol/screen.ts` (`createScreen`,
+`display` with 1-based positions) and render it with `<ScreenView screen={...} label="Terminal" />`, whose
+cells carry `data-line`/`data-column` for `cellFromEvent`. Pin `screenText(screen)` against
+the program's real screen (run it in a pty sized to the rows it uses, e.g. an 80×24 tmux pane,
+or 80×27 for `display_timing`).
+
 No registration is needed: `pages.ts` picks up the new folder, the catalog marks the example
 "Interactive", and you only touch files inside your own folder (plus `src/cobol/` for shared
 helpers). Keep each pull request to one category of examples so it is safe to merge on its own.
