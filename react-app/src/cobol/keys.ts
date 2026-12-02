@@ -5,7 +5,7 @@ interface KeyPress {
   ctrlKey?: boolean
   altKey?: boolean
   metaKey?: boolean
-  getModifierState?: (key: string) => boolean
+  getModifierState?: (key: 'AltGraph') => boolean
 }
 
 /** Whether a key press answers a "press a key" prompt; focus navigation, modifiers and browser shortcuts do not. */
