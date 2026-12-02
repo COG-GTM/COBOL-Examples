@@ -18,3 +18,10 @@ it('shows the COMP-2 view of typed text', () => {
   expect(screen.getByRole('log').textContent).toContain('ws-data-comp-value comp-2: 2261634.509803921')
   expect(screen.getByText('41 41 41 41 41 41 41 41 20 20')).toBeInTheDocument()
 })
+
+it('leaves the COMP-2 move out of the run when the number field is cleared', () => {
+  renderPage(<RedefinesPage />)
+  fireEvent.change(screen.getByLabelText(/ws-data-comp-value/), { target: { value: '' } })
+  expect(screen.getByText('Enter a number to move into the COMP-2 field.')).toBeInTheDocument()
+  expect(screen.getByRole('log').textContent).not.toContain('Value entered in ws-data-comp-value')
+})

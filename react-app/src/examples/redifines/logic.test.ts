@@ -80,3 +80,9 @@ it('reads the text bytes as a double and the double bytes as text', () => {
   )
   expect(hex(compBytes(12345.63))).toBe('3D 0A D7 A3 D0 1C C8 40 20 20')
 })
+
+it('moves nothing into the COMP-2 field when no number was entered', () => {
+  const lines = runDataTypes('ABC123', null)
+  expect(lines.some((line) => line.startsWith('Value entered in ws-data-comp-value'))).toBe(false)
+  expect(lines).toContain('Value entered in ws-data-disp-value: ABC123')
+})

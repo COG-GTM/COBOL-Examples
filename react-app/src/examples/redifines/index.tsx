@@ -104,7 +104,7 @@ export default function RedefinesPage() {
       ) : (
         <p className="notice">Enter a number to move into the COMP-2 field.</p>
       )}
-      <Console lines={run(customers, dispText, compValid ? compText : '0')} />
+      <Console lines={run(customers, dispText, compValid ? compText : null)} />
     </ExamplePage>
   )
 }

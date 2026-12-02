@@ -107,10 +107,10 @@ function displayBytes(bytes: Uint8Array): string {
   return new TextDecoder().decode(bytes)
 }
 
-export function runDataTypes(dispText: string, compText: string): string[] {
+/** compText is null when no number was entered, so nothing is moved into the COMP-2 field. */
+export function runDataTypes(dispText: string, compText: string | null): string[] {
   const disp = dispBytes(dispText)
-  const comp = compBytes(Number(compText))
-  return [
+  const lines = [
     ' ',
     'Redefines with different variable types:',
     '----------------------------------------',
@@ -118,6 +118,11 @@ export function runDataTypes(dispText: string, compText: string): string[] {
     `ws-data-disp-value x(10): ${displayBytes(disp)}`,
     `ws-data-comp-value comp-2: ${displayComp2(comp2FromBytes(disp))}`,
     ' ',
+  ]
+  if (compText === null) return lines
+  const comp = compBytes(Number(compText))
+  return [
+    ...lines,
     '----------------------------------------',
     `Value entered in ws-data-comp-value: ${compText}`,
     `ws-data-disp-value x(10): ${displayBytes(comp)}`,
@@ -126,7 +131,7 @@ export function runDataTypes(dispText: string, compText: string): string[] {
   ]
 }
 
-export function run(customers: Customer[], dispText: string, compText: string): string[] {
+export function run(customers: Customer[], dispText: string, compText: string | null): string[] {
   return [...runCustomers(customers), ...runDataTypes(dispText, compText)]
 }
 
