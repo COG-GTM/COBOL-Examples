@@ -49,7 +49,8 @@ async fn is_numeric_runs_the_readme_input_by_default(app: Application) {
         .await
         .assert_ok()
         .assert_view_has("output", fixture!("is-numeric-readme"))
-        .assert_see("0000000123 is numeric!");
+        .assert_see("0000000123 is numeric!")
+        .assert_see_html(r#"<input type="hidden" name="run" value="1">"#);
 }
 
 #[laravel::test]
