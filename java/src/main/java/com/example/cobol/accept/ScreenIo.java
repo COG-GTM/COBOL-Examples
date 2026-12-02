@@ -102,7 +102,7 @@ final class ScreenIo {
                 }
                 if (c == BACKSPACE || c == DELETE) {
                     if (value.length() > 0) {
-                        value.setLength(value.length() - 1);
+                        value.setLength(value.offsetByCodePoints(value.length(), -1));
                     }
                     redrawField(line, column, size, value);
                     continue;

@@ -85,6 +85,13 @@ class AcceptTest {
     }
 
     @Test
+    void autoSkipBackspaceDeletesWholeSupplementaryCharacter() {
+        ScreenIo io = new ScreenIo(new BufferedReader(new StringReader("a\uD83D\uDE00\u007fb\n")), null,
+                new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8));
+        assertEquals("ab              ", io.acceptAutoSkip(1, 1, 16));
+    }
+
+    @Test
     void timeoutScaleFollowsGnuCobol() {
         assertEquals(Duration.ofSeconds(1), AcceptExample.timeoutUnit(null));
         assertEquals(Duration.ofSeconds(1), AcceptExample.timeoutUnit("0"));
