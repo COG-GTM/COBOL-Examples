@@ -27,14 +27,14 @@ Then open http://localhost:8000. The index lists every example by group; each ex
 
 ### Examples
 
-| Group | Examples |
+| Group | Example slugs |
 | --- | --- |
-| Strings & numbers | `trim`, `unstring`, `is_numeric`, `numval_test`, `comp_test`, `display_test` |
-| Records & tables | `redifines`, `search`, `json_generate`, `xml_generate` |
-| Files | `merge_sort`, `report_writer` |
-| Runtime | `read_command_args`, `accept` (ACCEPT FROM), `sub_program`, `display_timing` |
-| Screen I/O | `accept` (screen mode and secure input), `screen_size`, `mouse` |
-| SQL | `sql` |
+| Strings & numbers | `trim`, `unstring`, `is-numeric`, `numval`, `comp-test`, `display-test` |
+| Records & tables | `redefines`, `search`, `json-generate`, `xml-generate` |
+| Files | `merge-sort`, `report-writer` |
+| Runtime | `read-command-args`, `accept-from`, `sub-program`, `display-timing` |
+| Screen I/O | `accept`, `accept-secure`, `screen-size`, `mouse` |
+| SQL | `sql-example` |
 
 Examples are ported one group at a time. Until an example is ported, its page links to its COBOL source instead.
 
