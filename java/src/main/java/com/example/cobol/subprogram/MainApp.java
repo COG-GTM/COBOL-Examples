@@ -21,7 +21,9 @@ public final class MainApp {
         new MainApp(Cobol.stdin(), System.out).run();
     }
 
+    /** One run unit: like STOP RUN, the end of a run unloads sub-app, so each run starts it fresh. */
     public void run() {
+        subApp = null;
         Cobol.display(out, " ");
         Cobol.displayNoAdvancing(out, "Enter value for #1: ");
         wsItem1.set(Cobol.accept(in));

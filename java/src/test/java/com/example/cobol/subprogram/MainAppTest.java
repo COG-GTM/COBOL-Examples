@@ -23,6 +23,17 @@ class MainAppTest {
     }
 
     @Test
+    void repeatedRunsStartWithFreshSubProgram() {
+        String once = StdoutCapture.run("aaa\nbbb\n", () -> MainApp.main(new String[0]));
+        String twice = StdoutCapture.run("aaa\nbbb\naaa\nbbb\n", () -> {
+            MainApp app = new MainApp(com.example.cobol.common.Cobol.stdin(), System.out);
+            app.run();
+            app.run();
+        });
+        assertEquals(once + once, twice);
+    }
+
+    @Test
     void byContentLeavesCallerUnchangedAndByReferenceUpdatesIt() {
         SubApp sub = new SubApp(new PrintStream(new ByteArrayOutputStream()));
         PicX a = new PicX(10);
