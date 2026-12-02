@@ -45,7 +45,7 @@ Requires Node.js `^22.12.0`, `^24.0.0` or `>=26.0.0`.
 | Screen I/O | [Screen size](screen_size/) | Terminal dimensions with ACCEPT FROM LINES/COLUMNS and CBL_GET_SCR_SIZE. | `#/examples/screen_size` |
 | Screen I/O | [Mouse drawing](mouse/) | Draw with the left mouse button and pick colors with number keys. | `#/examples/mouse` |
 | Screen I/O | [DISPLAY timing](display_timing/) | Time 100 full-screen redraws using AT vs. LINE/COLUMN positioning. | `#/examples/display_timing` |
-| Embedded SQL | [Embedded SQL](sql/) | Query an accounts table with cursors: all rows, disabled rows, and by last name. | `#/examples/sql` |
+| Embedded SQL | [Embedded SQL](sql/) | Query an accounts table with cursors: all rows, disabled rows, and a search on name, phone or address. | `#/examples/sql` |
 
 ### Share or host it
 
