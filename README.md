@@ -57,7 +57,9 @@ npm run preview    # serve dist/ locally; open the address it prints
 ```
 
 `dist/` uses relative asset paths and hash routes (`#/examples/<name>`), so it works from any static
-host or sub-path (GitHub Pages, S3, an internal file server) without server-side rewrites.
+host or sub-path (GitHub Pages, S3, an internal file server) without server-side rewrites. Open a
+sub-path with its trailing slash (`/demos/cobol/`, not `/demos/cobol`), or have the host redirect to
+it: without the slash, the browser looks for the assets one folder up.
 
 ### More
 
