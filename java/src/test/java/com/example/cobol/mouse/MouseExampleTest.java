@@ -69,7 +69,8 @@ class MouseExampleTest {
         key('2');
         mouse(MouseActionType.CLICK_DOWN, 1, 5, 10);
         mouse(MouseActionType.DRAG, 1, 5, 11);
-        mouse(MouseActionType.CLICK_RELEASE, 1, 5, 11);
+        mouse(MouseActionType.CLICK_RELEASE, 0, 5, 11); // terminals report releases as button 0
+        mouse(MouseActionType.MOVE, 0, 5, 12);
         escape();
         MouseExample program = run();
 
@@ -79,6 +80,7 @@ class MouseExampleTest {
         assertEquals(TextColor.ANSI.DEFAULT, background(3, 7), "move without button does not paint");
         assertEquals(TextColor.ANSI.GREEN, background(5, 10));
         assertEquals(TextColor.ANSI.GREEN, background(5, 11));
+        assertEquals(TextColor.ANSI.DEFAULT, background(5, 12), "button 0 release stops painting");
         assertEquals(TextColor.ANSI.GREEN, background(19, 21), "indicator shows color 2");
         assertEquals(2, program.drawColor());
     }
