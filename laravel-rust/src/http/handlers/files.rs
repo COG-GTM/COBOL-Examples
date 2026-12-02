@@ -112,7 +112,6 @@ pub mod merge_sort {
         )
     }
 
-    /// Runs the program with these records written to test-file-1.txt and test-file-2.txt.
     pub fn run(east: &[Customer], west: &[Customer]) -> Run {
         let merged = merge_by_id(east, west);
         let sorted = sort_by_contract_id_descending(&merged);
@@ -251,7 +250,6 @@ pub mod report_writer {
         )
     }
 
-    /// Runs the program against these contents of input.txt.
     pub fn run(input: &str) -> Run {
         let records = read_records(input);
         // The loop GENERATEs once more after AT END with the last record still in the record
