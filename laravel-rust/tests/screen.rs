@@ -62,10 +62,18 @@ async fn the_accept_form_runs_the_program(app: Application) {
 
 #[laravel::test]
 async fn the_accept_form_rejects_more_than_sixteen_auto_skip_characters(app: Application) {
-    app.post("/examples/accept")
-        .form([("auto_skip", "12345678901234567")])
+    let response = app
+        .post("/examples/accept")
+        .from("/examples/accept")
+        .form([("simple", "keep me"), ("auto_skip", "12345678901234567")])
+        .await;
+    response.assert_redirect_back_with_errors(&["auto_skip"]);
+
+    app.get("/examples/accept")
+        .with_cookies_from(&response)
         .await
-        .assert_invalid(&["auto_skip"]);
+        .assert_see_html(r#"name="simple" value="keep me""#)
+        .assert_see("must not be greater than 16 characters");
 }
 
 #[laravel::test]
