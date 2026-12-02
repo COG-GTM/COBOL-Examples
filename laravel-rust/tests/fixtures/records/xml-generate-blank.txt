@@ -1,0 +1,8 @@
+XML document successfully generated.
+Generated xml for record:                      x        true 
+----------------------------
+<?xml version="1.0"?>
+<ws-record enabled="true"><ws-record-blank> x</ws-record-blank></ws-record>
+----------------------------
+XML output character count: 0097
+Done.

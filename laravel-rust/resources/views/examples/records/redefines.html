@@ -1,0 +1,16 @@
+{% extends "layouts.app" %}
+
+{% block title %}{{ example.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }} <a href="/examples/{{ example.slug }}/source">Read the COBOL source</a>.</p>
+<p>
+    <code>ws-corp-name</code> redefines <code>ws-customer-name</code>, so the third customer's corporate
+    name reads back as a first name of <code>SET CORP V</code> and a last name of <code>ALUE</code>.
+    <code>ws-data-comp-value</code> redefines a <code>PIC X(10)</code> field as <code>COMP-2</code>, so
+    text read as a float, and a float read as text, come out as garbage.
+</p>
+<h2>Program output</h2>
+<pre>{{ output }}</pre>
+{% endblock %}

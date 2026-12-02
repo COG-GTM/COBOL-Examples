@@ -1,0 +1,8 @@
+XML document successfully generated.
+Generated xml for record:   A&B<C>  '"q/\>x             true 
+----------------------------
+<?xml version="1.0"?>
+<ws-record enabled="true"><name>  A&amp;B&lt;C&gt;</name><value>'&quot;q/\&gt;x</value></ws-record>
+----------------------------
+XML output character count: 0121
+Done.
