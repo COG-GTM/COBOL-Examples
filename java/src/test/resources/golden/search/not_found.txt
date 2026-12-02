@@ -1,0 +1,13 @@
+ 
+==================================================
+Searching keyed table using binary search.
+Enter id-1 to search for: Item not found.
+ 
+==================================================
+Searching again with all required ids matching.
+Enter id-1 to search for: Enter id-2 to search for: Enter id-3 to search for: Item not found.
+ 
+==================================================
+Searching not keyed table using sequential search.
+Enter id: Item not found.
+ 

@@ -1,0 +1,4 @@
+ 
+Pass arg '--test' for special message
+Full command line args:                                                                                                                                                                                                                                                                 
+ 

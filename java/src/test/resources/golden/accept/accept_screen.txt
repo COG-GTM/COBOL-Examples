@@ -1,0 +1,8 @@
+Enter value or wait 3 seconds: abc
+You entered: abc
+Enter 16 chars to auto skip: 1234567890123456
+You entered: 1234567890123456
+Enter a value (no echo):
+You entered: secret
+Enter a value: MIXED
+You entered: MIXED
