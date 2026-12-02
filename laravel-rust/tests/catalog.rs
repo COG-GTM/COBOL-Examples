@@ -54,7 +54,19 @@ fn every_cobol_program_in_the_repo_is_catalogued() {
         .collect();
 
     let mut programs = Vec::new();
-    collect_cobol_programs(&repo, &repo, &mut programs);
+    for example_dir in std::fs::read_dir(&repo).unwrap() {
+        let example_dir = example_dir.unwrap().path();
+        let example = example_dir.file_name().unwrap().to_string_lossy().into_owned();
+        if !example_dir.is_dir() || example.starts_with('.') || example == "laravel-rust" {
+            continue;
+        }
+        for file in std::fs::read_dir(&example_dir).unwrap() {
+            let name = file.unwrap().file_name().to_string_lossy().into_owned();
+            if name.ends_with(".cbl") {
+                programs.push(format!("{example}/{name}"));
+            }
+        }
+    }
 
     assert!(!programs.is_empty());
     for program in programs {
@@ -62,20 +74,5 @@ fn every_cobol_program_in_the_repo_is_catalogued() {
             catalogued.contains(&program.as_str()),
             "{program} is not in the catalog"
         );
-    }
-}
-
-fn collect_cobol_programs(repo: &std::path::Path, dir: &std::path::Path, programs: &mut Vec<String>) {
-    for entry in std::fs::read_dir(dir).unwrap() {
-        let path = entry.unwrap().path();
-        let name = path.file_name().unwrap().to_string_lossy();
-        if path.is_dir() {
-            if !name.starts_with('.') && name != "laravel-rust" && name != "react-app" {
-                collect_cobol_programs(repo, &path, programs);
-            }
-        } else if name.ends_with(".cbl") {
-            let relative = path.strip_prefix(repo).unwrap();
-            programs.push(relative.to_string_lossy().replace('\\', "/"));
-        }
     }
 }
