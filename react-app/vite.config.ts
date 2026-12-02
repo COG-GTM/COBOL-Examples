@@ -11,8 +11,11 @@ const exampleSources = readdirSync(repoRoot, { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.') && entry.name !== 'react-app')
   .flatMap((dir) =>
     readdirSync(resolve(repoRoot, dir.name))
-      .filter((file) => /\.(cbl|sql|txt)$/.test(file))
+      .filter((file) => file.endsWith('.cbl'))
       .map((file) => resolve(repoRoot, dir.name, file)),
+  )
+  .concat(
+    ['report_writer/input.txt', 'sql/create_test_db.sql'].map((file) => resolve(repoRoot, file)),
   )
 
 export default defineConfig({

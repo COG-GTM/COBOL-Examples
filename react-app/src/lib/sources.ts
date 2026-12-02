@@ -1,6 +1,12 @@
 // Raw text of the original COBOL example files at the repository root, keyed like 'trim/trim.cbl'.
+// Data files are listed one by one so files a local COBOL run writes never reach the build.
 const modules = import.meta.glob<string>(
-  ['../../../*/*.cbl', '../../../*/*.sql', '../../../*/*.txt', '!../../../react-app/**'],
+  [
+    '../../../*/*.cbl',
+    '!../../../react-app/**',
+    '../../../report_writer/input.txt',
+    '../../../sql/create_test_db.sql',
+  ],
   { query: '?raw', import: 'default' },
 )
 

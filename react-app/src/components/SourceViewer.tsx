@@ -64,6 +64,7 @@ export default function SourceViewer({ files }: { files: string[] }) {
       <pre
         className="source"
         data-testid="source"
+        tabIndex={0}
         {...(files.length > 1 && { id: panelId, role: 'tabpanel', 'aria-labelledby': tabId(active) })}
       >
         {text}
