@@ -11,6 +11,7 @@
     .paint button.bg-4 { background: #c50f1f; } .paint button.bg-5 { background: #881798; } .paint button.bg-6 { background: #c19c00; } .paint button.bg-7 { background: #cccccc; }
     .paint button:hover { outline: 1px solid #888; }
     .paint-status .terminal { margin-top: 0; border-radius: 0 0 8px 8px; }
+    .paint-form { max-width: none; }
     .keys { display: flex; flex-wrap: wrap; gap: .25rem; margin: .75rem 0; }
 </style>
 <h1>Mouse</h1>
@@ -20,7 +21,7 @@
 <p class="notice">The program has ended. <a href="/examples/mouse">Run it again</a>.</p>
 {% include "examples.screen.screen" %}
 {% else %}
-<form method="POST" action="/examples/mouse">
+<form method="POST" action="/examples/mouse" class="paint-form">
     {{ csrf_field() }}
     <input type="hidden" name="canvas" value="{{ encoded }}">
     <input type="hidden" name="color" value="{{ color }}">
