@@ -7,6 +7,7 @@
 <p>{{ example.summary }}</p>
 {% if inputs %}
 <form method="get" action="/examples/{{ example.slug }}">
+    <input type="hidden" name="run" value="1">
     {% for input in inputs %}
     <label>{{ input.label }}<br><input name="{{ input.name }}" value="{{ input.value }}" autocomplete="off" spellcheck="false"></label>
     {% endfor %}

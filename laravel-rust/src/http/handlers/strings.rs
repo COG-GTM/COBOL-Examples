@@ -22,38 +22,13 @@ fn program(slug: &str, inputs: Vec<Field>, output: String) -> View {
     )
 }
 
-/// Reads a query value exactly as typed: the global `TrimStrings` middleware would strip the
-/// leading and trailing spaces that COBOL's fixed-width fields treat as data.
-fn typed_input(request: &Request, name: &str, default: &str) -> String {
-    let url = request.full_url();
-    let query = url.split_once('?').map_or("", |(_, query)| query);
-
-    query
-        .split('&')
-        .map(|pair| pair.split_once('=').unwrap_or((pair, "")))
-        .find(|(key, _)| percent_decode(key) == name)
-        .map_or_else(|| default.to_string(), |(_, value)| percent_decode(value))
-}
-
-fn percent_decode(component: &str) -> String {
-    let bytes = component.as_bytes();
-    let mut decoded = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-
-    while i < bytes.len() {
-        let hex = |at: usize| bytes.get(at).and_then(|&b| (b as char).to_digit(16));
-        match (bytes[i], hex(i + 1), hex(i + 2)) {
-            (b'+', _, _) => decoded.push(b' '),
-            (b'%', Some(high), Some(low)) => {
-                decoded.push((high * 16 + low) as u8);
-                i += 2;
-            }
-            (byte, _, _) => decoded.push(byte),
-        }
-        i += 1;
+/// The line typed at an ACCEPT. Before the form is first run the page shows the README input;
+/// after that a blank field (null once `ConvertEmptyStringsToNull` sees it) is an empty line.
+fn typed(run: &Option<String>, value: Option<String>, readme: &str) -> String {
+    match run {
+        Some(_) => value.unwrap_or_default(),
+        None => readme.to_string(),
     }
-
-    String::from_utf8_lossy(&decoded).into_owned()
 }
 
 /// A `PIC X(width)` field: truncated on the right and padded with spaces.
@@ -354,10 +329,18 @@ pub mod unstring {
 pub mod is_numeric {
     use super::*;
 
-    pub async fn show(request: Request) -> View {
-        let plain = typed_input(&request, "plain", "123");
-        let justified = typed_input(&request, "justified", "123");
-        let trimmed = typed_input(&request, "trimmed", "123");
+    #[laravel::query]
+    pub struct Lines {
+        run: Option<String>,
+        plain: Option<String>,
+        justified: Option<String>,
+        trimmed: Option<String>,
+    }
+
+    pub async fn show(Query(lines): Query<Lines>) -> View {
+        let plain = typed(&lines.run, lines.plain, "123");
+        let justified = typed(&lines.run, lines.justified, "123");
+        let trimmed = typed(&lines.run, lines.trimmed, "123");
         let output = run(&plain, &justified, &trimmed);
 
         let inputs = vec![
@@ -412,9 +395,16 @@ pub mod is_numeric {
 pub mod numval {
     use super::*;
 
-    pub async fn show(request: Request) -> View {
-        let first = typed_input(&request, "first", "12.5");
-        let second = typed_input(&request, "second", "7");
+    #[laravel::query]
+    pub struct Lines {
+        run: Option<String>,
+        first: Option<String>,
+        second: Option<String>,
+    }
+
+    pub async fn show(Query(lines): Query<Lines>) -> View {
+        let first = typed(&lines.run, lines.first, "12.5");
+        let second = typed(&lines.run, lines.second, "7");
         let output = run(&first, &second);
 
         let inputs = vec![
@@ -586,8 +576,14 @@ pub mod numval {
 pub mod comp {
     use super::*;
 
-    pub async fn show(request: Request) -> View {
-        let input = typed_input(&request, "input", "5");
+    #[laravel::query]
+    pub struct Lines {
+        run: Option<String>,
+        input: Option<String>,
+    }
+
+    pub async fn show(Query(lines): Query<Lines>) -> View {
+        let input = typed(&lines.run, lines.input, "5");
         let output = run(&input);
 
         let inputs = vec![Field {

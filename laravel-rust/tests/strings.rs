@@ -21,7 +21,7 @@ fn url(path: &str, query: &[(&str, &str)]) -> String {
         .map(|(key, value)| format!("{key}={}", encode(value)))
         .collect();
 
-    format!("{path}?{}", pairs.join("&"))
+    format!("{path}?run=1&{}", pairs.join("&"))
 }
 
 #[laravel::test]
@@ -63,7 +63,7 @@ async fn is_numeric_keeps_spaces_and_truncates_to_the_field(app: Application) {
     ];
 
     for (query, expected) in cases {
-        app.get(format!("/examples/is-numeric?{query}"))
+        app.get(format!("/examples/is-numeric?run=1&{query}"))
             .await
             .assert_ok()
             .assert_view_has("output", expected);
@@ -98,6 +98,7 @@ async fn comp_matches_the_cobol_program(app: Application) {
         ("1234", fixture!("comp-overflow")),
         ("-7", fixture!("comp-negative")),
         ("a1", fixture!("comp-junk")),
+        ("", fixture!("comp-blank")),
     ];
 
     for (input, expected) in cases {
