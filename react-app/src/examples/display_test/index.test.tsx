@@ -34,6 +34,7 @@ describe('display_test page', () => {
 
     await user.click(screen.getByRole('button', { name: 'Reset' }))
     expect(terminalRows()[4]).toBe('')
+    expect(screen.getByRole('group', { name: 'Terminal' })).not.toHaveClass('bell')
   })
 
   it('fills the screen with dots when asked', async () => {

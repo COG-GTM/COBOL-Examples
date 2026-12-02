@@ -40,6 +40,7 @@ export default function Page() {
           onClick={() => {
             setExecuted(0)
             setEnded(false)
+            setBells(0)
           }}
         >
           Reset
