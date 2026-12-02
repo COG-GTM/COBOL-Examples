@@ -17,9 +17,9 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5173. The home page lists every example by category; examples marked
+Then open the address Vite prints (http://localhost:5173 unless that port is busy). The home page lists every example by category; examples marked
 **Interactive** have a working port, and the rest show their original source until their port lands.
-Each example has its own address, for example http://localhost:5173/#/examples/trim.
+Each example has its own address, for example `#/examples/trim` after it.
 
 Requires Node.js `^22.12.0`, `^24.0.0` or `>=26.0.0`.
 
@@ -53,7 +53,7 @@ Requires Node.js `^22.12.0`, `^24.0.0` or `>=26.0.0`.
 cd react-app
 npm install        # once per checkout
 npm run build      # static site in react-app/dist
-npm run preview    # serve dist/ locally at http://localhost:4173
+npm run preview    # serve dist/ locally; open the address it prints
 ```
 
 `dist/` uses relative asset paths and hash routes (`#/examples/<name>`), so it works from any static
