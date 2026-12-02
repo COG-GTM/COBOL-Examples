@@ -76,6 +76,11 @@ public final class WsRecord {
 
     static String jsonText(String field) {
         String text = field.replaceFirst(" +\\z", "");
-        return text.isEmpty() ? " " : text;
+        if (text.isEmpty()) {
+            return " ";
+        }
+        // libjson-c copies the trimmed field as a C string, so it ends at the first NUL.
+        int nul = text.indexOf('\0');
+        return nul < 0 ? text : text.substring(0, nul);
     }
 }

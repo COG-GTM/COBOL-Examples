@@ -49,6 +49,8 @@ class JsonGenerateExampleTest {
         assertEquals("a \n", WsRecord.jsonText("a \n  "));
         assertEquals("a \n", WsRecord.jsonText("a \n"));
         assertEquals(" ", WsRecord.jsonText("    "));
+        assertEquals("a ", WsRecord.jsonText("a \0b  "));
+        assertEquals("", WsRecord.jsonText("\0   "));
     }
 
     @Test
