@@ -82,8 +82,8 @@ psql -U postgres -d cobol_db_example -v ON_ERROR_STOP=0 -f sql/create_test_db.sq
 
 ```
 cd java
-read -rs -p 'Password: ' COBOL_DB_PASSWORD && export COBOL_DB_PASSWORD
-mvn -q compile exec:java -Dexec.mainClass=com.example.cobol.sql.SqlExample
+printf 'Password: ' && IFS= read -rs COBOL_DB_PASSWORD && echo && export COBOL_DB_PASSWORD &&
+  mvn -q compile exec:java -Dexec.mainClass=com.example.cobol.sql.SqlExample
 ```
 
 Connection settings come from system properties or environment variables, replacing
