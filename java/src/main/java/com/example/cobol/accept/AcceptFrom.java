@@ -9,6 +9,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -127,7 +128,7 @@ public final class AcceptFrom {
 
     /** ACCEPT FROM TIME: hhmmssnn (nn = hundredths of a second). */
     static String time(LocalDateTime now) {
-        return now.format(DateTimeFormatter.ofPattern("HHmmss")) + String.format("%02d", now.getNano() / 10_000_000);
+        return now.format(DateTimeFormatter.ofPattern("HHmmss")) + String.format(Locale.ROOT, "%02d", now.getNano() / 10_000_000);
     }
 
     /** Store into ws-input PIC X(50). */
