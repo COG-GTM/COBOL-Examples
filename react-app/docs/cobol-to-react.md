@@ -70,8 +70,9 @@ When a port cannot match GnuCOBOL exactly, the page's pull request names the inp
 - **New COBOL example:** add its folder at the repository root, then add an entry to
   `src/examples/registry.ts` whose `sources` lists every file to show. It gets a source-only page
   right away. Adding a file to an existing example also means adding it to that entry's `sources`.
-  `.cbl` files load automatically; a `.txt` or `.sql` data file must also be listed in
-  `src/lib/sources.ts` and in the dev-server allowlist in `vite.config.ts`.
+  A `.cbl` file directly inside the example's folder loads automatically; a `.txt` or `.sql` data
+  file, or a file in a subfolder, must also be listed in `src/lib/sources.ts` and in the
+  dev-server allowlist in `vite.config.ts`.
 - **Port it:** add `src/examples/<folder-name>/` as described in [../README.md](../README.md).
   Nothing else needs registering.
 - **Shared COBOL behavior:** put it in `src/cobol/` with tests, so other ports reuse the same rules.
