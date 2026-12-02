@@ -6,8 +6,6 @@ import com.example.cobol.common.Pic;
 import com.example.cobol.common.ScreenSize;
 import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
-import java.io.FileDescriptor;
-import java.io.FileOutputStream;
 import java.io.PrintStream;
 import java.time.Clock;
 import java.time.Duration;
@@ -55,8 +53,7 @@ public final class DisplayTiming {
         ScreenSize size = ScreenSize.current();
         BufferedReader stdin = Cobol.stdin();
         // Like ncurses, write the screen only on refresh: no autoflush, buffer larger than one refresh.
-        PrintStream screen = new PrintStream(new BufferedOutputStream(new FileOutputStream(FileDescriptor.out), 1 << 16),
-                false);
+        PrintStream screen = new PrintStream(new BufferedOutputStream(System.out, 1 << 16), false);
         new DisplayTiming(screen, () -> Cobol.accept(stdin), Clock.systemDefaultZone(), size.lines(),
                 size.columns()).run();
     }
