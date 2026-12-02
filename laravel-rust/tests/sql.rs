@@ -1,4 +1,6 @@
+use app::http::handlers::sql::Account;
 use app::seeders;
+use laravel::model::row;
 use laravel::testing::prelude::*;
 
 fn fixture(name: &str) -> String {
@@ -30,8 +32,17 @@ async fn the_seeder_inserts_the_test_accounts(app: Application) {
 }
 
 #[laravel::test]
-async fn reseeding_does_not_duplicate_accounts(app: Application) {
-    app.seed(seeders::accounts).await;
+async fn seeding_replaces_existing_accounts(app: Application) {
+    Account::insert([row!(Account {
+        first_name: "John",
+        last_name: "Tester",
+        phone: "15555550100",
+        address: "123 Fake St, Nowhere",
+        is_enabled: "Y",
+    })])
+    .await
+    .unwrap();
+
     app.seed(seeders::accounts).await;
 
     app.assert_database_count("accounts", 11).await;
