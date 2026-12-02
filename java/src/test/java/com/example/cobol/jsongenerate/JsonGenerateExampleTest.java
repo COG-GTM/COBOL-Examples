@@ -36,6 +36,14 @@ class JsonGenerateExampleTest {
     }
 
     @Test
+    void controlCharactersUseLowerCaseHexLikeLibjsonC() {
+        WsRecord record = new WsRecord();
+        record.setName("a\u001f\tb");
+        JsonGenerateExample.Generated generated = JsonGenerateExample.generate(record, 256);
+        assertTrue(generated.output().startsWith("{\"ws-record\":{\"name\":\"a\\u001f\\tb\","), generated.output());
+    }
+
+    @Test
     void onlyTrailingSpacesAreRemoved() {
         assertEquals("a\t", WsRecord.jsonText("a\t  "));
         assertEquals("a \n", WsRecord.jsonText("a \n  "));

@@ -6,6 +6,7 @@ import com.fasterxml.jackson.core.JsonFactoryBuilder;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.SerializableString;
 import com.fasterxml.jackson.core.io.CharacterEscapes;
+import com.fasterxml.jackson.core.io.SerializedString;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import java.io.PrintStream;
@@ -22,12 +23,18 @@ public final class JsonGenerateExample {
             new JsonFactoryBuilder().characterEscapes(new SlashEscapes()).build())
             .enable(SerializationFeature.WRAP_ROOT_VALUE);
 
-    /** libjson-c (JSON_C_TO_STRING_PLAIN, as GnuCOBOL uses it) writes '/' as "\/". */
+    /** libjson-c (JSON_C_TO_STRING_PLAIN, as GnuCOBOL uses it) writes '/' as "\/"
+     * and control characters as lower-case hex escapes. */
     private static final class SlashEscapes extends CharacterEscapes {
         private final int[] asciiEscapes = standardAsciiEscapesForJSON();
 
         SlashEscapes() {
             asciiEscapes['/'] = '/';
+            for (int c = 0; c < 0x20; c++) {
+                if (asciiEscapes[c] == ESCAPE_STANDARD) {
+                    asciiEscapes[c] = ESCAPE_CUSTOM;
+                }
+            }
         }
 
         @Override
@@ -37,7 +44,7 @@ public final class JsonGenerateExample {
 
         @Override
         public SerializableString getEscapeSequence(int ch) {
-            return null;
+            return new SerializedString(String.format("\\u%04x", ch));
         }
     }
 
