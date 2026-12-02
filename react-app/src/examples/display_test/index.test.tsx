@@ -24,7 +24,7 @@ describe('display_test page', () => {
     expect(terminalRows()[10]).toBe('end of program, please press a key to exit')
 
     screen.getByRole('group', { name: 'Terminal' }).focus()
-    await user.keyboard('{Shift}')
+    await user.keyboard('{Shift}{Control>}a{/Control}')
     await user.tab()
     expect(screen.queryByText('The program has ended.')).not.toBeInTheDocument()
     screen.getByRole('group', { name: 'Terminal' }).focus()
