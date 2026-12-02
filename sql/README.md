@@ -120,6 +120,7 @@ Behaviour differences:
 * The result list is not limited to 100 rows.
 * The connection password is not hard-coded; it is read only from `COBOL_DB_PASSWORD`. There is no
   system property for it, because other local users can see `-D` options in the process arguments.
+  For the same reason, do not put a password in a URL passed as `-Dcobol.db.url`; use `COBOL_DB_URL`.
 * `create_test_db.sql` starts with `CREATE DATABASE IF NOT EXISTS`, which PostgreSQL does not accept,
   and the psql `\c` command. The tests create `cobol_db_example` through Testcontainers and run the rest
   of the script over JDBC.
