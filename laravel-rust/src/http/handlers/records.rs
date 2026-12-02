@@ -295,15 +295,19 @@ pub mod search {
     pub fn accept_numeric(typed: &str, digits: usize) -> u32 {
         let mut value = 0;
         let mut signed = false;
+        let mut digit_seen = false;
         let mut junk = false;
 
-        for c in typed.chars().take(digits) {
-            match c {
-                '0'..='9' if junk => return 0,
-                '0'..='9' => value = value * 10 + c.to_digit(10).expect("digit"),
-                '+' | '-' if !signed => signed = true,
-                ' ' | '\t' | ',' => {}
-                '.' => break,
+        for byte in typed.bytes().take(digits) {
+            match byte {
+                b'0'..=b'9' if junk => return 0,
+                b'0'..=b'9' => {
+                    value = value * 10 + u32::from(byte - b'0');
+                    digit_seen = true;
+                }
+                b'+' | b'-' if !signed && !digit_seen => signed = true,
+                b' ' | b'\t' | b',' => {}
+                b'.' => break,
                 _ => junk = true,
             }
         }
@@ -478,7 +482,11 @@ pub mod xml_generate {
             ("value", &record.value),
             ("ws-record-blank", &record.blank),
         ] {
-            if !trim_spaces(field).is_empty() {
+            // libxml2 can't write these characters, so GnuCOBOL hex-encodes the whole field.
+            if field.bytes().any(|b| b < 0x20 && !matches!(b, b'\t' | b'\n' | b'\r')) {
+                let hex: String = field.bytes().map(|b| format!("{b:02x}")).collect();
+                let _ = write!(elements, "<hex.{element}>{hex}</hex.{element}>");
+            } else if !trim_spaces(field).is_empty() {
                 let _ = write!(elements, "<{element}>{}</{element}>", escape(trim_field(field)));
             }
         }

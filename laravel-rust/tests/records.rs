@@ -57,6 +57,9 @@ fn search_reads_ids_the_way_accept_does() {
     assert_eq!(search::accept_numeric("102.9", 4), 102);
     assert_eq!(search::accept_numeric("1a2", 4), 0);
     assert_eq!(search::accept_numeric("", 4), 0);
+    assert_eq!(search::accept_numeric("1+02", 4), 0);
+    assert_eq!(search::accept_numeric("12-", 4), 12);
+    assert_eq!(search::accept_numeric("1\u{e9}x2", 4), 1);
 }
 
 #[test]
@@ -89,6 +92,13 @@ fn xml_generate_escapes_carriage_returns() {
 }
 
 #[test]
+fn xml_generate_hex_encodes_control_characters() {
+    let record = Record::new("z\u{1}b", "Test Value", "", true);
+
+    assert_eq!(xml_generate::output(&record), fixture("xml-generate-hex.txt"));
+}
+
+#[test]
 fn xml_generate_self_closes_an_empty_record() {
     let record = Record::new("", "", "", true);
 
@@ -118,6 +128,15 @@ async fn the_search_page_reads_a_cleared_box_as_zero(app: Application) {
         .await
         .assert_ok()
         .assert_see_in_order(&["Item not found.", "Item Name: test item 2", "Item not found."]);
+}
+
+#[laravel::test]
+async fn the_search_page_reads_all_cleared_boxes_as_zero(app: Application) {
+    app.get("/examples/search?id=&id_1=&id_2=&id_3=&unkeyed_id=")
+        .await
+        .assert_ok()
+        .assert_see_in_order(&["Item not found.", "Item not found.", "Item not found."])
+        .assert_dont_see("Item Name:");
 }
 
 #[laravel::test]
