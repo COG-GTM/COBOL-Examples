@@ -56,6 +56,7 @@ Tests: `JsonGenerateExampleTest` compares stdout byte for byte with
 | Trailing spaces removed, at least one character kept | `WsRecord.jsonText` (`"ws-record-blank":" "`) |
 | `count in ws-json-char-count` (`pic 9(4)`) | `Generated.count()`, displayed with `Pic.nine(count, 4)` |
 | `ws-json-output pic x(256)` | `Generated.output()`, padded to 256; `function trim` = `Cobol.trim` |
+| libjson-c escaping (`/` written as `\/`) | `ObjectMapper` with custom `CharacterEscapes` |
 | `on exception` / `JSON-CODE` | `Generated.onException()` / `jsonCode()`, set when the document is longer than the receiver |
 | `display ws-record` | `WsRecord.display()` (35-character group item) |
 

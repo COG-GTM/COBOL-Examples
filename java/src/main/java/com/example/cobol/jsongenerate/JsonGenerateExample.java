@@ -2,7 +2,10 @@ package com.example.cobol.jsongenerate;
 
 import com.example.cobol.common.Cobol;
 import com.example.cobol.common.Pic;
+import com.fasterxml.jackson.core.JsonFactoryBuilder;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.SerializableString;
+import com.fasterxml.jackson.core.io.CharacterEscapes;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import java.io.PrintStream;
@@ -15,7 +18,28 @@ public final class JsonGenerateExample {
     /** JSON-CODE set when the document does not fit the receiving item. */
     public static final int JSON_CODE_RECEIVER_TOO_SMALL = 1;
 
-    private static final ObjectMapper MAPPER = new ObjectMapper().enable(SerializationFeature.WRAP_ROOT_VALUE);
+    private static final ObjectMapper MAPPER = new ObjectMapper(
+            new JsonFactoryBuilder().characterEscapes(new SlashEscapes()).build())
+            .enable(SerializationFeature.WRAP_ROOT_VALUE);
+
+    /** libjson-c (JSON_C_TO_STRING_PLAIN, as GnuCOBOL uses it) writes '/' as "\/". */
+    private static final class SlashEscapes extends CharacterEscapes {
+        private final int[] asciiEscapes = standardAsciiEscapesForJSON();
+
+        SlashEscapes() {
+            asciiEscapes['/'] = '/';
+        }
+
+        @Override
+        public int[] getEscapeCodesForAscii() {
+            return asciiEscapes;
+        }
+
+        @Override
+        public SerializableString getEscapeSequence(int ch) {
+            return null;
+        }
+    }
 
     /** Result of JSON GENERATE: the receiving item, COUNT IN value and JSON-CODE. */
     public record Generated(String output, int count, int jsonCode) {

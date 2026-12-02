@@ -28,6 +28,14 @@ class JsonGenerateExampleTest {
     }
 
     @Test
+    void slashIsEscapedLikeLibjsonC() {
+        WsRecord record = new WsRecord();
+        record.setName("a/b");
+        JsonGenerateExample.Generated generated = JsonGenerateExample.generate(record, 256);
+        assertTrue(generated.output().startsWith("{\"ws-record\":{\"name\":\"a\\/b\","), generated.output());
+    }
+
+    @Test
     void onlyTrailingSpacesAreRemoved() {
         assertEquals("a\t", WsRecord.jsonText("a\t  "));
         assertEquals("a \n", WsRecord.jsonText("a \n  "));
