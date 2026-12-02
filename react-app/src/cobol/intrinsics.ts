@@ -9,24 +9,75 @@ export function trim(value: string, mode: TrimMode = 'both'): string {
   return value.replace(/^ +| +$/g, '')
 }
 
-const NUMVAL_FORMAT = /^ *(?:([+-]) *)?(\d+(?:\.\d*)?|\.\d+) *(?:([+-]|CR|DB) *)?$/
+/** cob_check_numval from GnuCOBOL 3.1.2 (no currency): whether NUMVAL accepts the field. */
+function isValidNumval(field: string): boolean {
+  let n = 0
+  let sign = false
+  for (; n < field.length; n++) {
+    const c = field[n]
+    if (c === ' ') continue
+    if (c !== '+' && c !== '-') break
+    if (sign) return false
+    sign = true
+  }
+  if (n === field.length || !/[\d.]/.test(field[n])) return false
+  let digits = 0
+  let point = false
+  let space = false
+  for (; n < field.length; n++) {
+    const c = field[n]
+    if (/\d/.test(c)) {
+      if (++digits > 38 || space) return false
+    } else if (c === '.') {
+      if (point || space) return false
+      point = true
+    } else if (c === ' ') {
+      space = true
+    } else if (c === '+' || c === '-' || c === 'C' || c === 'D') {
+      if (sign) return false
+      if (c === 'C' || c === 'D') {
+        if (field[n + 1] !== (c === 'C' ? 'R' : 'B')) return false
+        n++
+      }
+      sign = true
+    } else {
+      return false
+    }
+  }
+  return digits > 0
+}
 
 /**
- * FUNCTION NUMVAL as an exact decimal string: '  -12.5', '12.5-', '12.5 CR' give '-12.5'.
- * Anything else (commas, letters, exponents, lowercase cr/db) is '0', as in GnuCOBOL 3.1.2.
+ * FUNCTION NUMVAL of a whole field as an exact decimal string, following GnuCOBOL 3.1.2:
+ * '-12.5', '12.5-', '1-2' and '12.5 CR' are negative, but a CR or DB in the field's last two
+ * bytes is ignored. Invalid fields (commas, letters, exponents, lowercase cr/db) give '0'.
  */
-export function numvalDecimal(text: string): string {
-  const match = NUMVAL_FORMAT.exec(text)
-  if (!match) return '0'
-  const [, leadingSign, digits, trailingSign] = match
-  if (leadingSign && trailingSign) return '0'
-  const negative = leadingSign === '-' || (trailingSign !== undefined && trailingSign !== '+')
-  const [integer, fraction = ''] = digits.split('.')
-  const value = `${integer.replace(/^0+(?=\d)/, '') || '0'}${fraction ? `.${fraction}` : ''}`
+export function numvalDecimal(field: string): string {
+  if (!isValidNumval(field)) return '0'
+  let digits = ''
+  let scale = 0
+  let point = false
+  let negative = false
+  for (let i = 0; i < field.length; i++) {
+    const c = field[i]
+    if (i + 2 < field.length && /^(?:CR|DB)/.test(field.slice(i, i + 2))) {
+      negative = true
+      break
+    }
+    if (c === '-') negative = true
+    else if (c === '.') point = true
+    else if (/\d/.test(c)) {
+      digits += c
+      if (point) scale++
+    }
+  }
+  const integer = digits.slice(0, digits.length - scale).replace(/^0+/, '') || '0'
+  const fraction = digits.slice(digits.length - scale)
+  const value = fraction ? `${integer}.${fraction}` : integer
   return negative && /[1-9]/.test(value) ? `-${value}` : value
 }
 
-/** FUNCTION NUMVAL: '  -12.5', '12.5-', '12.5 CR'. Anything else (commas, letters, exponents) is 0. */
+/** FUNCTION NUMVAL of a whole field as a number; see numvalDecimal. */
 export function numval(text: string): number {
   return Number(numvalDecimal(text))
 }

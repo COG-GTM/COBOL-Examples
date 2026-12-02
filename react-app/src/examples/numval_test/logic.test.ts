@@ -16,6 +16,10 @@ describe('numval_test', () => {
     ['-1.0000001', '1', 'Total: -1E-7'],
     ['0.000001', '0', 'Total: 1E-6'],
     ['.0078125', '9999999999', 'Total: 9999999999.007812'],
+    ['12345678CR', '3', 'Total: 12345681'],
+    ['1234567 DB', '3', 'Total: 1234570'],
+    ['1-2', '3', 'Total: -9'],
+    ['1.2-3', '0', 'Total: -1.23'],
   ])('NUMVAL(%j) + %j', (first, second, expected) => {
     expect(total(first, second)).toBe(expected)
   })
