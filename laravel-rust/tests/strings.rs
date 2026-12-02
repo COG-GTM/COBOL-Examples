@@ -142,6 +142,7 @@ async fn every_strings_example_is_ported(app: Application) {
         app.get(format!("/examples/{slug}"))
             .await
             .assert_ok()
-            .assert_dont_see("hasn't been ported yet");
+            .assert_dont_see("hasn't been ported yet")
+            .assert_see_html(&format!(r#"<a href="/examples/{slug}/source">"#));
     }
 }
