@@ -36,5 +36,17 @@
         <button name="escape" value="1">Esc</button>
     </div>
 </form>
+<script>
+    document.addEventListener("keydown", (event) => {
+        const selector = event.key === "Escape"
+            ? 'button[name="escape"]'
+            : `button[name="key"][value="${CSS.escape(event.key.toUpperCase())}"]`;
+        const button = document.querySelector(selector);
+        if (button) {
+            event.preventDefault();
+            button.click();
+        }
+    });
+</script>
 {% endif %}
 {% endblock %}
