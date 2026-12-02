@@ -2,7 +2,8 @@
 
 /**
  * Splits text typed after the program name into argv entries the way a POSIX shell would:
- * whitespace separates arguments, single or double quotes group them, a backslash escapes.
+ * whitespace separates arguments, single or double quotes group them, a backslash escapes
+ * (inside double quotes only before " \ $ or `).
  */
 export function splitArgs(text: string): string[] {
   const args: string[] = []
@@ -13,7 +14,8 @@ export function splitArgs(text: string): string[] {
     const ch = text[i]
     if (quote) {
       if (ch === quote) quote = null
-      else if (ch === '\\' && quote === '"' && i + 1 < text.length) current += text[++i]
+      else if (ch === '\\' && quote === '"' && i + 1 < text.length && '"\\$`'.includes(text[i + 1]))
+        current += text[++i]
       else current += ch
     } else if (ch === '"' || ch === "'") {
       quote = ch
