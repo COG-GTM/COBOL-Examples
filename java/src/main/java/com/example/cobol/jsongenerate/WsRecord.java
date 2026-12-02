@@ -75,7 +75,7 @@ public final class WsRecord {
     }
 
     static String jsonText(String field) {
-        String text = field.stripTrailing();
+        String text = field.replaceFirst(" +$", "");
         return text.isEmpty() ? " " : text;
     }
 }

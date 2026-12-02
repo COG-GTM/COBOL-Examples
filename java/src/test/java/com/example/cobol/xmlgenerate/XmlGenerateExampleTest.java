@@ -28,6 +28,12 @@ class XmlGenerateExampleTest {
         assertEquals(xml.length(), generated.count());
     }
 
+    @Test
+    void onlyTrailingSpacesAreRemoved() {
+        assertEquals("a\t", WsRecord.xmlText("a\t  "));
+        assertEquals(null, WsRecord.xmlText("    "));
+    }
+
     /** GnuCOBOL 3.1.2 sets XML-CODE 400 and keeps the truncated document in the receiver. */
     @Test
     void documentLongerThanReceiverRaisesException() {

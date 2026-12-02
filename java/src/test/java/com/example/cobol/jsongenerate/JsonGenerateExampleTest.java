@@ -28,6 +28,12 @@ class JsonGenerateExampleTest {
     }
 
     @Test
+    void onlyTrailingSpacesAreRemoved() {
+        assertEquals("a\t", WsRecord.jsonText("a\t  "));
+        assertEquals(" ", WsRecord.jsonText("    "));
+    }
+
+    @Test
     void documentLongerThanReceiverRaisesException() {
         WsRecord record = new WsRecord();
         record.setEnabled(true);
