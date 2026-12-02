@@ -82,6 +82,13 @@ fn generate_matches_cobc_for_each_record() {
 }
 
 #[test]
+fn xml_generate_escapes_carriage_returns() {
+    let record = Record::new("a\rb", "Test Value", "", true);
+
+    assert_eq!(xml_generate::output(&record), fixture("xml-generate-cr.txt"));
+}
+
+#[test]
 fn xml_generate_self_closes_an_empty_record() {
     let record = Record::new("", "", "", true);
 
@@ -124,7 +131,7 @@ async fn the_search_page_runs_the_readme_input_by_default(app: Application) {
 
 #[laravel::test]
 async fn the_search_page_searches_for_the_typed_ids(app: Application) {
-    app.get("/examples/search?id=1&id_1=3&id_2=103&id_3=498&unkeyed_id=9&submitted=1")
+    app.get("/examples/search?id=1&id_1=3&id_2=103&id_3=498&unkeyed_id=9")
         .await
         .assert_ok()
         .assert_see_in_order(&["Item Name: test item 1", "Item Name: test item 3", "Item not found."]);

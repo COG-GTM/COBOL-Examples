@@ -226,16 +226,20 @@ pub mod search {
     }
 
     pub async fn show(Query(lookup): Query<Lookup>) -> laravel::Result<View> {
-        let input = match lookup.submitted {
+        let submitted = lookup.submitted.is_some()
+            || [&lookup.id, &lookup.id_1, &lookup.id_2, &lookup.id_3, &lookup.unkeyed_id]
+                .iter()
+                .any(|field| field.is_some());
+        let input = match submitted {
             // Empty boxes arrive as `None`; ACCEPT reads an empty line as zero.
-            Some(_) => Input {
+            true => Input {
                 id: lookup.id.as_deref().unwrap_or(""),
                 id_1: lookup.id_1.as_deref().unwrap_or(""),
                 id_2: lookup.id_2.as_deref().unwrap_or(""),
                 id_3: lookup.id_3.as_deref().unwrap_or(""),
                 unkeyed_id: lookup.unkeyed_id.as_deref().unwrap_or(""),
             },
-            None => Input::SAMPLE,
+            false => Input::SAMPLE,
         };
         let output = output(&input);
 
@@ -499,5 +503,6 @@ pub mod xml_generate {
             .replace('<', "&lt;")
             .replace('>', "&gt;")
             .replace('"', "&quot;")
+            .replace('\r', "&#13;")
     }
 }
