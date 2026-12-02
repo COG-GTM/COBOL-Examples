@@ -1,16 +1,12 @@
 import { picX, pic9 } from '../../cobol/fields.ts'
 import { trim } from '../../cobol/intrinsics.ts'
-import { DEFAULT_RECORD, recordStorage, type JsonRecord } from '../json_generate/logic.ts'
+import { DEFAULT_RECORD, recordStorage, trimmedContent, type JsonRecord } from '../json_generate/logic.ts'
 
 export type XmlRecord = JsonRecord
 export { DEFAULT_RECORD, recordStorage }
 
 const OUTPUT_SIZE = 256
 const DECLARATION = '<?xml version="1.0"?>\n'
-
-function trimmedContent(field: string): string {
-  return field.replace(/(?<=.) +$/, '')
-}
 
 /** libxml2 escaping of element text (xmlEncodeSpecialChars). */
 function escapeText(text: string): string {
@@ -36,7 +32,7 @@ export function generateXml(record: XmlRecord): string {
     ['ws-record-blank', picX(record.blank, 10)],
   ]
   const children = elements
-    .filter(([, field]) => field.trim() !== '')
+    .filter(([, field]) => trim(field) !== '')
     .map(([tag, field]) => `<${tag}>${escapeText(trimmedContent(field))}</${tag}>`)
     .join('')
   const open = `<ws-record enabled="${escapeAttribute(trimmedContent(flag))}"`

@@ -24,7 +24,7 @@ export function recordStorage(record: JsonRecord): string {
 }
 
 /** GnuCOBOL trims trailing spaces from alphanumeric content; an all-space field keeps one space. */
-function trimmedContent(field: string): string {
+export function trimmedContent(field: string): string {
   return field.replace(/(?<=.) +$/, '')
 }
 
