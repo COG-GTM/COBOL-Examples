@@ -7,7 +7,9 @@ async fn the_index_lists_every_example(app: Application) {
     response.assert_ok();
 
     for example in GROUPS.iter().flat_map(|group| group.examples) {
-        response.assert_see(example.title);
+        response
+            .assert_see(example.title)
+            .assert_see_html(&format!(r#"href="/examples/{}""#, example.slug));
     }
 }
 
