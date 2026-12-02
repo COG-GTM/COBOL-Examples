@@ -5,7 +5,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "redefines",
         title: "REDEFINES",
         summary: "Alternate views over the same storage.",
-        ported: false,
+        ported: true,
         sources: &[
             Source {
                 path: "redifines/redefines.cbl",
@@ -21,7 +21,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "search",
         title: "SEARCH and SEARCH ALL",
         summary: "Sequential and binary search of a table.",
-        ported: false,
+        ported: true,
         sources: &[
             Source {
                 path: "search/search.cbl",
@@ -37,7 +37,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "json-generate",
         title: "JSON GENERATE",
         summary: "Serialize a record as JSON.",
-        ported: false,
+        ported: true,
         sources: &[
             Source {
                 path: "json_generate/json_generate.cbl",
@@ -53,7 +53,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "xml-generate",
         title: "XML GENERATE",
         summary: "Serialize a record as XML.",
-        ported: false,
+        ported: true,
         sources: &[
             Source {
                 path: "xml_generate/xml_generate.cbl",

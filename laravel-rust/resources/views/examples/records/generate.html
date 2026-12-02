@@ -1,0 +1,28 @@
+{% extends "layouts.app" %}
+
+{% block title %}{{ example.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }} <a href="/examples/{{ example.slug }}/source">Read the COBOL source</a>.</p>
+<p>
+    Each field of <code>ws-record</code> is <code>PIC X(10)</code> (the flag is <code>PIC X(5)</code>),
+    so longer text is cut off. <code>NAME OF</code> renames the name, value and flag fields, and trailing
+    spaces are trimmed.
+    {% if example.slug == "xml-generate" %}The flag becomes an attribute and all-space fields are left out.{% endif %}
+</p>
+<form method="get" action="/examples/{{ example.slug }}">
+    <label>ws-record-name <input name="name" maxlength="10" value="{{ form.name }}"></label>
+    <label>ws-record-value <input name="value" maxlength="10" value="{{ form.value }}"></label>
+    <label>ws-record-blank <input name="blank" maxlength="10" value="{{ form.blank }}"></label>
+    <label>ws-record-flag
+        <select name="flag">
+            <option value="true"{% if form.enabled %} selected{% endif %}>true</option>
+            <option value="false"{% if not form.enabled %} selected{% endif %}>false</option>
+        </select>
+    </label>
+    <button type="submit">Generate</button>
+</form>
+<h2>Program output</h2>
+<pre>{{ output }}</pre>
+{% endblock %}

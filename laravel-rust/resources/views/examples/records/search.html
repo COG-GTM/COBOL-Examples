@@ -1,0 +1,23 @@
+{% extends "layouts.app" %}
+
+{% block title %}{{ example.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }} <a href="/examples/{{ example.slug }}/source">Read the COBOL source</a>.</p>
+<p>
+    <code>SEARCH ALL</code> binary-searches a table sorted on its keys; <code>SEARCH</code> walks an
+    unkeyed table in order. Each box is one line typed at the program's <code>ACCEPT</code> prompts,
+    read into a <code>PIC 9(4)</code> field.
+</p>
+<form method="get" action="/examples/search">
+    <label>Binary search, id-1 <input name="id" value="{{ form.id }}"></label>
+    <label>All keys, id-1 <input name="id_1" value="{{ form.id_1 }}"></label>
+    <label>id-2 <input name="id_2" value="{{ form.id_2 }}"></label>
+    <label>id-3 <input name="id_3" value="{{ form.id_3 }}"></label>
+    <label>Sequential search, id <input name="unkeyed_id" value="{{ form.unkeyed_id }}"></label>
+    <button type="submit">Search</button>
+</form>
+<h2>Program output</h2>
+<pre>{{ output }}</pre>
+{% endblock %}

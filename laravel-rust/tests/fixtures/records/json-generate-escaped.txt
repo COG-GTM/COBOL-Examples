@@ -1,0 +1,7 @@
+JSON document successfully generated.
+Generated JSON for record:   A&B<C>  '"q/\>x             true 
+----------------------------
+{"ws-record":{"name":"  A&B<C>","value":"'\"q\/\\>x","ws-record-blank":" ","enabled":"true"}}
+----------------------------
+JSON output character count: 0093
+Done.

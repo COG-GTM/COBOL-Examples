@@ -1,0 +1,7 @@
+JSON document successfully generated.
+Generated JSON for record: Test Name Test Value          true 
+----------------------------
+{"ws-record":{"name":"Test Name","value":"Test Value","ws-record-blank":" ","enabled":"true"}}
+----------------------------
+JSON output character count: 0094
+Done.
