@@ -13,6 +13,8 @@ describe('numval_test', () => {
     ['+2', '0', 'Total: 2'],
     ['1.23456789', '0', 'Total: 1.23456789'],
     ['9999999999', '9999999999', 'Total: 19999999998'],
+    ['-1.0000001', '1', 'Total: -1E-7'],
+    ['0.000001', '0', 'Total: 1E-6'],
   ])('NUMVAL(%j) + %j', (first, second, expected) => {
     expect(total(first, second)).toBe(expected)
   })
@@ -29,6 +31,8 @@ describe('numval_test', () => {
     expect(total('1', '12a')).toBe('Total: 13')
     expect(total('1', '-3')).toBe('Total: 4')
     expect(total('1', '1.5')).toBe('Total: 2')
+    expect(total('1', '1,2')).toBe('Total: 13')
+    expect(total('1', '1a2')).toBe('Total: 1')
   })
 
   it('echoes the prompts with the typed values', () => {

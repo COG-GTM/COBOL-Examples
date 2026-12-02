@@ -27,11 +27,28 @@ describe('acceptPic9', () => {
     expect(acceptPic9('1.5', 3)).toBe(1)
     expect(acceptPic9('a12', 3)).toBe(0)
   })
+
+  it('matches GnuCOBOL for separators and junk', () => {
+    expect(acceptPic9('1,2', 10)).toBe(12)
+    expect(acceptPic9('1 2', 10)).toBe(12)
+    expect(acceptPic9('1,2,3', 10)).toBe(123)
+    expect(acceptPic9('1a2', 10)).toBe(0)
+    expect(acceptPic9('12a3', 10)).toBe(0)
+    expect(acceptPic9('12a3', 3)).toBe(12)
+    expect(acceptPic9('12ab', 10)).toBe(12)
+    expect(acceptPic9('1-2', 10)).toBe(0)
+    expect(acceptPic9('--5', 10)).toBe(0)
+    expect(acceptPic9('5-', 10)).toBe(5)
+    expect(acceptPic9('12a.5', 10)).toBe(12)
+    expect(acceptPic9('.5', 10)).toBe(0)
+    expect(acceptPic9(' 1 2', 3)).toBe(1)
+  })
 })
 
 describe('acceptJustifiedRight', () => {
   it('right-aligns, dropping trailing spaces and keeping the rightmost characters', () => {
-    expect(acceptJustifiedRight('45  ', 5)).toBe('   45')
+    expect(acceptJustifiedRight('45  ', 5)).toBe(' 45  ')
+    expect(acceptJustifiedRight('45', 5)).toBe('   45')
     expect(acceptJustifiedRight('123456', 5)).toBe('23456')
   })
 })

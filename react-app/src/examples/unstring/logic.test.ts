@@ -3,7 +3,7 @@ import { DEFAULT_INPUTS, editDollars, run } from './logic.ts'
 
 describe('unstring', () => {
   it('matches the GnuCOBOL output for the original values', () => {
-    expect(run(DEFAULT_INPUTS)).toEqual(gnucobolOutput.trimEnd().split('\n').concat(' '))
+    expect(run(DEFAULT_INPUTS)).toEqual(gnucobolOutput.trimEnd().split(/\r?\n/).concat(' '))
   })
 
   it('reports overflow when a single word leaves nothing for the second pass', () => {
@@ -26,8 +26,10 @@ describe('unstring', () => {
   })
 
   it('edits amounts into PIC $999,999.99', () => {
-    expect(editDollars(123456.12)).toBe('$123,456.12')
-    expect(editDollars(0.29)).toBe('$000,000.29')
-    expect(editDollars(-1234567.891)).toBe('$234,567.89')
+    expect(editDollars('123456.12')).toBe('$123,456.12')
+    expect(editDollars('0.29')).toBe('$000,000.29')
+    expect(editDollars('-1234567.891')).toBe('$234,567.89')
+    expect(editDollars('1.239999999')).toBe('$000,001.23')
+    expect(editDollars('abc')).toBe('$000,000.00')
   })
 })

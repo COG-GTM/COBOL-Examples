@@ -11,16 +11,20 @@ export function pic9(value: number, digits: number): string {
   return String(integer).padStart(digits, '0')
 }
 
-/** ACCEPT into unsigned PIC 9(digits): reads the first `digits` characters and keeps the leading digits. */
+/**
+ * ACCEPT into unsigned PIC 9(digits), as GnuCOBOL 3.1.2 does it: reads the first `digits` characters,
+ * skips one sign and any spaces or commas between digits, and drops the fraction. Trailing junk is
+ * ignored, but junk followed by a digit before any `.` makes the value 0: `1,2` is 12, `1a2` is 0.
+ */
 export function acceptPic9(input: string, digits: number): number {
-  const text = input.slice(0, digits).trimStart().replace(/^[+-]/, '')
-  const leading = /^\d*/.exec(text)?.[0] ?? ''
-  return leading === '' ? 0 : Number(leading)
+  const [, integer, rest] = /^ *[+-]? *([\d ,]*)(.*)$/s.exec(input.slice(0, digits)) ?? ['', '', '']
+  if (/\d/.test(rest.split('.')[0])) return 0
+  const kept = integer.replace(/\D/g, '')
+  return kept === '' ? 0 : Number(kept)
 }
 
-/** ACCEPT into PIC X(length) JUSTIFIED RIGHT: trailing spaces dropped, right-aligned, left-truncated. */
-export function acceptJustifiedRight(input: string, length: number): string {
-  const text = input.trimEnd()
+/** ACCEPT into PIC X(length) JUSTIFIED RIGHT: the typed text, trailing spaces included, right-aligned and left-truncated. */
+export function acceptJustifiedRight(text: string, length: number): string {
   return text.length >= length ? text.slice(-length) : text.padStart(length, ' ')
 }
 
