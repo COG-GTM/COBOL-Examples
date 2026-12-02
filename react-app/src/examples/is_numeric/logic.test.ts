@@ -29,6 +29,10 @@ describe('is_numeric', () => {
     ])
   })
 
+  it('keeps trailing spaces typed into the justified field', () => {
+    expect(verdicts('x', '45   ', 'x')[1]).toBe('0000045    is not numeric.')
+  })
+
   it('treats a blank trimmed value as numeric', () => {
     expect(verdicts('x', '45  ', '')[2]).toBe(' is numeric!')
   })
