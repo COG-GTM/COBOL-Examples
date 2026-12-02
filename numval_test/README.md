@@ -28,8 +28,8 @@ mvn -q compile exec:java -Dexec.mainClass=com.example.cobol.numvaltest.NumvalExa
 | `compute ws-total = ... + ws-9-val` (`comp-2`) | `BigDecimal.add(...).doubleValue()` |
 | `display ws-total` | `Pic.comp2(total)` (GnuCOBOL's 16-significant-digit format) |
 
-Differences: none for the tested inputs. Input longer than 10 characters is cut to 10, as in
-COBOL. Decimal input to the `PIC 9(10)` field follows `Pic.acceptNumeric`, which drops the
+Differences: none for the tested inputs. Both fields keep only the first 10 characters typed, as
+in COBOL. Decimal input to the `PIC 9(10)` field follows `Pic.acceptNumeric`, which drops the
 fraction.
 
 `NumvalExampleTest` compares the output with the goldens in
