@@ -22,8 +22,15 @@ export function numval(text: string): number {
   return negative && value !== 0 ? -value : value
 }
 
-/** DISPLAY of a COMP-2 (double) field: shortest form, exponent written as 'E'. */
+/** DISPLAY of a COMP-2 (double) field: C's %.16G, with one leading zero dropped from the exponent. */
 export function displayComp2(value: number): string {
-  const text = String(value)
-  return text.includes('e') ? value.toExponential().replace('e+', 'E').replace('e', 'E') : text
+  if (value === 0) return '0'
+  const [mantissa, exponentText] = value.toExponential(15).split('e')
+  const exponent = Number(exponentText)
+  const stripZeros = (digits: string) => (digits.includes('.') ? digits.replace(/\.?0+$/, '') : digits)
+  if (exponent < -4 || exponent >= 16) {
+    const sign = exponent < 0 ? '-' : '+'
+    return `${stripZeros(mantissa)}E${sign}${String(Math.abs(exponent))}`
+  }
+  return stripZeros(value.toFixed(15 - exponent))
 }

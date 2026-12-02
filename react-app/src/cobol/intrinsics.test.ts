@@ -32,9 +32,17 @@ describe('numval', () => {
 })
 
 describe('displayComp2', () => {
-  it('prints integers and decimals without padding and exponents with E', () => {
-    expect(displayComp2(19999999998)).toBe('19999999998')
-    expect(displayComp2(5.75)).toBe('5.75')
-    expect(displayComp2(1e-9)).toBe('1E-9')
+  // Expected strings are GnuCOBOL 3 DISPLAY output of the same COMP-2 values.
+  it.each([
+    [115343360 / 51, '2261634.509803921'],
+    [1.2345678901234568e17, '1.234567890123457E+17'],
+    [1.2345678901234568e16, '1.234567890123457E+16'],
+    [1234567890123456, '1234567890123456'],
+    [0.00009999999999999999, '9.999999999999999E-5'],
+    [-2.5, '-2.5'],
+    [100000, '100000'],
+    [0, '0'],
+  ])('prints %d as %s', (value, expected) => {
+    expect(displayComp2(value)).toBe(expected)
   })
 })
