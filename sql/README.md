@@ -73,11 +73,11 @@ become JDBC calls (PostgreSQL JDBC driver), so no esqlOC, unixODBC or ODBC drive
 
 Run it against a database prepared with `create_test_db.sql`. PostgreSQL rejects the script's first
 statement (`CREATE DATABASE IF NOT EXISTS`), so create the database first; psql reports that one error
-and runs the rest of the script:
+and runs the rest of the script (`ON_ERROR_STOP=0` overrides a `.psqlrc` that stops on errors):
 
 ```
 createdb -U postgres cobol_db_example
-psql -U postgres -d cobol_db_example -f sql/create_test_db.sql
+psql -U postgres -d cobol_db_example -v ON_ERROR_STOP=0 -f sql/create_test_db.sql
 ```
 
 ```
