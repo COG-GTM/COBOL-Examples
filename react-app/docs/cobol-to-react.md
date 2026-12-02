@@ -36,7 +36,8 @@ the mouse) becomes an input or a control on the page, labelled as a stand-in for
 ## How a port is checked
 
 1. **Against GnuCOBOL.** Compile the original with `cobc -x <file>.cbl` (fixed format; do not pass
-   `-free`), run it, and pin its real output in `logic.test.ts`. Keep the captured output next to
+   `-free`), run it from its example folder (programs such as `report_test` open their input file
+   relative to the working directory), and pin its real output in `logic.test.ts`. Keep the captured output next to
    the test when it is long (for example `gnucobol-output.txt`). Programs split over several files
    compile together, as their `Tectonics` header shows (`cobc -x main_app.cbl sub.cbl` for
    `sub_program`). Embedded SQL needs the esqlOC precompiler and an ODBC database, so follow
