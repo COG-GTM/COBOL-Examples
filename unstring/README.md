@@ -170,3 +170,42 @@ PART 3: 012
 
 
 
+
+## Java equivalent
+
+Ported in `java/src/main/java/com/example/cobol/unstring/`:
+
+| Class | Purpose |
+|---|---|
+| `UnstringExample` | Port of `unstring.cbl` (examples 1 to 6); prints the same output |
+| `Unstring` | Reusable `UNSTRING`: `unstring(source, delimiters, pointer, receivers)` returns a `Result` |
+
+Run it from `java/`:
+
+```
+mvn -q compile exec:java -Dexec.mainClass=com.example.cobol.unstring.UnstringExample
+```
+
+| COBOL | Java |
+|---|---|
+| `delimited by ","` / `delimited by all spaces` | `Delimiter.of(",")` / `Delimiter.all(" ")` |
+| `... or ... or ...` | list of delimiters, tried in the order given at each position |
+| `into a b c` | `receivers` = 3; `Result.fields()` holds one `Field` per receiver that was filled |
+| `delimiter in` / `count in` | `Field.delimiter()` (`""` at end of source, displayed as a space) / `Field.count()` |
+| `with pointer p` | `pointer` argument (1-based) and `Result.pointer()` |
+| `tallying in t` | `t += Result.tally()` |
+| `on overflow` / `not on overflow` | `Result.overflow()` |
+| `pic x(5)` / `pic 999` receivers | `Pic.x(field.text(), 5)` / `Pic.alphaToNumeric(field.text(), 3)` |
+| `ws-source-num(2:)` | `substring(1)` |
+
+The rules follow GnuCOBOL. An `ALL` delimiter also uses up any repeats of itself that follow
+straight after it. Receivers that the statement does not reach keep their old value. OVERFLOW is
+raised in two cases: the pointer starts outside the source, or every receiver is filled and source
+characters are left.
+
+Differences: none in output. Each COBOL working-storage item is a field in `UnstringExample`, and
+PIC sizes are applied when a value is stored.
+
+`UnstringExampleTest` compares the output with `java/src/test/resources/golden/unstring/unstring.txt`.
+It also unit-tests `Unstring`: empty fields, `ALL`, overflow, an out-of-range pointer and
+multi-character delimiters.

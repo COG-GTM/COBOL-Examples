@@ -64,3 +64,34 @@ ws-no-key-value: Value of id 1.
  
 ```
 
+
+## Java equivalent
+
+Ported in `java/src/main/java/com/example/cobol/search/`:
+
+| Class | Purpose |
+|---|---|
+| `SearchExample` | Port of `search.cbl`, with the same prompts and output |
+| `Item` | One row of `ws-item-table`; `Item.KEY_ORDER` is the table's key order |
+| `NoKeyItem` | One row of `ws-no-key-item-table` |
+
+Run it from `java/`:
+
+```
+mvn -q compile exec:java -Dexec.mainClass=com.example.cobol.search.SearchExample
+```
+
+| COBOL | Java |
+|---|---|
+| `occurs 3 times ascending key id-1, id-2 descending key id-3` | `List<Item>` in `Item.KEY_ORDER` (`comparingInt(id1).thenComparingInt(id2).thenComparing(id3 reversed)`) |
+| `search all ... when id-1(idx) = x` | `Collections.binarySearch(table, probe, comparingInt(Item::id1))` |
+| `search all ... when id-1 = a and id-2 = b and id-3 = c` | `Collections.binarySearch(table, probe, Item.KEY_ORDER)` |
+| `search ... when no-key-id(idx-2) = x` (sequential) | `table.stream().filter(...).findFirst()` |
+| `at end` | empty `Optional` |
+| `accept` into `pic 9(4)` | `Pic.acceptNumeric(line, 4)` |
+
+Differences: none in output. In COBOL the index (`idx`, `idx-2`) is left pointing at the matching
+row. In Java the matching row comes back in an `Optional`, so there is no index to read.
+
+`SearchExampleTest` compares the output with `java/src/test/resources/golden/search/found.txt` and
+`not_found.txt`, using the stdin from `java/scripts/generate-golden.sh`.
