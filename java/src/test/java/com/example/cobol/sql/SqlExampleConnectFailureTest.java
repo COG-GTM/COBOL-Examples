@@ -25,6 +25,20 @@ class SqlExampleConnectFailureTest {
     }
 
     @Test
+    void connectErrorDoesNotRevealUrl() {
+        String url = "jdbc:nosuchdriver://db?password=secret";
+        System.setProperty("cobol.db.url", url);
+        try {
+            SQLException e = org.junit.jupiter.api.Assertions.assertThrows(SQLException.class,
+                    () -> SqlExample.configuredConnection().connect());
+            assertTrue(!e.getMessage().contains("secret"), e.getMessage());
+            assertTrue(e.getMessage().contains("<COBOL_DB_URL>"), e.getMessage());
+        } finally {
+            System.clearProperty("cobol.db.url");
+        }
+    }
+
+    @Test
     void searchTrimKeepsTabs() {
         assertEquals("\t", SqlExample.trimSpaces("  \t  "));
         assertEquals("a b", SqlExample.trimSpaces(" a b "));

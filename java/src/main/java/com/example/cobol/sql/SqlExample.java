@@ -47,7 +47,22 @@ public final class SqlExample {
         String url = setting("cobol.db.url", "COBOL_DB_URL", "jdbc:postgresql://localhost:5432/cobol_db_example");
         String user = setting("cobol.db.user", "COBOL_DB_USER", "postgres");
         String password = setting("cobol.db.password", "COBOL_DB_PASSWORD", "");
-        return () -> DriverManager.getConnection(url, user, password);
+        return () -> {
+            try {
+                return DriverManager.getConnection(url, user, password);
+            } catch (SQLException e) {
+                throw redactUrl(e, url);
+            }
+        };
+    }
+
+    /** The URL may embed a password, so keep it out of the reported SQLERRMC. */
+    static SQLException redactUrl(SQLException e, String url) {
+        String message = e.getMessage();
+        if (message == null || url.isEmpty() || !message.contains(url)) {
+            return e;
+        }
+        return new SQLException(message.replace(url, "<COBOL_DB_URL>"), e.getSQLState(), e.getErrorCode(), e);
     }
 
     private static String setting(String property, String env, String fallback) {
