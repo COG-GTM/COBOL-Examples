@@ -1,0 +1,7 @@
+Using 'ACCEPT ... FROM LINES' and 'ACCEPT ... FROM COLUMNS' to get screen size:
+-------------------------------------------------------------
+Current screen size:
+Columns:  80
+  Lines:  24
+
+Resize and press enter to continue

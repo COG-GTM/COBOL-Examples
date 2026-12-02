@@ -1,0 +1,22 @@
+{% extends "layouts.app" %}
+
+{% block title %}ACCEPT SECURE{% endblock %}
+
+{% block content %}
+{% include "examples.screen.terminal" %}
+<h1>ACCEPT SECURE</h1>
+<p><code>ACCEPT ws-password SECURE</code> echoes each character as <code>*</code>, but the field still holds the plain text, which the program then displays. <a href="/examples/accept-secure/source">Read the COBOL source</a>.</p>
+
+<form method="POST" action="/examples/accept-secure" class="screen-form">
+    {{ csrf_field() }}
+    <label>Enter password:
+        <input name="password" type="password" autocomplete="off" autofocus>
+    </label>
+    {% if error('password') %}<p class="error">{{ error('password') }}</p>{% endif %}
+    <button type="submit">Run</button>
+</form>
+
+{% if rows %}
+{% include "examples.screen.screen" %}
+{% endif %}
+{% endblock %}

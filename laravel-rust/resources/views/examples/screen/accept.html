@@ -1,0 +1,42 @@
+{% extends "layouts.app" %}
+
+{% block title %}ACCEPT{% endblock %}
+
+{% block content %}
+{% include "examples.screen.terminal" %}
+<h1>ACCEPT</h1>
+<p>Each field is one of <code>accept.cbl</code>'s <code>ACCEPT</code> statements into a <code>PIC X(16)</code> field. The first runs in line mode; the rest run in screen mode. <a href="/examples/accept/source">Read the COBOL source</a>.</p>
+
+<form method="POST" action="/examples/accept" class="screen-form">
+    {{ csrf_field() }}
+    <label>Simple accept. Enter a value:
+        <input name="simple" value="{{ old('simple', input.simple) }}" autofocus>
+    </label>
+    {% if error('simple') %}<p class="error">{{ error('simple') }}</p>{% endif %}
+    <label>Enter value or wait 3 seconds (<code>TIMEOUT 3</code>, leave blank to let it run out):
+        <input name="timeout" value="{{ old('timeout', input.timeout) }}">
+    </label>
+    {% if error('timeout') %}<p class="error">{{ error('timeout') }}</p>{% endif %}
+    <label>Enter 16 chars to auto skip (<code>AUTO-SKIP</code>):
+        <input name="auto_skip" maxlength="16" value="{{ old('auto_skip', input.auto_skip) }}">
+    </label>
+    {% if error('auto_skip') %}<p class="error">{{ error('auto_skip') }}</p>{% endif %}
+    <label>Enter a value (<code>NO-ECHO</code>):
+        <input name="no_echo" class="no-echo" autocomplete="off" value="{{ old('no_echo', input.no_echo) }}">
+    </label>
+    {% if error('no_echo') %}<p class="error">{{ error('no_echo') }}</p>{% endif %}
+    <label>Enter a value (<code>UPPER</code>):
+        <input name="upper" class="upper" value="{{ old('upper', input.upper) }}">
+    </label>
+    {% if error('upper') %}<p class="error">{{ error('upper') }}</p>{% endif %}
+    <button type="submit">Run</button>
+</form>
+
+{% if rows %}
+<h2>Line mode</h2>
+<pre class="terminal" aria-label="Console">{% for line in console %}{{ line }}
+{% endfor %}</pre>
+<h2>Screen mode</h2>
+{% include "examples.screen.screen" %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "layouts.app" %}
+
+{% block title %}Mouse{% endblock %}
+
+{% block content %}
+{% include "examples.screen.terminal" %}
+<style>
+    .paint { display: grid; grid-template-columns: repeat(80, .6rem); grid-auto-rows: 1.1rem; background: #000; width: max-content; max-width: 100%; overflow-x: auto; gap: 0; padding: 0; border: 1px solid #333; border-bottom: 0; border-radius: 8px 8px 0 0; }
+    .paint button { padding: 0; border: 0; margin: 0; background: transparent; cursor: crosshair; }
+    .paint button.bg-0 { background: #000; } .paint button.bg-1 { background: #0037da; } .paint button.bg-2 { background: #13a10e; } .paint button.bg-3 { background: #3a96dd; }
+    .paint button.bg-4 { background: #c50f1f; } .paint button.bg-5 { background: #881798; } .paint button.bg-6 { background: #c19c00; } .paint button.bg-7 { background: #cccccc; }
+    .paint button:hover { outline: 1px solid #888; }
+    .paint-status .terminal { margin-top: 0; border-radius: 0 0 8px 8px; }
+    .paint-form { max-width: none; }
+    .keys { display: flex; flex-wrap: wrap; gap: .25rem; margin: .75rem 0; }
+</style>
+<h1>Mouse</h1>
+<p><code>mouse_example.cbl</code> is a tiny paint program. Click a cell to draw it in the current color, press a number key to change the color (8 and 9 stay at 7), and press Esc or Q to exit. <a href="/examples/mouse/source">Read the COBOL source</a>.</p>
+
+{% if stopped %}
+<p class="notice">The program has ended. <a href="/examples/mouse">Run it again</a>.</p>
+{% include "examples.screen.screen" %}
+{% else %}
+<form method="POST" action="/examples/mouse" class="paint-form">
+    {{ csrf_field() }}
+    <input type="hidden" name="canvas" value="{{ encoded }}">
+    <input type="hidden" name="color" value="{{ color }}">
+    {% if error('canvas') %}<p class="error">{{ error('canvas') }}</p>{% endif %}
+    {% if error('cell') %}<p class="error">{{ error('cell') }}</p>{% endif %}
+    <div class="paint" aria-label="Drawing area">
+        {%- for row in canvas %}{% for cell in row %}<button name="cell" value="{{ cell.line }}-{{ cell.column }}"{% if cell.class %} class="{{ cell.class }}"{% endif %} aria-label="Line {{ cell.line }}, column {{ cell.column }}"></button>{% endfor %}{% endfor -%}
+    </div>
+    <div class="paint-status">{% with rows = status %}{% include "examples.screen.screen" %}{% endwith %}</div>
+    <div class="keys">
+        {% for key in range(10) %}<button name="key" value="{{ key }}">{{ key }}</button>{% endfor %}
+        <button name="key" value="Q">Q</button>
+        <button name="escape" value="1">Esc</button>
+    </div>
+</form>
+<script>
+    document.addEventListener("keydown", (event) => {
+        if (event.ctrlKey || event.metaKey || event.altKey) {
+            return;
+        }
+        const selector = event.key === "Escape"
+            ? 'button[name="escape"]'
+            : `button[name="key"][value="${CSS.escape(event.key.toUpperCase())}"]`;
+        const button = document.querySelector(selector);
+        if (button) {
+            event.preventDefault();
+            button.click();
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}
