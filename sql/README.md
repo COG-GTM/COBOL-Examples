@@ -80,6 +80,8 @@ createdb -U postgres cobol_db_example
 psql -U postgres -d cobol_db_example -v ON_ERROR_STOP=0 -f sql/create_test_db.sql
 ```
 
+In bash or zsh (POSIX `sh` has no `read -s`):
+
 ```
 cd java
 printf 'Password: ' && IFS= read -rs COBOL_DB_PASSWORD && echo && export COBOL_DB_PASSWORD &&
