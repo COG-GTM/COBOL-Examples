@@ -80,12 +80,12 @@ createdb -U postgres cobol_db_example
 psql -U postgres -d cobol_db_example -v ON_ERROR_STOP=0 -f sql/create_test_db.sql
 ```
 
-In bash or zsh (POSIX `sh` has no `read -s`):
+In bash or zsh (POSIX `sh` has no `read -s`); the subshell keeps the password out of your shell afterwards:
 
 ```
 cd java
-printf 'Password: ' && IFS= read -rs COBOL_DB_PASSWORD && echo && export COBOL_DB_PASSWORD &&
-  mvn -q compile exec:java -Dexec.mainClass=com.example.cobol.sql.SqlExample
+(printf 'Password: ' && IFS= read -rs COBOL_DB_PASSWORD && echo && export COBOL_DB_PASSWORD &&
+  mvn -q compile exec:java -Dexec.mainClass=com.example.cobol.sql.SqlExample)
 ```
 
 Connection settings come from system properties or environment variables, replacing
