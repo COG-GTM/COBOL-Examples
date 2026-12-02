@@ -1,0 +1,40 @@
+{% extends "layouts.app" %}
+
+{% block title %}{{ example.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }} <a href="/examples/{{ example.slug }}/source">Read the COBOL source</a>.</p>
+<p><code>MERGE</code> combines the two test files on ascending customer id into <code>merge-output.txt</code>, then <code>SORT</code> orders that file on descending contract id into <code>sorted-contract-id.txt</code>. Edit the records the program writes, one per line as <code>id, last name, first name, contract id, comment</code>.</p>
+
+<form method="get" action="/examples/merge-sort">
+    <input type="hidden" name="submitted" value="true">
+    <label for="file_1">test-file-1.txt</label>
+    <textarea id="file_1" name="file_1" rows="8" cols="60" spellcheck="false">
+{{ file_1 }}</textarea>
+    <label for="file_2">test-file-2.txt</label>
+    <textarea id="file_2" name="file_2" rows="8" cols="60" spellcheck="false">
+{{ file_2 }}</textarea>
+    <button type="submit">Run</button>
+</form>
+
+{% if errors %}
+<div class="notice" role="alert">
+    <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+{% if run %}
+<h2>Console output</h2>
+<pre id="display">{% for line in run.display %}{{ line }}
+{% endfor %}</pre>
+
+{% for file in [["test-file-1.txt", run.test_file_1], ["test-file-2.txt", run.test_file_2], ["merge-output.txt", run.merge_output], ["sorted-contract-id.txt", run.sorted_contract_id]] %}
+<details>
+    <summary><code>{{ file[0] }}</code></summary>
+    <pre>{% for line in file[1] %}{{ line }}
+{% endfor %}</pre>
+</details>
+{% endfor %}
+{% endif %}
+{% endblock %}

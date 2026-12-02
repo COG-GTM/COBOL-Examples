@@ -1,0 +1,7 @@
+ 1 2 3Al                  M  1 
+-1.2+3x                      -.
+ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJ
+12
+
+000007Crlf Line           ENG04
+000008No Newline          ART5

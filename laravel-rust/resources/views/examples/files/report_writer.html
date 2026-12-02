@@ -1,0 +1,25 @@
+{% extends "layouts.app" %}
+
+{% block title %}{{ example.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }} <a href="/examples/{{ example.slug }}/source">Read the COBOL source</a>.</p>
+<p>The program reads <code>input.txt</code> (student id <code>9(6)</code>, name <code>x(20)</code>, major <code>xxx</code>, courses <code>99</code>) and has the Report Writer lay out <code>report.txt</code>: 66-line pages with details on lines 6 to 42. Its read loop generates once more after end of file, so the last record is printed twice.</p>
+
+<form method="get" action="/examples/report-writer">
+    <input type="hidden" name="submitted" value="true">
+    <label for="input">input.txt</label>
+    <textarea id="input" name="input" rows="10" cols="40" spellcheck="false">
+{{ input }}</textarea>
+    <button type="submit">Run</button>
+</form>
+
+<h2>Console output</h2>
+<pre id="display">{% for line in run.display %}{{ line }}
+{% endfor %}</pre>
+
+<h2><code>report.txt</code></h2>
+<pre id="report">{% for line in run.report %}{{ line }}
+{% endfor %}</pre>
+{% endblock %}
