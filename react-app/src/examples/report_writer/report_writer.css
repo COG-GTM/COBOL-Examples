@@ -1,0 +1,23 @@
+.report-input textarea {
+  font: inherit;
+  font-family: var(--mono);
+  font-weight: 400;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  width: 100%;
+  max-width: 34ch;
+  box-sizing: content-box;
+  resize: vertical;
+}
+
+.report-input textarea:focus {
+  outline: 2px solid var(--blue-500);
+  outline-offset: 1px;
+}
+
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

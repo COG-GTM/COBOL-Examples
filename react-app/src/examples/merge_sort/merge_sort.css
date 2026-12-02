@@ -1,0 +1,66 @@
+.customer-files {
+  display: grid;
+  gap: 1rem;
+}
+
+.customer-file {
+  overflow-x: auto;
+}
+
+.customer-file h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  font-family: var(--mono);
+  color: var(--blue-800);
+}
+
+.customer-file table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.customer-file th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0 0.4rem 0.25rem 0;
+  white-space: nowrap;
+}
+
+.customer-file td {
+  padding: 0.15rem 0.4rem 0.15rem 0;
+}
+
+.customer-file input {
+  font: inherit;
+  font-family: var(--mono);
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  width: 9rem;
+}
+
+.customer-file input[type='number'] {
+  width: 6rem;
+}
+
+.customer-file input:focus {
+  outline: 2px solid var(--blue-500);
+  outline-offset: 1px;
+}
+
+.customer-file .row-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.customer-file button.secondary {
+  background: #fff;
+  color: var(--blue-700);
+  border-color: var(--border);
+}
+
+.customer-file button.secondary:hover {
+  background: var(--blue-50);
+}
