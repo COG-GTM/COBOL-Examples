@@ -1,0 +1,20 @@
+{% extends "layouts.app" %}
+
+{% block title %}{{ example.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }}</p>
+{% if inputs %}
+<form method="get" action="/examples/{{ example.slug }}">
+    {% for input in inputs %}
+    <label>{{ input.label }}<br><input name="{{ input.name }}" value="{{ input.value }}" autocomplete="off" spellcheck="false"></label>
+    {% endfor %}
+    <button type="submit">Run</button>
+</form>
+<p>Each value is read like a line typed at the program's ACCEPT, spaces included.</p>
+{% endif %}
+<h2>Output</h2>
+<pre class="output">{{ output }}</pre>
+<p><a href="/examples/{{ example.slug }}/source">Read its COBOL source</a></p>
+{% endblock %}

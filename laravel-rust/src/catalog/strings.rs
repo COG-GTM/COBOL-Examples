@@ -5,7 +5,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "trim",
         title: "TRIM",
         summary: "Trim leading and trailing spaces with the TRIM intrinsic.",
-        ported: false,
+        ported: true,
         sources: &[
             Source {
                 path: "trim/trim.cbl",
@@ -21,7 +21,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "unstring",
         title: "UNSTRING",
         summary: "Split a delimited string into fields.",
-        ported: false,
+        ported: true,
         sources: &[
             Source {
                 path: "unstring/unstring.cbl",
@@ -37,7 +37,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "is-numeric",
         title: "IS NUMERIC",
         summary: "Class tests on numeric and alphanumeric fields.",
-        ported: false,
+        ported: true,
         sources: &[Source {
             path: "is_numeric/is_numeric.cbl",
             text: include_str!("../../../is_numeric/is_numeric.cbl"),
@@ -47,7 +47,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "numval",
         title: "NUMVAL",
         summary: "Convert text to a number with FUNCTION NUMVAL.",
-        ported: false,
+        ported: true,
         sources: &[Source {
             path: "numval_test/numval_test.cbl",
             text: include_str!("../../../numval_test/numval_test.cbl"),
@@ -57,7 +57,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "comp-test",
         title: "COMP fields",
         summary: "Binary and floating-point COMP storage.",
-        ported: false,
+        ported: true,
         sources: &[Source {
             path: "comp_test/comp_test.cbl",
             text: include_str!("../../../comp_test/comp_test.cbl"),
@@ -67,7 +67,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "display-test",
         title: "DISPLAY",
         summary: "DISPLAY formatting of numeric fields.",
-        ported: false,
+        ported: true,
         sources: &[Source {
             path: "display_test/display-test.cbl",
             text: include_str!("../../../display_test/display-test.cbl"),

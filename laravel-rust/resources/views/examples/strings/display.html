@@ -1,0 +1,13 @@
+{% extends "layouts.app" %}
+
+{% block title %}{{ example.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }}</p>
+<h2>Screen</h2>
+<pre class="screen" style="background: #000; color: #cccccc; width: max-content;">{% for row in rows %}{% for span in row %}{% if span.color %}<span style="color: {{ span.color }}; background: {{ span.background }};">{{ span.text }}</span>{% else %}{{ span.text }}{% endif %}{% endfor %}
+{% endfor %}</pre>
+{% if bells %}<p class="notice">The terminal bell rang {{ bells }} time{% if bells != 1 %}s{% endif %} (<code>WITH BELL</code>).</p>{% endif %}
+<p><a href="/examples/{{ example.slug }}/source">Read its COBOL source</a></p>
+{% endblock %}
