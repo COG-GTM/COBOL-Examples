@@ -11,6 +11,7 @@ import java.io.PrintStream;
 import java.io.UncheckedIOException;
 import java.time.Duration;
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Line-mode and screen-mode console I/O for the ACCEPT examples.
@@ -25,6 +26,8 @@ import java.util.Locale;
 final class ScreenIo {
     /** Row beyond any real terminal; terminals clamp it to the bottom line. */
     private static final int BOTTOM_LINE = 999;
+    private static final int BACKSPACE = 0x08;
+    private static final int DELETE = 0x7f;
 
     private final BufferedReader reader;
     private final ConsoleInput input;
@@ -86,7 +89,7 @@ final class ScreenIo {
     String acceptAutoSkip(int line, int column, int size) {
         moveTo(line, column);
         StringBuilder value = new StringBuilder();
-        boolean characterMode = terminal && TerminalMode.characterMode();
+        Optional<TerminalMode> characterMode = terminal ? TerminalMode.characterMode() : Optional.empty();
         try {
             int c;
             while (value.length() < size && (c = reader.read()) >= 0) {
@@ -97,17 +100,22 @@ final class ScreenIo {
                     skipIfNext('\n');
                     break;
                 }
+                if (c == BACKSPACE || c == DELETE) {
+                    if (value.length() > 0) {
+                        value.setLength(value.length() - 1);
+                    }
+                    redrawField(line, column, size, value);
+                    continue;
+                }
                 value.append((char) c);
             }
-            if (!characterMode && value.length() == size && reader.ready()) {
-                skipIfNext('\n');
+            if (characterMode.isEmpty() && value.length() == size && reader.ready()) {
+                skipLineEnd();
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         } finally {
-            if (characterMode) {
-                TerminalMode.lineMode();
-            }
+            characterMode.ifPresent(TerminalMode::restore);
         }
         return echo(line, column, size, value.toString());
     }
@@ -156,6 +164,22 @@ final class ScreenIo {
         String value = Pic.x(typed, size);
         displayAt(line, column, value.stripTrailing());
         return value;
+    }
+
+    /** Clears the field (and any echoed control characters) and redraws the text typed so far. */
+    private void redrawField(int line, int column, int size, CharSequence value) {
+        out.print(Ansi.at(line, column) + " ".repeat(size + 2) + Ansi.at(line, column) + value);
+        out.flush();
+    }
+
+    private void skipLineEnd() throws IOException {
+        reader.mark(1);
+        int c = reader.read();
+        if (c == '\r') {
+            skipIfNext('\n');
+        } else if (c != '\n') {
+            reader.reset();
+        }
     }
 
     private void skipIfNext(char expected) throws IOException {

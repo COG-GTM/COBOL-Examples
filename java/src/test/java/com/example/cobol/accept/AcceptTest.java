@@ -70,6 +70,41 @@ class AcceptTest {
     }
 
     @Test
+    void autoSkipConsumesCrLfAfterAFullField() {
+        ScreenIo io = new ScreenIo(new BufferedReader(new StringReader("1234567890123456\r\nnext\r\n")), null,
+                new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8));
+        assertEquals("1234567890123456", io.acceptAutoSkip(1, 1, 16));
+        assertEquals("next", io.acceptLine());
+    }
+
+    @Test
+    void autoSkipBackspaceDeletesPreviousCharacter() {
+        ScreenIo io = new ScreenIo(new BufferedReader(new StringReader("abx\u007fc\b\bd\n")), null,
+                new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8));
+        assertEquals("ad              ", io.acceptAutoSkip(1, 1, 16));
+    }
+
+    @Test
+    void timeoutScaleFollowsGnuCobol() {
+        assertEquals(Duration.ofSeconds(1), AcceptExample.timeoutUnit(null));
+        assertEquals(Duration.ofSeconds(1), AcceptExample.timeoutUnit("0"));
+        assertEquals(Duration.ofMillis(100), AcceptExample.timeoutUnit("1"));
+        assertEquals(Duration.ofMillis(10), AcceptExample.timeoutUnit("2"));
+        assertEquals(Duration.ofMillis(1), AcceptExample.timeoutUnit("3"));
+    }
+
+    @Test
+    void timeUsesAsciiDigitsInAnyLocale() {
+        java.util.Locale previous = java.util.Locale.getDefault();
+        try {
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("ar-EG"));
+            assertEquals("01020304", AcceptFrom.time(LocalDateTime.of(2026, 1, 1, 1, 2, 3, 40_000_000)));
+        } finally {
+            java.util.Locale.setDefault(previous);
+        }
+    }
+
+    @Test
     void acceptSecureMatchesGolden() {
         String out = StdoutCapture.run(keys("password", "\r"), () -> AcceptSecure.run(ScreenIo.system()));
         assertEquals(Golden.read("accept", "accept_secure_screen.txt"), AnsiScreen.render(out, 24, 80));
