@@ -36,7 +36,7 @@ describe('screen_size page', () => {
     expect(terminalRows()[8]).toBe('Done.')
 
     screen.getByRole('group', { name: 'Terminal' }).focus()
-    await user.keyboard('{Shift}')
+    await user.keyboard('{Shift}{Control>}{Enter}{/Control}')
     await user.tab()
     expect(screen.getByRole('group', { name: 'Terminal' })).toBeInTheDocument()
 

@@ -72,7 +72,7 @@ export default function Page() {
             onChange={(e) => edit('lines', e.target.value)}
             onBlur={() => commit('lines')}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') enter(commit('lines'))
+              if (e.key === 'Enter' && isExitKey(e)) enter(commit('lines'))
             }}
           />
         </label>
@@ -86,7 +86,7 @@ export default function Page() {
             onChange={(e) => edit('cols', e.target.value)}
             onBlur={() => commit('cols')}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') enter(commit('cols'))
+              if (e.key === 'Enter' && isExitKey(e)) enter(commit('cols'))
             }}
           />
         </label>
@@ -119,7 +119,7 @@ export default function Page() {
           label="Terminal"
           tabIndex={0}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' || (state.done && isExitKey(e))) enter()
+            if (isExitKey(e) && (e.key === 'Enter' || state.done)) enter()
           }}
         />
       )}
