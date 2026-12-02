@@ -1,56 +1,10 @@
-use std::collections::HashMap;
-
-use laravel::http::Request;
-
-// The global TrimStrings middleware would trim the fixed-width records the textareas submit, so the
-// pages read their fields from the query string as the browser sent it...
-fn raw_query(request: &Request) -> HashMap<String, String> {
-    let decode = |text: &str| {
-        let bytes = text.as_bytes();
-        let mut decoded = Vec::with_capacity(bytes.len());
-        let mut index = 0;
-        while index < bytes.len() {
-            let hex = bytes
-                .get(index + 1..index + 3)
-                .and_then(|hex| std::str::from_utf8(hex).ok());
-            match (bytes[index], hex.and_then(|hex| u8::from_str_radix(hex, 16).ok())) {
-                (b'%', Some(byte)) => {
-                    decoded.push(byte);
-                    index += 3;
-                }
-                (b'+', _) => {
-                    decoded.push(b' ');
-                    index += 1;
-                }
-                (byte, _) => {
-                    decoded.push(byte);
-                    index += 1;
-                }
-            }
-        }
-        String::from_utf8_lossy(&decoded).into_owned()
-    };
-
-    request
-        .uri()
-        .query()
-        .unwrap_or_default()
-        .split('&')
-        .filter_map(|pair| pair.split_once('=').or(Some((pair, ""))))
-        .filter(|(name, _)| !name.is_empty())
-        .map(|(name, value)| (decode(name), decode(value)))
-        .collect()
-}
-
 pub mod merge_sort {
     use std::cmp::Reverse;
 
-    use laravel::http::Request;
     use laravel::prelude::*;
     use laravel::view::View;
     use serde::Serialize;
 
-    use super::raw_query;
     use crate::catalog;
 
     /// The records `create-test-data` writes, one per line: id, last name, first name, contract
@@ -90,15 +44,17 @@ pub mod merge_sort {
         pub sorted_contract_id: Vec<String>,
     }
 
-    pub async fn show(request: Request) -> View {
-        let mut query = raw_query(&request);
-        let (file_1, file_2) = if query.contains_key("submitted") {
-            (
-                query.remove("file_1").unwrap_or_default(),
-                query.remove("file_2").unwrap_or_default(),
-            )
-        } else {
-            (TEST_FILE_1.to_owned(), TEST_FILE_2.to_owned())
+    #[laravel::query]
+    pub struct Files {
+        pub submitted: Option<String>,
+        pub file_1: Option<String>,
+        pub file_2: Option<String>,
+    }
+
+    pub async fn show(Query(files): Query<Files>) -> View {
+        let (file_1, file_2) = match files.submitted {
+            Some(_) => (files.file_1.unwrap_or_default(), files.file_2.unwrap_or_default()),
+            None => (TEST_FILE_1.to_owned(), TEST_FILE_2.to_owned()),
         };
 
         let mut errors = Vec::new();
@@ -211,12 +167,10 @@ pub mod merge_sort {
 }
 
 pub mod report_writer {
-    use laravel::http::Request;
     use laravel::prelude::*;
     use laravel::view::View;
     use serde::Serialize;
 
-    use super::raw_query;
     use crate::catalog;
 
     pub const INPUT_TXT: &str = include_str!("../../../../report_writer/input.txt");
@@ -235,12 +189,16 @@ pub mod report_writer {
         pub report: Vec<String>,
     }
 
-    pub async fn show(request: Request) -> View {
-        let mut query = raw_query(&request);
-        let input = if query.contains_key("submitted") {
-            query.remove("input").unwrap_or_default()
-        } else {
-            INPUT_TXT.to_owned()
+    #[laravel::query]
+    pub struct Input {
+        pub submitted: Option<String>,
+        pub input: Option<String>,
+    }
+
+    pub async fn show(Query(query): Query<Input>) -> View {
+        let input = match query.submitted {
+            Some(_) => query.input.unwrap_or_default(),
+            None => INPUT_TXT.to_owned(),
         };
         let run = run(&input);
 
