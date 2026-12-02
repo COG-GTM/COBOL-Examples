@@ -29,3 +29,12 @@ async fn form_input_keeps_its_leading_and_trailing_spaces(app: Application) {
         .assert_ok()
         .assert_see("[  HELLO  ]");
 }
+
+#[laravel::test(app = app_with_echo)]
+async fn an_empty_form_field_stays_an_empty_string(app: Application) {
+    app.post("/api/echo")
+        .form([("value", "")])
+        .await
+        .assert_ok()
+        .assert_see("[]");
+}

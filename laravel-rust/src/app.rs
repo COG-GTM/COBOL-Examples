@@ -1,6 +1,6 @@
 use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
-use laravel::http::middleware::TrimStrings;
+use laravel::http::middleware::{ConvertEmptyStringsToNull, TrimStrings};
 
 use crate::routes;
 
@@ -11,9 +11,10 @@ pub fn configure() -> ApplicationBuilder {
         .with_routing(|routing, _| {
             routing.web(routes::web::routes).api(routes::api::routes).health("/up");
         })
-        // COBOL `PIC X` input keeps its leading and trailing spaces, so ports must see form input untouched.
+        // COBOL `PIC X` input keeps its spaces and an empty field is valid, so ports must see input exactly as typed.
         .with_middleware(|middleware, _| {
             middleware.remove::<TrimStrings>();
+            middleware.remove::<ConvertEmptyStringsToNull>();
         })
 }
 
