@@ -57,7 +57,8 @@ def run(argv, steps, rows=24, cols=80, env_extra=None, settle=0.6):
     drain(settle)
     status = 0
     try:
-        status = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+        wait_status = os.waitpid(pid, 0)[1]
+        status = os.WEXITSTATUS(wait_status) if os.WIFEXITED(wait_status) else 1
     except ChildProcessError:
         pass
     if status != 0:

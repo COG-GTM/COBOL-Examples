@@ -79,12 +79,12 @@ build redefines "$SRC/redifines/redefines.cbl"
 
 build merge_sort "$SRC/merge_sort/merge_sort_test.cbl"
 mkdir -p "$WORK/ms" && (cd "$WORK/ms" && ../merge_sort) > "$(out mergesort stdout.txt)"
-cp "$WORK/ms/"*.txt "$GOLDEN/mergesort/"
+for f in "$WORK/ms/"*.txt; do cp "$f" "$(out mergesort "$(basename "$f")")"; done
 
 build report_test "$SRC/report_writer/report_test.cbl"
 mkdir -p "$WORK/rw" && cp "$SRC/report_writer/input.txt" "$WORK/rw/"
 (cd "$WORK/rw" && ../report_test) > "$(out reportwriter stdout.txt)"
-cp "$WORK/rw/report.txt" "$GOLDEN/reportwriter/report.txt"
+cp "$WORK/rw/report.txt" "$(out reportwriter report.txt)"
 
 build main_app "$SRC/sub_program/main_app.cbl" "$SRC/sub_program/sub.cbl"
 printf 'aaa\nbbb\n' | "$WORK/main_app" > "$(out subprogram aaa_bbb.txt)"
