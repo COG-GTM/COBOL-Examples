@@ -230,11 +230,18 @@ async fn every_runtime_example_is_ported(app: Application) {
 async fn submitting_empty_fields_runs_every_form(app: Application) {
     for url in [
         "/examples/read-command-args?args=",
-        "/examples/accept-from?args=&console=&user=&lines=&columns=",
         "/examples/sub-program?first=&second=",
     ] {
         app.get(url).await.assert_ok();
     }
+
+    app.get("/examples/accept-from?args=&console=&user=&lines=&columns=")
+        .await
+        .assert_ok()
+        .assert_see("accept from argument-number: 000000000")
+        .assert_see("accept from user name: cobol")
+        .assert_see("Num lines:   024")
+        .assert_see("Num cols:    080");
 }
 
 #[laravel::test]
