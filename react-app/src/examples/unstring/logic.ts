@@ -29,7 +29,8 @@ export function editDollars(amount: string): string {
   let [integer, fraction] = [match?.[1] ?? '', match?.[2] ?? '']
   if (match?.[3]) {
     const all = integer + fraction
-    const point = integer.length + Number(match[3])
+    // Digits shifted past the 6.2 field are dropped anyway, so clamp huge exponents.
+    const point = Math.min(Math.max(integer.length + Number(match[3]), -2), all.length + 6)
     integer = point > 0 ? all.padEnd(point, '0').slice(0, point) : ''
     fraction = point > 0 ? all.slice(point) : '0'.repeat(-point) + all
   }
