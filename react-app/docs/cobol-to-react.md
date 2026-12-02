@@ -40,7 +40,9 @@ the mouse) becomes an input or a control on the page, labelled as a stand-in for
    `-free`), run it from its example folder (programs such as `report_test` open their input file
    relative to the working directory), and pin its real output in `logic.test.ts`, including any
    file it writes (`report_test` prints status lines and writes the paged report to `report.txt`). Keep the captured output next to
-   the test when it is long (for example `gnucobol-output.txt`). Programs split over several files
+   the test when it is long (for example `gnucobol-output.txt`). Where output depends on the clock
+   (`display_timing`'s timings, dates and times from `ACCEPT FROM`), pin the program's format and
+   arithmetic with fixed clock readings fed to the port instead of a live run verbatim. Programs split over several files
    compile together, as their `Tectonics` header shows (`cobc -x main_app.cbl sub.cbl` for
    `sub_program`). `json_generate` and `xml_generate` need a GnuCOBOL built with json-c and
    libxml2 respectively (see their READMEs). Embedded SQL needs the esqlOC precompiler and an ODBC database, so follow
