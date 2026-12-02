@@ -62,10 +62,10 @@ public final class CustomerOrderReport {
             line = FIRST_DETAIL;
         }
         page[line - 1] = new Line()
-                .at(4, Pic.nine(record.studentId(), 6))
+                .at(4, record.studentId())
                 .at(15, record.studentName())
                 .at(40, record.major())
-                .at(46, Pic.nine(record.numCourses(), 2))
+                .at(46, record.numCourses())
                 .toString();
         lineCounter = line;
     }

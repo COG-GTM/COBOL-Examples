@@ -53,6 +53,25 @@ class ReportWriterExampleTest {
         assertEquals("   000000                                    00", lines.get(5));
     }
 
+    /** Short and non-numeric fields, expected lines from GnuCOBOL 3.1.2. */
+    @Test
+    void numericFieldsKeepTheirDigitsAsRead() {
+        StringWriter out = new StringWriter();
+        CustomerOrderReport report = new CustomerOrderReport(out);
+        report.initiate();
+        report.generate(StudentRecord.parse("003345Test Name2          PHY3"));
+        report.generate(StudentRecord.parse("003345Short"));
+        report.generate(StudentRecord.parse("00A3B5Test                PHY A"));
+        report.generate(StudentRecord.parse(" 12  5Test                PHY3"));
+        report.terminate();
+
+        List<String> lines = out.toString().lines().toList();
+        assertEquals("   003345     Test Name2               PHY   30", lines.get(5));
+        assertEquals("   003345     Short                          00", lines.get(6));
+        assertEquals("   00A3B5     Test                     PHY   0A", lines.get(7));
+        assertEquals("   012005     Test                     PHY   30", lines.get(8));
+    }
+
     private static String read(Path file) throws IOException {
         return Files.readString(file, StandardCharsets.ISO_8859_1);
     }
