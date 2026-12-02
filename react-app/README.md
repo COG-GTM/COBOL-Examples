@@ -6,7 +6,7 @@ original COBOL source.
 
 ## Run it
 
-Requires Node.js `^20.19.0` or `>=22.12.0`.
+Requires Node.js `^22.12.0`, `^24.0.0` or `>=26.0.0` (the versions Vitest supports).
 
 ```sh
 cd react-app
