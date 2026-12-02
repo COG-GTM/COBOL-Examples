@@ -6,8 +6,8 @@ import java.util.regex.Pattern;
 
 /**
  * FUNCTION NUMVAL as implemented by GnuCOBOL 3.1.2: optional leading or trailing +/- sign, decimal
- * point, surrounding spaces. A trailing upper-case CR or DB is accepted but, as in GnuCOBOL 3.1.2,
- * does not make the value negative; lower-case cr/db and any other text are invalid and yield zero.
+ * point, surrounding spaces, trailing upper-case CR or DB (negative). Lower-case cr/db and any other
+ * text are invalid and yield zero.
  */
 public final class Numval {
     private static final Pattern LEADING = Pattern.compile("([+-]?)\\s*(\\d*\\.?\\d*)");
@@ -38,7 +38,7 @@ public final class Numval {
         m = TRAILING.matcher(s);
         if (m.matches() && hasDigit(m.group(1))) {
             BigDecimal v = new BigDecimal(normalize(m.group(1)));
-            return "-".equals(m.group(2)) ? v.negate() : v;
+            return m.group(2) == null || "+".equals(m.group(2)) ? v : v.negate();
         }
         return null;
     }

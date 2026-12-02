@@ -33,8 +33,8 @@ class PicAndNumvalTest {
         assertEquals(BigDecimal.ZERO, Numval.numval("  -1,234.5 "));
         assertEquals(BigDecimal.ZERO, Numval.numval("abc"));
         assertEquals(new BigDecimal("-12"), Numval.numval("- 12"));
-        assertEquals(new BigDecimal("12"), Numval.numval("12 CR"));
-        assertEquals(new BigDecimal("12"), Numval.numval("12DB"));
+        assertEquals(new BigDecimal("-12"), Numval.numval("12 CR      "));
+        assertEquals(new BigDecimal("-12"), Numval.numval("12DB"));
         assertEquals(BigDecimal.ZERO, Numval.numval("12cr"));
         assertEquals(BigDecimal.ZERO, Numval.numval("12db"));
     }
