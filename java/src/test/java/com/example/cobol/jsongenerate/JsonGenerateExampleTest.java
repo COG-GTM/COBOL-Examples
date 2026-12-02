@@ -31,6 +31,7 @@ class JsonGenerateExampleTest {
     void onlyTrailingSpacesAreRemoved() {
         assertEquals("a\t", WsRecord.jsonText("a\t  "));
         assertEquals("a \n", WsRecord.jsonText("a \n  "));
+        assertEquals("a \n", WsRecord.jsonText("a \n"));
         assertEquals(" ", WsRecord.jsonText("    "));
     }
 
