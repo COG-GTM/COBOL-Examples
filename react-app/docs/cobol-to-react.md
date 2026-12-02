@@ -49,9 +49,9 @@ the mouse) becomes an input or a control on the page, labelled as a stand-in for
    `cobol_db_example` yourself, remove the script's `CREATE DATABASE` and `\c` lines (PostgreSQL has
    no `CREATE DATABASE IF NOT EXISTS`, and `\c` works only in psql), and run the rest connected to
    that database. The program connects with the defaults in its
-   `ws-db-connection-string` (PostgreSQL on `localhost:5432`, user `postgres`), so set up a
-   throwaway local test database to match them, reachable only from your machine, since the
-   default password is public. If you edit the connection string instead, never commit it
+   `ws-db-connection-string` (PostgreSQL on `localhost:5432`, user `postgres`), so match them only
+   in a disposable PostgreSQL instance that holds nothing else (for example a container bound to
+   `localhost`) and remove it afterward: the password is public and `postgres` is a superuser. If you edit the connection string instead, never commit it
    or build the site from that checkout with a real password in it: the app bundles and shows the
    source.
 2. **Edge cases.** Test the inputs where COBOL differs from JavaScript: truncation into short
