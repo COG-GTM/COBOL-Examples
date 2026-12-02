@@ -62,7 +62,7 @@ public final class SqlExample {
         if (message == null || url.isEmpty() || !message.contains(url)) {
             return e;
         }
-        return new SQLException(message.replace(url, "<COBOL_DB_URL>"), e.getSQLState(), e.getErrorCode(), e);
+        return new SQLException(message.replace(url, "<COBOL_DB_URL>"), e.getSQLState(), e.getErrorCode());
     }
 
     private static String setting(String property, String env, String fallback) {

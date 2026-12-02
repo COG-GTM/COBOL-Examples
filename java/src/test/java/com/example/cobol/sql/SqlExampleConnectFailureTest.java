@@ -33,6 +33,7 @@ class SqlExampleConnectFailureTest {
                     () -> SqlExample.configuredConnection().connect());
             assertTrue(!e.getMessage().contains("secret"), e.getMessage());
             assertTrue(e.getMessage().contains("<COBOL_DB_URL>"), e.getMessage());
+            assertEquals(null, e.getCause());
         } finally {
             System.clearProperty("cobol.db.url");
         }
