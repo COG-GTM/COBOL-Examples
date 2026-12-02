@@ -10,7 +10,7 @@ This is a Laravel for Rust application that ports the GnuCOBOL programs in this 
 - `src/http/handlers/` — Request handlers organized by resource.
 - `src/config/` — Application configuration structs.
 - `src/console/` — Console commands.
-- `database/migrations/` — SQL migrations.
+- `database/migrations/` — Rust migration files (`.rs`), one per migration; plain `.sql` files are ignored.
 - `resources/views/` — MiniJinja views; group pages go in `resources/views/examples/<group>/`.
 - `public/app.css` — The only stylesheet.
 - `tests/` — Feature and direct component tests (`#[laravel::test]`).
