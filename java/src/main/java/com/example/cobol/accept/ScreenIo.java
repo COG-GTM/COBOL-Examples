@@ -29,12 +29,14 @@ final class ScreenIo {
     private final BufferedReader reader;
     private final ConsoleInput input;
     private final PrintStream out;
+    private final boolean terminal;
     private boolean screenMode;
 
     ScreenIo(BufferedReader reader, Console console, PrintStream out) {
         this.reader = reader;
         this.input = new ConsoleInput(reader, console);
         this.out = out;
+        this.terminal = console != null;
     }
 
     /** Reads System.in and writes System.out, using the system console for SECURE / NO-ECHO input. */
@@ -78,12 +80,13 @@ final class ScreenIo {
 
     /**
      * ACCEPT field AUTO-SKIP AT line/column: input ends with Enter or as soon as the field is full.
-     * When the field filled up and the terminal (line buffered) still holds the Enter that followed,
-     * that Enter is consumed too.
+     * On a terminal, input is read a character at a time while the field is active; otherwise, when
+     * the field filled up and the input still holds the Enter that followed, that Enter is consumed.
      */
     String acceptAutoSkip(int line, int column, int size) {
         moveTo(line, column);
         StringBuilder value = new StringBuilder();
+        boolean characterMode = terminal && TerminalMode.characterMode();
         try {
             int c;
             while (value.length() < size && (c = reader.read()) >= 0) {
@@ -96,11 +99,15 @@ final class ScreenIo {
                 }
                 value.append((char) c);
             }
-            if (value.length() == size && reader.ready()) {
+            if (!characterMode && value.length() == size && reader.ready()) {
                 skipIfNext('\n');
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        } finally {
+            if (characterMode) {
+                TerminalMode.lineMode();
+            }
         }
         return echo(line, column, size, value.toString());
     }

@@ -104,3 +104,60 @@ Num cols:     80
 
 
 
+
+
+## Java equivalent
+
+Package `com.example.cobol.accept` in the [`java/`](../java) Maven project.
+
+| COBOL program | Java class |
+|---|---|
+| `accept.cbl` | `AcceptExample` |
+| `accept-secure.cbl` | `AcceptSecure` |
+| `accept_from.cbl` | `AcceptFrom` |
+
+Supporting classes: `ScreenIo` (line-mode and screen-mode console I/O) and `TerminalMode` (character-at-a-time
+input for `AUTO-SKIP`). `AcceptFrom` reuses `CommandLineArguments` from `com.example.cobol.readcommandargs`.
+
+**How to run** (from `java/`, after `mvn -q package -DskipTests`; Lanterna must be on the classpath for `AcceptFrom`):
+
+```
+CP=target/classes:$(mvn -q dependency:build-classpath -Dmdep.outputFile=/dev/stdout)
+java -cp "$CP" com.example.cobol.accept.AcceptExample
+java -cp "$CP" com.example.cobol.accept.AcceptSecure
+java -cp "$CP" com.example.cobol.accept.AcceptFrom "this is one cmd arg" these are individual
+```
+
+Tests: `mvn test -Dtest=AcceptTest` (golden files in `java/src/test/resources/golden/accept/`).
+
+**COBOL to Java mapping**
+
+| COBOL | Java |
+|---|---|
+| `ACCEPT ws-input` (line mode), `ACCEPT ... FROM CONSOLE` | `ConsoleInput.readLine()` (one line of `System.in`, Scanner-style) |
+| `ACCEPT OMITTED` | read and discard one line |
+| `DISPLAY ... AT llcc` / screen mode | ANSI sequences (`Ansi.CLEAR_SCREEN` on first use, `Ansi.at(line, col)`) |
+| `ACCEPT ... TIMEOUT 3` | `ConsoleInput.readLine(Duration.ofSeconds(3))`; spaces if nothing is entered in time |
+| `ACCEPT ... AUTO-SKIP` | reads characters until the field (16) is full or Enter; on a terminal input is switched to non-canonical mode with `stty` for the duration of the field |
+| `ACCEPT ... NO-ECHO` / `SECURE` | `Console.readPassword()`; `SECURE` then redraws one `*` per character |
+| `ACCEPT ... UPPER` | `String.toUpperCase(Locale.ROOT)` |
+| `ACCEPT FROM COMMAND-LINE` | `args` joined with single spaces (a single space when there are none) |
+| `ACCEPT FROM ARGUMENT-NUMBER` / `DISPLAY n UPON ARGUMENT-NUMBER` + `ACCEPT FROM ARGUMENT-VALUE` | `args.length` / `CommandLineArguments.selectArgument(n)` + `nextValue()` |
+| `ACCEPT FROM ENVIRONMENT` / `SET ENVIRONMENT` | `System.getenv()` copied into a map that `SET ENVIRONMENT` writes to |
+| `ACCEPT FROM EXCEPTION STATUS` | `EC-IMP-ACCEPT` (0x0601 = 1537) after reading an unset variable, else 0 |
+| `ACCEPT FROM DATE / DATE YYYYMMDD / DAY / DAY YYYYDDD / TIME / DAY-OF-WEEK` | `LocalDateTime.now(clock)` formatted as `yyMMdd`, `yyyyMMdd`, `yyDDD`, `yyyyDDD`, `HHmmss` + hundredths, ISO day of week (1 = Monday) |
+| `ACCEPT FROM USER NAME` | `System.getProperty("user.name")` |
+| `ACCEPT FROM LINES / COLUMNS`, `CBL_GET_SCR_SIZE` | `ScreenSize.current()` (Lanterna) |
+| `PIC X(n)` / `PIC 9(n)` fields | `Pic.x(value, n)` / `Pic.nine(value, n)` |
+
+**Behaviour differences**
+
+- Java cannot change its own process environment, so `SET ENVIRONMENT` only affects later `ACCEPT FROM
+  ENVIRONMENT` calls in the same program, not child processes.
+- Screen mode is plain ANSI output rather than ncurses: there is no alternate screen, and on exit the cursor is
+  moved to the bottom line instead of restoring the terminal. Field input is line-buffered by the terminal
+  (except `AUTO-SKIP`), so editing keys behave as in a normal shell prompt, and the field is redrawn after Enter.
+- `NO-ECHO` / `SECURE` only suppress echo when a console is attached (`System.console() != null`); with
+  redirected stdin the input is simply read.
+- The clock and `ScreenSize` are injectable so tests are deterministic; the date/time goldens are compared
+  with a fixed clock.
