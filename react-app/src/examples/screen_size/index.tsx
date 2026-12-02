@@ -21,9 +21,23 @@ export default function Page() {
   const [terminal, setTerminal] = useState<TerminalSize>({ lines: 24, cols: 80 })
   const [state, setState] = useState<ScreenSizeState | null>(() => startProgram(terminal))
   const [ended, setEnded] = useState(false)
+  const [drafts, setDrafts] = useState({ lines: '24', cols: '80' })
 
-  function resize(key: keyof TerminalSize, value: number) {
-    setTerminal((size) => ({ ...size, [key]: clamp(value, LIMITS[key]) }))
+  // Apply a size as soon as it is in range, but only clamp when the field loses focus, so
+  // typing 33 doesn't get clamped to 12 after the first digit.
+  function edit(key: keyof TerminalSize, text: string) {
+    setDrafts((d) => ({ ...d, [key]: text }))
+    const value = Number(text)
+    const { min, max } = LIMITS[key]
+    if (text !== '' && Number.isInteger(value) && value >= min && value <= max) {
+      setTerminal((size) => ({ ...size, [key]: value }))
+    }
+  }
+
+  function commit(key: keyof TerminalSize) {
+    const value = clamp(Number(drafts[key] || NaN), LIMITS[key])
+    setDrafts((d) => ({ ...d, [key]: String(value) }))
+    setTerminal((size) => ({ ...size, [key]: value }))
   }
 
   function enter() {
@@ -52,8 +66,9 @@ export default function Page() {
             type="number"
             min={LIMITS.lines.min}
             max={LIMITS.lines.max}
-            value={terminal.lines}
-            onChange={(e) => resize('lines', e.target.valueAsNumber)}
+            value={drafts.lines}
+            onChange={(e) => edit('lines', e.target.value)}
+            onBlur={() => commit('lines')}
           />
         </label>
         <label className="field">
@@ -62,8 +77,9 @@ export default function Page() {
             type="number"
             min={LIMITS.cols.min}
             max={LIMITS.cols.max}
-            value={terminal.cols}
-            onChange={(e) => resize('cols', e.target.valueAsNumber)}
+            value={drafts.cols}
+            onChange={(e) => edit('cols', e.target.value)}
+            onBlur={() => commit('cols')}
           />
         </label>
         {state ? (
