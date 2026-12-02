@@ -28,7 +28,7 @@ describe('display_test page', () => {
     await user.tab()
     expect(screen.queryByText('The program has ended.')).not.toBeInTheDocument()
     screen.getByRole('group', { name: 'Terminal' }).focus()
-    await user.keyboard('x')
+    await user.keyboard('{Control>}{Alt>}q{/Alt}{/Control}')
     expect(screen.getByText('The program has ended.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Step' })).toBeDisabled()
 
