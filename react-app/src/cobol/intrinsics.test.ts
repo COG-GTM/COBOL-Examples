@@ -19,14 +19,21 @@ describe('numval', () => {
     ['  -1.5  ', -1.5],
     ['+ 3', 3],
     ['3.', 3],
-    ['2.5 DB', -2.5],
-    ['2.5CR', -2.5],
+    ['2.5 DB  ', -2.5],
+    ['2.5CR  ', -2.5],
     ['2.5+', 2.5],
+    // Expected values below are GnuCOBOL 3.1.2 output.
+    ['2.5CR', 2.5],
+    ['1234567 CR', 1234567],
+    ['1-2', -12],
+    ['1+2', 12],
+    ['.5-1', -0.51],
+    ['1CR2      ', -1],
   ])('reads %j as %d', (text, value) => {
     expect(numval(text)).toBe(value)
   })
 
-  it.each(['', '1,000', '1e3', '- 1 -', '1.2.3', '$5', '5cr', '5 Db'])('returns 0 for %j', (text) => {
+  it.each(['', '1,000', '1e3', '- 1 -', '1.2.3', '$5', '5cr', '5 Db', '1 2', '1-2-3', '-1-2', '1 -2', '-'])('returns 0 for %j', (text) => {
     expect(numval(text)).toBe(0)
   })
 })
