@@ -62,7 +62,17 @@ public final class XmlGenerateExample {
         } catch (JsonProcessingException e) {
             throw new IllegalStateException(e);
         }
-        int code = xml.length() > capacity ? XML_CODE_RECEIVER_TOO_SMALL : 0;
-        return new Generated(Pic.x(xml, capacity), xml.length(), code);
+        // libxml2 ends the document with a newline; GnuCOBOL strips newlines from the end of the copied part.
+        String buffer = xml + "\n";
+        int copyLength = Math.min(buffer.length(), capacity);
+        int count = buffer.length();
+        int newlines = 0;
+        while (copyLength > 0 && buffer.charAt(copyLength - 1) == '\n') {
+            copyLength--;
+            count--;
+            newlines++;
+        }
+        int code = buffer.length() - newlines > copyLength ? XML_CODE_RECEIVER_TOO_SMALL : 0;
+        return new Generated(Pic.x(buffer.substring(0, copyLength), capacity), count, code);
     }
 }

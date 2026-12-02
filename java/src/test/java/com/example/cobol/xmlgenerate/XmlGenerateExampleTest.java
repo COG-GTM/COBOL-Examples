@@ -2,11 +2,13 @@ package com.example.cobol.xmlgenerate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.example.cobol.common.Pic;
 import com.example.cobol.support.Golden;
 import com.example.cobol.support.StdoutCapture;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class XmlGenerateExampleTest {
     @Test
@@ -36,17 +38,27 @@ class XmlGenerateExampleTest {
         assertEquals(null, WsRecord.xmlText("    "));
     }
 
-    /** GnuCOBOL 3.1.2 sets XML-CODE 400 and keeps the truncated document in the receiver. */
-    @Test
-    void documentLongerThanReceiverRaisesException() {
+    /** GnuCOBOL 3.1.2 results (output, count, XML-CODE) for this record in receivers of different sizes. */
+    @ParameterizedTest
+    @CsvSource({
+        "22, 107, 400",
+        "23, 108, 400",
+        "50, 108, 400",
+        "107, 108, 400",
+        "108, 107, 0",
+    })
+    void receiverCapacityMatchesGnuCobol(int capacity, int count, int code) {
         WsRecord record = new WsRecord();
         record.setName("Test Name");
         record.setValue("Test Value");
         record.setEnabled(true);
-        XmlGenerateExample.Generated generated = XmlGenerateExample.generate(record, 50, true);
-        assertTrue(generated.onException());
-        assertEquals(400, generated.xmlCode());
-        assertEquals("<?xml version=\"1.0\"?>\n<ws-record enabled=\"true\"><n", generated.output());
-        assertEquals(107, generated.count());
+        String full = XmlGenerateExample.XML_DECLARATION
+                + "<ws-record enabled=\"true\"><name>Test Name</name><value>Test Value</value></ws-record>\n";
+        String expected = Pic.x(full.substring(0, Math.min(capacity, full.length())).replaceFirst("\n+\\z", ""),
+                capacity);
+        XmlGenerateExample.Generated generated = XmlGenerateExample.generate(record, capacity, true);
+        assertEquals(code, generated.xmlCode());
+        assertEquals(count, generated.count());
+        assertEquals(expected, generated.output());
     }
 }

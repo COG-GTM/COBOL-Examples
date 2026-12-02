@@ -59,7 +59,7 @@ and checks escaping, `SUPPRESS WHEN SPACES` and the overflow exception against G
 | `suppress when spaces` | all-space fields map to `null` with `@JsonInclude(NON_NULL)`; trailing spaces are dropped |
 | `count in ws-xml-char-count` (`pic 9(4)`) | `Generated.count()`, displayed with `Pic.nine(count, 4)` |
 | `ws-xml-output pic x(256)` | `Generated.output()`, padded to 256; `function trim` = `Cobol.trim` |
-| `on exception` / `XML-CODE` | `Generated.onException()` / `xmlCode()`: 400 when the document is longer than the receiver (as GnuCOBOL) |
+| `on exception` / `XML-CODE` | `Generated.onException()` / `xmlCode()`: 400 when the document plus libxml2's final newline is longer than the receiver; `COUNT IN` then includes that newline (as GnuCOBOL) |
 | `display ws-record` | `WsRecord.display()` (35-character group item) |
 
 Behaviour differences:
