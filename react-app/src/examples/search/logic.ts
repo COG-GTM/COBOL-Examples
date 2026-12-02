@@ -83,7 +83,7 @@ const byId1 =
     item.id1 - id1
 
 /** Ascending id-1, ascending id-2, then descending id-3, as the table's KEY clauses declare. */
-const byAllKeys =
+export const byAllKeys =
   (id1: number, id2: number, id3: number): KeyCompare =>
   (item) =>
     item.id1 - id1 || item.id2 - id2 || id3 - item.id3

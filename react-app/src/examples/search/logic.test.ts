@@ -1,4 +1,4 @@
-import { DEFAULT_INPUTS, allKeysSearch, binarySearch, run, sequentialSearch } from './logic.ts'
+import { DEFAULT_INPUTS, allKeysSearch, binarySearch, byAllKeys, run, searchAll, sequentialSearch } from './logic.ts'
 
 // Captured from `cobc -x search.cbl && printf '3\n2\n102\n499\n1\n' | ./search` (GnuCOBOL 3.1.2),
 // with each typed value appended to its prompt as a terminal would echo it.
@@ -60,4 +60,10 @@ it('ACCEPTs ids into PIC 9(4)', () => {
   expect(binarySearch('0003').index).toBe(2)
   expect(binarySearch('abc').index).toBeNull()
   expect(sequentialSearch('00021').index).toBe(0)
+})
+
+it('SEARCH ALL orders ws-item-id-3 descending when the other keys tie', () => {
+  const table = [500, 499, 498].map((id3) => ({ id1: 1, id2: 101, id3, name: '', date: '' }))
+  expect(searchAll(table, byAllKeys(1, 101, 498)).index).toBe(2)
+  expect(searchAll(table, byAllKeys(1, 101, 500)).index).toBe(0)
 })
