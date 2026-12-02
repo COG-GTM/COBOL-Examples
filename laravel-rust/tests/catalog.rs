@@ -22,7 +22,8 @@ async fn an_unported_example_links_to_its_source(app: Application) {
         app.get(format!("/examples/{}", example.slug))
             .await
             .assert_ok()
-            .assert_see("hasn't been ported yet");
+            .assert_see("hasn't been ported yet")
+            .assert_see_html(&format!(r#"href="/examples/{}/source""#, example.slug));
     }
 }
 
