@@ -93,6 +93,15 @@ async fn the_query_cursor_matches_the_cobol_program(app: Application) {
 }
 
 #[laravel::test]
+async fn the_query_cursor_reads_the_first_48_characters_and_trims_them(app: Application) {
+    app.seed(seeders::accounts).await;
+
+    assert_cursor_output(&app, "cursor=query&search=%20%20Tester1%20%20", "query_tester1").await;
+    let past_the_field = format!("cursor=query&search={}Tester1", "%20".repeat(48));
+    assert_cursor_output(&app, &past_the_field, "query_blank").await;
+}
+
+#[laravel::test]
 async fn an_empty_table_fetches_no_rows(app: Application) {
     app.get("/examples/sql-example?cursor=all")
         .await
