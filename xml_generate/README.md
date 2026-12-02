@@ -68,3 +68,5 @@ Behaviour differences:
 * GnuCOBOL 3.1.2 runs both the `on exception` and `not on exception` branches when the receiver is too
   small; the Java port runs only the exception branch. The example program stops in that branch, so
   its output is the same.
+* Characters that XML does not allow (for example `X"01"`) are written as is. GnuCOBOL writes such a
+  field as a `hex.<name>` element holding its hex digits and sets `XML-CODE` 417.
