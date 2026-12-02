@@ -3,6 +3,7 @@ package com.example.cobol.displaytiming;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalTime;
+import java.util.Locale;
 
 /** ACCEPT ... FROM TIME: HHMMSSss (hundredths of a second) in the clock's time zone. */
 public record CobolTime(int hour, int minute, int second, int hundredth) {
@@ -14,6 +15,6 @@ public record CobolTime(int hour, int minute, int second, int hundredth) {
 
     /** The 8 character display form, e.g. 13450712. */
     public String display() {
-        return String.format("%02d%02d%02d%02d", hour, minute, second, hundredth);
+        return String.format(Locale.ROOT, "%02d%02d%02d%02d", hour, minute, second, hundredth);
     }
 }
