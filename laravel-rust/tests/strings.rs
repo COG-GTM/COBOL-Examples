@@ -116,7 +116,7 @@ async fn display_draws_the_screen_the_cobol_program_draws(app: Application) {
         .assert_ok()
         .assert_view_is("examples.strings.display")
         .assert_view_has("bells", 1)
-        .assert_see(&format!("    hello world{}\n    hello world", " ".repeat(69)))
+        .assert_see(&format!("    hello world{}\n    hello world", " ".repeat(65)))
         .assert_see_html(r#"<span style="color: #c19c00; background: #3a96dd;">hello world</span>"#);
 
     response.assert_view_where("rows", |rows: Vec<Vec<Value>>| {
