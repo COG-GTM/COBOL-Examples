@@ -10,7 +10,7 @@ import { readRecords, run } from './logic.ts'
 // Fixtures are the real console output and report.txt of report_test.cbl compiled with
 // GnuCOBOL 3.1.2 and run against the input described in each test.
 function lines(output: string): string[] {
-  return output.replace(/\n$/, '').split('\n')
+  return output.replace(/\r?\n$/, '').split(/\r?\n/)
 }
 
 describe('report_writer', () => {

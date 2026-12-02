@@ -4,7 +4,7 @@ import { formatRecord, run, type CustomerRecord } from './logic.ts'
 
 // Fixtures are the real output of merge_sort_test.cbl compiled with GnuCOBOL 3.1.2.
 function lines(output: string): string[] {
-  return output.replace(/\n$/, '').split('\n')
+  return output.replace(/\r?\n$/, '').split(/\r?\n/)
 }
 
 function customer(id: number, lastName: string, contractId: number, comment: string): CustomerRecord {
