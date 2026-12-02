@@ -41,8 +41,8 @@ the mouse) becomes an input or a control on the page, labelled as a stand-in for
    the test when it is long (for example `gnucobol-output.txt`). Programs split over several files
    compile together, as their `Tectonics` header shows (`cobc -x main_app.cbl sub.cbl` for
    `sub_program`). Embedded SQL needs the esqlOC precompiler and an ODBC database, so follow
-   [sql/README.md](../../sql/README.md) or compile a copy with the SQL replaced by its `DISPLAY`
-   output.
+   [sql/README.md](../../sql/README.md) and run it against the database seeded from
+   `create_test_db.sql`, so the fixture shows which rows each cursor returns.
 2. **Edge cases.** Test the inputs where COBOL differs from JavaScript: truncation into short
    fields, signs, non-numeric input, values that overflow a `PIC`.
 3. **Rendering.** `index.test.tsx` renders the page and checks that editing an input updates the
