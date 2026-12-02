@@ -148,6 +148,18 @@ async fn the_json_page_generates_a_typed_record(app: Application) {
 }
 
 #[laravel::test]
+async fn the_record_pages_keep_leading_spaces(app: Application) {
+    app.get("/examples/json-generate?name=%20%20Ada&value=&blank=&flag=true")
+        .await
+        .assert_ok()
+        .assert_see(r#""name":"  Ada","#);
+    app.get("/examples/search?id=%20%20%2012345&id_1=2&id_2=102&id_3=499&unkeyed_id=1&submitted=1")
+        .await
+        .assert_ok()
+        .assert_see("Item Name: test item 1");
+}
+
+#[laravel::test]
 async fn the_xml_page_leaves_out_blank_fields(app: Application) {
     app.get("/examples/xml-generate?name=&value=a%26b&blank=&flag=true")
         .await
