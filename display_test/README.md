@@ -28,7 +28,9 @@ The program writes ANSI escape sequences to `System.out` (helpers in `common/Ans
 | `GOBACK` (ncurses `endwin`) | cursor moved to a cleared bottom line |
 
 Test: `DisplayTestTest` renders the output in an 80x24 ANSI screen (`support/AnsiScreen`) and
-compares it with `golden/displaytest/display_test_screen.txt`, produced by the GnuCOBOL program.
+compares it with snapshot 0 (the live screen) of `golden/displaytest/display_test_screen.txt`, produced
+by the GnuCOBOL program. Snapshot 1 is taken after exit and shows GnuCOBOL's terminal teardown, so it
+is not compared.
 
 Behaviour differences: GnuCOBOL/ncurses switches to the terminal's alternate screen, so the text
 disappears when the program ends; the Java version writes to the normal screen and leaves the

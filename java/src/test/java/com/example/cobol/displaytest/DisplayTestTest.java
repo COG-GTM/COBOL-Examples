@@ -16,16 +16,11 @@ class DisplayTestTest {
         return StdoutCapture.run(() -> DisplayTest.main(new String[0]));
     }
 
+    // Only snapshot 0, the live screen, is compared. Snapshot 1 is taken after the program exits and shows
+    // GnuCOBOL's terminal teardown (which scrolls the screen up one row), not program output.
     @Test
     void screenMatchesGolden() {
         assertEquals(Golden.snapshot("displaytest", GOLDEN, 0), AnsiScreen.render(output(), 24, 80));
-    }
-
-    @Test
-    void screenAfterExitMatchesGolden() {
-        // generate-golden.sh types Enter after the program has ended; the tty echoes it as CR LF
-        // on the bottom line, which scrolls the screen up by one row.
-        assertEquals(Golden.snapshot("displaytest", GOLDEN, 1), AnsiScreen.render(output() + "\r\n", 24, 80));
     }
 
     @Test
