@@ -14,6 +14,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * Port of sql/sql_example.cbl: the embedded EXEC SQL statements become JDBC calls.
@@ -46,7 +47,8 @@ public final class SqlExample {
     public static ConnectionFactory configuredConnection() {
         String url = setting("cobol.db.url", "COBOL_DB_URL", "jdbc:postgresql://localhost:5432/cobol_db_example");
         String user = setting("cobol.db.user", "COBOL_DB_USER", "postgres");
-        String password = setting("cobol.db.password", "COBOL_DB_PASSWORD", "");
+        // Environment only: a -D property would leave the password in the process arguments.
+        String password = Objects.requireNonNullElse(System.getenv("COBOL_DB_PASSWORD"), "");
         return () -> {
             try {
                 return DriverManager.getConnection(url, user, password);

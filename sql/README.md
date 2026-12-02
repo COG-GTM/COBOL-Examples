@@ -88,7 +88,7 @@ COBOL_DB_PASSWORD=... mvn -q compile exec:java -Dexec.mainClass=com.example.cobo
 Connection settings come from system properties or environment variables, replacing
 `ws-db-connection-string`: `cobol.db.url` / `COBOL_DB_URL` (default
 `jdbc:postgresql://localhost:5432/cobol_db_example`), `cobol.db.user` / `COBOL_DB_USER` (default
-`postgres`), `cobol.db.password` / `COBOL_DB_PASSWORD` (default empty).
+`postgres`), and `COBOL_DB_PASSWORD` only (default empty).
 
 Tests: `SqlExampleTest` starts PostgreSQL 16 with Testcontainers (skipped without Docker), loads
 `create_test_db.sql` and compares a full session with `java/src/test/resources/golden/sql/session.txt`
@@ -118,9 +118,8 @@ Behaviour differences:
   message come from PostgreSQL, so they follow the server rather than psqlODBC.
 * At end of input the menu loop disconnects and ends instead of looping on an empty selection.
 * The result list is not limited to 100 rows.
-* The connection password is not hard-coded; it is supplied through `COBOL_DB_PASSWORD` or `-Dcobol.db.password`
-  (which takes precedence). Prefer the environment variable: other local users can see the property in
-  the process arguments.
+* The connection password is not hard-coded; it is read only from `COBOL_DB_PASSWORD`. There is no
+  system property for it, because other local users can see `-D` options in the process arguments.
 * `create_test_db.sql` starts with `CREATE DATABASE IF NOT EXISTS`, which PostgreSQL does not accept,
   and the psql `\c` command. The tests create `cobol_db_example` through Testcontainers and run the rest
   of the script over JDBC.
