@@ -3,7 +3,7 @@ use super::{Example, Source};
 pub const EXAMPLES: &[Example] = &[Example {
     slug: "sql-example",
     title: "Embedded SQL",
-    summary: "Connect, query and fetch rows with a cursor (esqlOC + PostgreSQL).",
+    summary: "Connect, query and fetch rows with a cursor (esqlOC + PostgreSQL in the original; this port uses the app database).",
     ported: true,
     sources: &[
         Source {
