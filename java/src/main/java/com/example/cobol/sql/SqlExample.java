@@ -125,6 +125,10 @@ public final class SqlExample {
             mainProcedure();
         } catch (StopRun stop) {
             // check-sql-state already reported the error and disconnected.
+        } finally {
+            if (connection != null) {
+                connectReset();
+            }
         }
     }
 
