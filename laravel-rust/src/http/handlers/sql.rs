@@ -86,10 +86,9 @@ pub async fn run(cursor: Cursor, search: &str) -> laravel::Result<String> {
 
     let mut accounts = Vec::new();
     let mut rows = query.cursor();
-    while let Some(account) = rows.try_next().await? {
-        if accounts.len() == MAX_ACCOUNTS {
-            break;
-        }
+    while accounts.len() < MAX_ACCOUNTS
+        && let Some(account) = rows.try_next().await?
+    {
         accounts.push(account);
     }
 
