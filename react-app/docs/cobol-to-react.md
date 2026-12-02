@@ -48,7 +48,9 @@ the mouse) becomes an input or a control on the page, labelled as a stand-in for
    `cobol_db_example` yourself and run the script without its first three lines (PostgreSQL has
    no `CREATE DATABASE IF NOT EXISTS`). The program connects with the defaults in its
    `ws-db-connection-string` (PostgreSQL on `localhost:5432`, user `postgres`), so set up the
-   local test database to match them.
+   local test database to match them. If you edit the connection string instead, never commit it
+   or build the site from that checkout with a real password in it: the app bundles and shows the
+   source.
 2. **Edge cases.** Test the inputs where COBOL differs from JavaScript: truncation into short
    fields, signs, non-numeric input, values that overflow a `PIC`.
 3. **Rendering.** `index.test.tsx` renders the page and checks that editing an input updates the
