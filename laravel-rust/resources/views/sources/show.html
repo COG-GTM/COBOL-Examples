@@ -1,0 +1,14 @@
+{% extends "layouts.app" %}
+
+{% block title %}{{ example.title }} source{% endblock %}
+
+{% block content %}
+<h1>{{ example.title }} <small>source</small></h1>
+<p><a href="/examples/{{ example.slug }}">Back to the example</a></p>
+{% for source in example.sources %}
+<section class="source">
+    <h2><code>{{ source.path }}</code></h2>
+    <pre>{{ source.text }}</pre>
+</section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "layouts.app" %}
+
+{% block title %}Examples{% endblock %}
+
+{% block content %}
+<h1>Examples</h1>
+<p>Each example is a program from this repository, ported to Rust. Examples not ported yet show their COBOL source.</p>
+{% for group in groups %}
+<section class="group">
+    <h2>{{ group.title }}</h2>
+    <ul class="examples">
+        {% for example in group.examples %}
+        <li>
+            <a href="/examples/{{ example.slug }}">{{ example.title }}</a>
+            {% if example.ported %}<span class="badge ported">ported</span>{% else %}<span class="badge">not ported yet</span>{% endif %}
+            <p>{{ example.summary }}</p>
+            <p class="files">{% for source in example.sources %}<code>{{ source.path }}</code>{% if not loop.last %} {% endif %}{% endfor %}</p>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endfor %}
+{% endblock %}
