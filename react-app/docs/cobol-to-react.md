@@ -1,0 +1,55 @@
+# From COBOL to React
+
+How the React app reproduces the GnuCOBOL programs in this repository, and how a port is checked
+against the original. For commands and the step-by-step porting recipe, see
+[../README.md](../README.md).
+
+## What a page is
+
+Every example folder at the repository root has one page at `#/examples/<folder-name>`, described
+by its entry in `src/examples/registry.ts`. A page has two parts:
+
+- **Try it**: the interactive port, or a "not ported yet" notice.
+- **Original source**: every `.cbl`, `.sql` or `.txt` file the example uses, loaded verbatim from
+  the repository root, with a link to the file on GitHub. Pages never carry a copy of the source,
+  so a change to a `.cbl` file shows up on its page automatically.
+
+## How COBOL features map
+
+Ports follow these rules:
+
+| In the COBOL program | On the React page |
+| --- | --- |
+| `DISPLAY` lines | `<Console lines={...} />`, one string per line, exactly as GnuCOBOL prints it |
+| `ACCEPT` from the console | A labelled input. The console shows the prompt followed by the typed value, then the program's output |
+| Literals and `VALUE` clauses worth varying | Inputs that default to the program's original value |
+| `PIC X(n)`, `PIC 9(n)` and other fixed-width fields | Helpers in `src/cobol/` that pad, truncate and zero-fill the way the field would |
+| Program logic | Pure functions in `src/examples/<name>/logic.ts` that return the console lines |
+| Input files | The example's own `.txt` files, read as text, plus editable copies where useful |
+| Screen section, positioning, colors | Rendered in the browser at the same line and column |
+| Embedded SQL | A small in-browser table seeded from the example's `.sql` file, so no database is needed |
+
+Behavior that only exists in a terminal or runtime (the real screen size, command-line arguments,
+the mouse) becomes an input or a control on the page, labelled as a stand-in for the real thing.
+
+## How a port is checked
+
+1. **Against GnuCOBOL.** Compile the original with `cobc -x <file>.cbl` (fixed format; do not pass
+   `-free`), run it, and pin its real output in `logic.test.ts`. Keep the captured output next to
+   the test when it is long (for example `gnucobol-output.txt`).
+2. **Edge cases.** Test the inputs where COBOL differs from JavaScript: truncation into short
+   fields, signs, non-numeric input, values that overflow a `PIC`.
+3. **Rendering.** `index.test.tsx` renders the page and checks that editing an input updates the
+   console.
+4. **In the browser.** Open the page with `npm run dev`, try the defaults and a few edits, and
+   compare with the compiled program.
+
+When a port cannot match GnuCOBOL exactly, the page's pull request names the input and both outputs.
+
+## Adding or changing an example
+
+- **New COBOL example:** add its folder at the repository root, then add an entry to
+  `src/examples/registry.ts`. It gets a source-only page right away.
+- **Port it:** add `src/examples/<folder-name>/` as described in [../README.md](../README.md).
+  Nothing else needs registering.
+- **Shared COBOL behavior:** put it in `src/cobol/` with tests, so other ports reuse the same rules.
