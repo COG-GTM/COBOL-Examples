@@ -56,7 +56,7 @@ pub const EXAMPLES: &[Example] = &[
     Example {
         slug: "comp-test",
         title: "COMP fields",
-        summary: "Binary and floating-point COMP storage.",
+        summary: "Binary COMP storage beside DISPLAY and edited fields.",
         ported: true,
         sources: &[Source {
             path: "comp_test/comp_test.cbl",
@@ -66,7 +66,7 @@ pub const EXAMPLES: &[Example] = &[
     Example {
         slug: "display-test",
         title: "DISPLAY",
-        summary: "DISPLAY formatting of numeric fields.",
+        summary: "Positioned screen DISPLAY with colors, erasing and the bell.",
         ported: true,
         sources: &[Source {
             path: "display_test/display-test.cbl",
