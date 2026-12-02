@@ -38,6 +38,9 @@
 </form>
 <script>
     document.addEventListener("keydown", (event) => {
+        if (event.ctrlKey || event.metaKey || event.altKey) {
+            return;
+        }
         const selector = event.key === "Escape"
             ? 'button[name="escape"]'
             : `button[name="key"][value="${CSS.escape(event.key.toUpperCase())}"]`;
