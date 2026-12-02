@@ -47,4 +47,20 @@ class SearchExampleTest {
         assertEquals("first", SearchExample.search(table, i -> i.id() == 5).orElseThrow().value().strip());
         assertTrue(SearchExample.search(SearchExample.NO_KEY_ITEM_TABLE, i -> i.id() == 4).isEmpty());
     }
+
+    @Test
+    void keyOrderUsesSecondAndDescendingThirdKey() {
+        Item a = new Item(1, 1, 9, "a", "");
+        Item b = new Item(1, 1, 5, "b", "");
+        Item c = new Item(1, 2, 9, "c", "");
+        Item d = new Item(1, 2, 1, "d", "");
+        List<Item> table = new ArrayList<>(List.of(d, c, b, a));
+        table.sort(Item.KEY_ORDER);
+        assertEquals(List.of(a, b, c, d), table);
+        for (Item item : table) {
+            assertEquals(item, SearchExample.searchAll(table, Item.KEY_ORDER,
+                    new Item(item.id1(), item.id2(), item.id3(), "", "")).orElseThrow());
+        }
+        assertTrue(SearchExample.searchAll(table, Item.KEY_ORDER, new Item(1, 1, 1, "", "")).isEmpty());
+    }
 }
