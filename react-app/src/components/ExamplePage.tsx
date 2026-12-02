@@ -31,7 +31,7 @@ export default function ExamplePage({ slug, children }: ExamplePageProps) {
           </p>
         )}
       </section>
-      <SourceViewer files={example.sources} />
+      <SourceViewer key={example.slug} files={example.sources} />
     </article>
   )
 }
