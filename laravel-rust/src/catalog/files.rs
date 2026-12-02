@@ -5,7 +5,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "merge-sort",
         title: "MERGE and SORT",
         summary: "Sort and merge sequential files.",
-        ported: false,
+        ported: true,
         sources: &[Source {
             path: "merge_sort/merge_sort_test.cbl",
             text: include_str!("../../../merge_sort/merge_sort_test.cbl"),
@@ -15,7 +15,7 @@ pub const EXAMPLES: &[Example] = &[
         slug: "report-writer",
         title: "Report Writer",
         summary: "Produce a paged report from an input file.",
-        ported: false,
+        ported: true,
         sources: &[
             Source {
                 path: "report_writer/report_test.cbl",
