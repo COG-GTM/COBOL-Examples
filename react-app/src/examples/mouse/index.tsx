@@ -19,19 +19,30 @@ export default function Page() {
           : current,
       )
     window.addEventListener('pointerup', release)
-    return () => window.removeEventListener('pointerup', release)
+    window.addEventListener('pointercancel', release)
+    return () => {
+      window.removeEventListener('pointerup', release)
+      window.removeEventListener('pointercancel', release)
+    }
   }, [])
 
   function onPointer(type: 'left-pressed' | 'left-released' | 'mouse-move') {
     return (event: PointerEvent<HTMLDivElement>) => {
       if (type !== 'mouse-move' && event.button !== 0) return
-      const position = cellFromEvent(event)
+      if (type === 'left-pressed') {
+        // Touch input captures the pointer to the first cell; release it so moves hit-test.
+        const target = event.target as Element
+        if (target.hasPointerCapture?.(event.pointerId)) target.releasePointerCapture(event.pointerId)
+      }
+      // A move with the left button up is a missed release (another button still held).
+      const leftUp = type === 'mouse-move' && (event.buttons & 1) === 0
+      const position = leftUp ? (cellFromEvent(event) ?? state.cursor) : cellFromEvent(event)
       if (!position) return
       if (type === 'left-pressed') {
         event.preventDefault()
         terminal.current?.focus()
       }
-      send({ type, position })
+      send({ type: leftUp && state.clicked ? 'left-released' : type, position })
     }
   }
 

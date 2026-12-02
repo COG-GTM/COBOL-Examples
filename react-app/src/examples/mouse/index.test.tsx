@@ -17,7 +17,7 @@ describe('mouse page', () => {
     expect(cell(19, 21)).toHaveClass('bg-4')
 
     fireEvent.pointerDown(cell(2, 3), { button: 0 })
-    fireEvent.pointerMove(cell(2, 4))
+    fireEvent.pointerMove(cell(2, 4), { buttons: 1 })
     fireEvent.pointerUp(cell(2, 4), { button: 0 })
     fireEvent.pointerMove(cell(2, 5))
     expect(cell(2, 3)).toHaveClass('bg-4')
@@ -32,5 +32,15 @@ describe('mouse page', () => {
     expect(screen.queryByRole('group', { name: 'Terminal' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Run again' }))
     expect(cell(19, 21)).toHaveClass('bg-1')
+  })
+
+  it('stops drawing when a move reports the left button up', () => {
+    render(<Page />, { wrapper: MemoryRouter })
+    fireEvent.pointerDown(cell(3, 3), { button: 0 })
+    fireEvent.pointerMove(cell(3, 4), { buttons: 2 })
+    fireEvent.pointerMove(cell(3, 5), { buttons: 2 })
+    expect(cell(3, 3).className).toContain('bg-1')
+    expect(cell(3, 4).className).not.toContain('bg-1')
+    expect(cell(3, 5).className).not.toContain('bg-1')
   })
 })
