@@ -221,3 +221,11 @@ async fn the_report_writer_page_runs_an_empty_input_file(app: Application) {
         .assert_see("   000000                                    00")
         .assert_dont_see("003345");
 }
+
+#[laravel::test]
+async fn the_report_writer_page_keeps_a_leading_blank_line_in_the_editor(app: Application) {
+    app.get("/examples/report-writer?submitted=true&input=%0A000001Al")
+        .await
+        .assert_ok()
+        .assert_see("spellcheck=\"false\">\n\n000001Al");
+}
