@@ -22,10 +22,11 @@ Package `com.example.cobol.reportwriter` in [`java/`](../java):
 | `CustomerOrderReport` | Formatter for `rd r-test-report`: `initiate()`, `generate(record)`, `terminate()` |
 | `StudentRecord` | `f-test-record` (`record`) with `parse()` |
 
-Run (from this directory, so `input.txt` is found):
+Run from the repository root (the program reads `input.txt` from the working directory):
 
 ```
-cd java && mvn -q compile && cd ../report_writer && java -cp ../java/target/classes com.example.cobol.reportwriter.ReportWriterExample
+(cd java && mvn -q compile)
+cd report_writer && java -cp ../java/target/classes com.example.cobol.reportwriter.ReportWriterExample
 ```
 
 Tests (`ReportWriterExampleTest`):
@@ -34,6 +35,7 @@ Tests (`ReportWriterExampleTest`):
 * Page overflow: 40 records (41 detail lines) compared with the output of GnuCOBOL 3.1.2, stored in
   `java/src/test/resources/com/example/cobol/reportwriter/overflow/`.
 * Empty input: one detail line built from the initial record area.
+* Short and non-numeric fields: detail lines compared with GnuCOBOL 3.1.2 output.
 
 **COBOL to Java mapping**
 
@@ -45,6 +47,7 @@ Tests (`ReportWriterExampleTest`):
 | Page overflow past `last detail` | Current page written, `page-counter` + 1, details restart at line 6 |
 | `terminate` | Writes the rest of the current page (blank lines up to line 66) |
 | Record area kept after `at end` | `record` variable keeps the last parsed `StudentRecord` |
+| `source` of a `pic 9(n)` field into a `pic 9(n)` column | Digits copied as read; a space becomes `0` (`3 ` prints `30`), as GnuCOBOL's byte-wise MOVE does |
 
 **Behaviour differences:** none in output. The formatter copies two GnuCOBOL 3.1.2 behaviours:
 lines are written without trailing spaces, and on a page break the last line of a page also counts
