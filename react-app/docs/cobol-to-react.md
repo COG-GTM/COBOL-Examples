@@ -46,8 +46,9 @@ the mouse) becomes an input or a control on the page, labelled as a stand-in for
    libxml2 respectively (see their READMEs). Embedded SQL needs the esqlOC precompiler and an ODBC database, so follow
    [sql/README.md](../../sql/README.md) and run it against the database seeded from
    `create_test_db.sql`, so the fixture shows which rows each cursor returns. On PostgreSQL, create
-   `cobol_db_example` yourself and run the script without its first three lines (PostgreSQL has
-   no `CREATE DATABASE IF NOT EXISTS`). The program connects with the defaults in its
+   `cobol_db_example` yourself, remove the script's `CREATE DATABASE` and `\c` lines (PostgreSQL has
+   no `CREATE DATABASE IF NOT EXISTS`, and `\c` works only in psql), and run the rest connected to
+   that database. The program connects with the defaults in its
    `ws-db-connection-string` (PostgreSQL on `localhost:5432`, user `postgres`), so set up the
    local test database to match them. If you edit the connection string instead, never commit it
    or build the site from that checkout with a real password in it: the app bundles and shows the
