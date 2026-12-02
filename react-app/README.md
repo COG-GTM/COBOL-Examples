@@ -55,7 +55,11 @@ The slug is the example's folder name at the repository root (for example `trim`
 3. Create `src/examples/<slug>/index.tsx` that default-exports the page. Wrap it in
    `<ExamplePage slug="<slug>">`; put the inputs that replace `ACCEPT` in it and show the output
    with `<Console lines={...} />`.
-4. Add a render test in `src/examples/<slug>/index.test.tsx`.
+4. Add a render test in `src/examples/<slug>/index.test.tsx` (render the page with
+   `renderPage` from `src/test/renderPage.tsx`).
+
+For a program that ACCEPTs input, show each prompt followed by what was typed, as a terminal
+would (`INPUT: 5`), then the program's own DISPLAY lines.
 
 No registration is needed: `pages.ts` picks up the new folder, the catalog marks the example
 "Interactive", and you only touch files inside your own folder (plus `src/cobol/` for shared
