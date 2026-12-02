@@ -55,10 +55,13 @@ def run(argv, steps, rows=24, cols=80, env_extra=None, settle=0.6):
             os.write(fd, step.encode())
             drain(settle)
     drain(settle)
+    status = 0
     try:
-        os.waitpid(pid, 0)
+        status = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
     except ChildProcessError:
         pass
+    if status != 0:
+        raise SystemExit(f"{argv[0]} exited with status {status}")
     snaps.append(render(raw, rows, cols))
     return snaps
 
