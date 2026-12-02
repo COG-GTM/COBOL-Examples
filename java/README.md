@@ -40,7 +40,7 @@ produced by running the original COBOL programs with GnuCOBOL 3.1.2:
 
 ```
 pip install pyte
-java/scripts/generate-golden.sh
+./scripts/generate-golden.sh   # from java/
 ```
 
 The script lists the exact stdin, arguments and terminal size used for each file; parity tests
