@@ -68,22 +68,43 @@ def sqlite_seed_script(postgres_sql: str) -> str:
         if not re.match(r"\s*(CREATE DATABASE\b|\\c\b)", line, re.IGNORECASE)
     ]
     script = "\n".join(lines)
-    script = re.sub(r"\bserial\b", "integer", script, flags=re.IGNORECASE)
+    script = re.sub(r"^(\s*\w+\s+)serial\b", r"\1integer", script, flags=re.IGNORECASE | re.M)
     return re.sub(r"\bnow\(\)", "CURRENT_TIMESTAMP", script, flags=re.IGNORECASE)
 
 
+_ONE, _ANY = object(), object()
+
+
 def postgres_like(pattern: str | None, value: str | None, escape: str = "\\") -> bool | None:
-    """``value LIKE pattern ESCAPE escape`` as PostgreSQL evaluates it: case sensitive."""
+    """``value LIKE pattern ESCAPE escape`` as PostgreSQL evaluates it: case sensitive.
+
+    Greedy wildcard matching with one backtrack point, so a pattern of many
+    ``%`` stays O(len(pattern) * len(value)).
+    """
     if pattern is None or value is None:
         return None
-    regex = []
+    tokens: list[object] = []
     chars = iter(pattern)
     for c in chars:
         if c == escape:
-            regex.append(re.escape(next(chars, "")))
+            tokens.append(next(chars, ""))
         else:
-            regex.append({"%": ".*", "_": "."}.get(c) or re.escape(c))
-    return re.fullmatch("".join(regex), value, re.DOTALL) is not None
+            tokens.append({"%": _ANY, "_": _ONE}.get(c, c))
+    p = v = 0
+    star, mark = -1, 0
+    while v < len(value):
+        if p < len(tokens) and (tokens[p] is _ONE or tokens[p] == value[v]):
+            p, v = p + 1, v + 1
+        elif p < len(tokens) and tokens[p] is _ANY:
+            star, mark, p = p, v, p + 1
+        elif star >= 0:
+            mark += 1
+            p, v = star + 1, mark
+        else:
+            return False
+    while p < len(tokens) and tokens[p] is _ANY:
+        p += 1
+    return p == len(tokens)
 
 
 def connect() -> sqlite3.Connection:
