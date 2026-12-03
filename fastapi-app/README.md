@@ -40,7 +40,7 @@ uv sync --no-dev --locked
 uv run --no-dev uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers
 ```
 
-Run a reverse proxy on the same machine to handle TLS, pass the client's `Host` header through, set `X-Forwarded-Proto: https`, and forward to `127.0.0.1:8000`, so clients never reach the app over plain HTTP. If the proxy runs on another host, bind to a private interface instead, add `--forwarded-allow-ips <proxy IP>` so links keep the `https` scheme, and firewall port 8000. There is no login. It is a demo, so don't serve a checkout that holds real credentials (the SQL example's connection string is meant to be edited locally).
+Run a reverse proxy on the same machine to handle TLS, answer only for the app's own hostname (reject any other `Host`) and pass that `Host` header through, set `X-Forwarded-Proto: https`, and forward to `127.0.0.1:8000`, so clients never reach the app over plain HTTP. If the proxy runs on another host, bind to a private interface instead, add `--forwarded-allow-ips <proxy IP>` so links keep the `https` scheme, and firewall port 8000. There is no login. It is a demo, so don't serve a checkout that holds real credentials (the SQL example's connection string is meant to be edited locally).
 
 ## How the examples map
 
