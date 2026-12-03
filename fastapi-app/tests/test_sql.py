@@ -8,7 +8,9 @@ from app.examples.sql import run, search_value, sqlite_seed_script
 from tests.conftest import fixture
 
 # Inputs fed to the real program (esqlOC + cobc -x + PostgreSQL seeded from
-# sql/create_test_db.sql); each fixture is its stdout.
+# sql/create_test_db.sql); each fixture is its stdout. PostgreSQL has no
+# CREATE DATABASE IF NOT EXISTS: run `createdb cobol_db_example`, then the seed
+# without its CREATE DATABASE and \c lines.
 CASES = {
     "menu": ["1", "2", "4"],
     "search_empty": ["3", "", "n", "4"],
