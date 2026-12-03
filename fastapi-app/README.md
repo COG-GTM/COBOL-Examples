@@ -37,10 +37,10 @@ The app is a single ASGI process with no state on disk, so any Python host works
 ```sh
 cd fastapi-app
 uv sync --no-dev --locked
-uv run --no-dev uvicorn app.main:app --host 0.0.0.0 --port 8000
+uv run --no-dev uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers
 ```
 
-Put it behind a reverse proxy for TLS. There is no login. It is a demo, so don't serve a checkout that holds real credentials (the SQL example's connection string is meant to be edited locally).
+Run a reverse proxy on the same machine to handle TLS and forward to `127.0.0.1:8000`, so clients never reach the app over plain HTTP. If the proxy runs on another host, bind to a private interface instead and firewall port 8000. There is no login. It is a demo, so don't serve a checkout that holds real credentials (the SQL example's connection string is meant to be edited locally).
 
 ## How the examples map
 
