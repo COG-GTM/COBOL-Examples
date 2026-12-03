@@ -1,7 +1,10 @@
-from fastapi import FastAPI
+import asyncio
+
+import pytest
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.testclient import TestClient
 
-from app.forms import MAX_FORM_BYTES, CobolForm
+from app.forms import MAX_FORM_BYTES, CobolForm, cobol_form
 
 probe = FastAPI()
 
@@ -39,17 +42,21 @@ def test_oversized_form_is_rejected():
 
 
 def test_oversized_chunked_form_is_rejected():
-    def chunks():
-        yield b"name="
-        for _ in range(MAX_FORM_BYTES // 1024 + 1):
-            yield b"X" * 1024
+    chunks = [b"name="] + [b"X" * 1024] * (MAX_FORM_BYTES // 1024 + 1)
+    messages = [{"type": "http.request", "body": c, "more_body": True} for c in chunks]
+    messages[-1]["more_body"] = False
 
-    response = TestClient(probe).post(
-        "/echo",
-        content=chunks(),
-        headers={"content-type": "application/x-www-form-urlencoded"},
-    )
-    assert response.status_code == 413
+    async def receive():
+        return messages.pop(0)
+
+    scope = {
+        "type": "http",
+        "method": "POST",
+        "headers": [(b"content-type", b"application/x-www-form-urlencoded")],
+    }
+    with pytest.raises(HTTPException) as caught:
+        asyncio.run(cobol_form(Request(scope, receive)))
+    assert caught.value.status_code == 413
 
 
 def test_file_upload_is_rejected():
