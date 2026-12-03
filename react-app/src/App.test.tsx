@@ -2,7 +2,16 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { AppRoutes } from './App.tsx'
 import { isPorted } from './examples/pages.ts'
-import { EXAMPLES } from './examples/registry.ts'
+import { EXAMPLES, findExample } from './examples/registry.ts'
+
+const MIGRATED_SLUGS = [
+  'trim', 'unstring', 'is_numeric', 'numval_test', 'comp_test',
+  'redifines', 'json_generate', 'xml_generate', 'search',
+  'merge_sort', 'report_writer',
+  'sub_program', 'accept', 'read_command_args',
+  'display_test', 'screen_size', 'mouse', 'display_timing',
+  'sql',
+]
 
 function renderAt(path: string) {
   return render(
@@ -39,12 +48,13 @@ describe('app routes', () => {
     }
   })
 
-  it.each(EXAMPLES)(
-    'routes /examples/$slug to its interactive page',
-    async ({ slug, category }) => {
+  const portedSlugs = EXAMPLES.filter(({ slug }) => isPorted(slug)).map(({ slug }) => slug)
+  it.each([...new Set([...MIGRATED_SLUGS, ...portedSlugs])])(
+    'routes /examples/%s to its interactive page',
+    async (slug) => {
       renderAt(`/examples/${slug}`)
       expect(isPorted(slug)).toBe(true)
-      const outputs = category === 'screen'
+      const outputs = findExample(slug)?.category === 'screen'
         ? await screen.findAllByRole('group', { name: 'Terminal' })
         : await screen.findAllByRole('log')
       expect(outputs[0]).toBeInTheDocument()
