@@ -51,14 +51,15 @@ def test_source_text_is_escaped(client, monkeypatch):
     assert code == "&lt;ws-record&gt;&amp;&lt;/ws-record&gt;"
 
 
-def test_source_viewer_masks_connection_passwords(client):
-    example = catalog.find("sql-example")
-    for index, path in enumerate(example.sources):
-        if "PWD=password" in catalog.read_source(path):
-            html = client.get(f"/examples/sql-example/source?file={index}").text
-            assert "PWD=password" not in html
-            assert "PWD=****;" in html
-            assert "UID=postgres;" in html
+def test_source_viewer_masks_connection_passwords(client, monkeypatch):
+    text = "'UID=demo;' & 'PWD=s3cret;' password=hunter2 Enter password: x"
+    monkeypatch.setattr(catalog, "read_source", lambda path: text)
+    code = _code_block(client.get("/examples/sql-example/source?file=0").text)
+    assert "s3cret" not in code
+    assert "hunter2" not in code
+    assert "PWD=****;" in code
+    assert "UID=demo;" in code
+    assert "Enter password: x" in code
 
 
 def test_unknown_example_and_source_are_404(client):
