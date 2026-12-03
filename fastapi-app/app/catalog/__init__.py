@@ -38,11 +38,18 @@ def find(slug: str) -> Example | None:
     return next((e for g in GROUPS for e in g.examples if e.slug == slug), None)
 
 
+class SourceUnavailable(LookupError):
+    """A source that a git checkout can't serve from its last commit."""
+
+
 def read_source(path: str) -> str:
     """The committed copy of a source, so local edits (like real credentials) never show.
 
-    Outside a git checkout, or for a file git doesn't track, it falls back to the file on disk.
+    Without a git checkout it reads the file on disk. In a checkout, a file git can't
+    serve from ``HEAD`` (untracked, or git unavailable) raises ``SourceUnavailable``.
     """
+    if not (REPO_ROOT / ".git").exists():
+        return (REPO_ROOT / path).read_text(encoding="utf-8")
     try:
         committed = subprocess.run(
             ["git", "show", f"HEAD:./{path}"],
@@ -51,8 +58,8 @@ def read_source(path: str) -> str:
             check=True,
             timeout=5,
         ).stdout
-    except (OSError, subprocess.SubprocessError):
-        return (REPO_ROOT / path).read_text(encoding="utf-8")
+    except (OSError, subprocess.SubprocessError) as error:
+        raise SourceUnavailable(path) from error
     return committed.decode("utf-8")
 
 
@@ -79,6 +86,9 @@ def mask_passwords(text: str) -> str:
     hidden = set()
     for match in _PASSWORD.finditer("".join(joined)):
         hidden.update(origin[i] for i in range(*match.span(1)))
+    for join in _LITERAL_JOIN.finditer(text):
+        for match in _PASSWORD.finditer(text, join.start(), join.end()):
+            hidden.update(range(*match.span(1)))
     if not hidden:
         return text
     out, i = [], 0

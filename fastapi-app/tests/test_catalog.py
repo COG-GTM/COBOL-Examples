@@ -1,5 +1,7 @@
 import subprocess
 
+import pytest
+
 from app import catalog
 from app.catalog import REPO_ROOT
 
@@ -48,17 +50,36 @@ def test_source_is_read_from_the_last_commit(tmp_path, monkeypatch):
     assert catalog.read_source("trim/trim.cbl") == "committed\n"
 
 
-def test_source_falls_back_to_disk_without_git(tmp_path, monkeypatch):
-    (tmp_path / "trim").mkdir()
-    (tmp_path / "trim" / "trim.cbl").write_text("on disk\n")
-    monkeypatch.setattr(catalog, "REPO_ROOT", tmp_path)
-    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
-    assert catalog.read_source("trim/trim.cbl") == "on disk\n"
-
-
-def test_source_falls_back_to_disk_when_git_is_missing(tmp_path, monkeypatch):
+def test_source_falls_back_to_disk_without_a_checkout(tmp_path, monkeypatch):
     (tmp_path / "trim").mkdir()
     (tmp_path / "trim" / "trim.cbl").write_text("on disk\n")
     monkeypatch.setattr(catalog, "REPO_ROOT", tmp_path)
     monkeypatch.setenv("PATH", str(tmp_path / "no-bin"))
     assert catalog.read_source("trim/trim.cbl") == "on disk\n"
+
+
+def test_uncommitted_source_in_a_checkout_is_refused(tmp_path, monkeypatch):
+    _git(tmp_path, "init", "-q")
+    (tmp_path / "trim").mkdir()
+    (tmp_path / "trim" / "trim.cbl").write_text("never committed\n")
+    monkeypatch.setattr(catalog, "REPO_ROOT", tmp_path)
+    with pytest.raises(catalog.SourceUnavailable):
+        catalog.read_source("trim/trim.cbl")
+
+
+def test_checkout_without_git_is_refused(tmp_path, monkeypatch):
+    _git(tmp_path, "init", "-q")
+    (tmp_path / "trim").mkdir()
+    (tmp_path / "trim" / "trim.cbl").write_text("on disk\n")
+    monkeypatch.setattr(catalog, "REPO_ROOT", tmp_path)
+    monkeypatch.setenv("PATH", str(tmp_path / "no-bin"))
+    with pytest.raises(catalog.SourceUnavailable):
+        catalog.read_source("trim/trim.cbl")
+
+
+def test_uncommitted_source_page_is_404(client, monkeypatch):
+    def unavailable(path):
+        raise catalog.SourceUnavailable(path)
+
+    monkeypatch.setattr(catalog, "read_source", unavailable)
+    assert client.get("/examples/trim/source?file=0").status_code == 404
