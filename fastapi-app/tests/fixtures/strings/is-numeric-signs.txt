@@ -1,0 +1,6 @@
+(plain) Enter a value: -12
+-12        is not numeric.
+(right justify, zero fill) Enter another value: abc
+0000000abc is not numeric.
+(trim) Enter a third value: 12 34
+12 34 is not numeric.

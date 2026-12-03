@@ -1,0 +1,98 @@
+ 
+=================================================
+EX 1 : SIMPLE UNSTRING
+ 
+SOURCE STRING: Ñandú                       
+PART1: Ñandú        
+PART2:                
+ 
+=================================================
+EX 2 : UNSTRING MULTIPLE TIMES INTO SAME DEST.
+ 
+SOURCE STRING: Ñandú                       
+Successfully unstrung.
+PART VALUE: Ñandú        
+POINTER: 00031
+ERROR: OVERFLOW
+PART VALUE: Ñandú        
+POINTER: 00031
+ 
+=================================================
+EX 3 : UNSTRING INTO EXPLICIT FIELDS
+ 
+SOURCE STRING: Ñandú                       
+Successfully unstrung.
+PART1: Ñandú        
+PART2:                
+POINTER: 00031
+ 
+=================================================
+EX 4 : UNSTRING WITH MULTIPLE DELIMITERS 
+ 
+SOURCE STRING: ñandúñandúñandú|x       
+ 
+VALUE: ñand
+DELIMITER: |
+CHAR COUNT:1
+CURRENT POINTER: 00023
+TOTAL FIELDS FILLED: 01
+-------------------------------------------
+ 
+VALUE: x    
+DELIMITER:  
+CHAR COUNT:8
+CURRENT POINTER: 00031
+TOTAL FIELDS FILLED: 02
+-------------------------------------------
+ 
+=================================================
+EX 5 : UNSTRING WITH MULTIPLE DELIMITERS INTO MULTIPLE DESTINATIONS
+ 
+SOURCE STRING: José                         
+ 
+STRING NUMBER: +000000001
+VALUE: José
+DELIMITER:  
+CHAR COUNT:0
+-------------------------------------------
+ 
+STRING NUMBER: +000000002
+VALUE:      
+DELIMITER:  
+CHAR COUNT:0
+-------------------------------------------
+ 
+STRING NUMBER: +000000003
+VALUE:      
+DELIMITER:  
+CHAR COUNT:0
+-------------------------------------------
+ 
+STRING NUMBER: +000000004
+VALUE:      
+DELIMITER:  
+CHAR COUNT:0
+-------------------------------------------
+ 
+STRING NUMBER: +000000005
+VALUE:      
+DELIMITER:  
+CHAR COUNT:0
+-------------------------------------------
+ 
+STRING NUMBER: +000000006
+VALUE:      
+DELIMITER:  
+CHAR COUNT:0
+-------------------------------------------
+TOTALS: 
+FIELDS FILLED: 01
+ 
+=================================================
+EX 6 : UNSTRING FORMATTED NUMBER
+ 
+SOURCE VALUE: $123,456.12
+PART 1: 123
+PART 2: 456
+PART 3: 012
+ 

@@ -1,0 +1,6 @@
+(plain) Enter a value: 
+           is not numeric.
+(right justify, zero fill) Enter another value: 
+0000000000 is numeric!
+(trim) Enter a third value: 
+ is numeric!

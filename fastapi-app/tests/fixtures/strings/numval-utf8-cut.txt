@@ -1,0 +1,3 @@
+Enter first number: 123456789é
+Enter second number: 123456789é
+Total: 123456789

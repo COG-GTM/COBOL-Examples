@@ -1,0 +1,126 @@
+ 
+=================================================
+EX 1 : SIMPLE UNSTRING
+ 
+SOURCE STRING:   one  two three              
+PART1:                
+PART2:                
+ 
+=================================================
+EX 2 : UNSTRING MULTIPLE TIMES INTO SAME DEST.
+ 
+SOURCE STRING:   one  two three              
+ERROR: OVERFLOW
+PART VALUE:                
+POINTER: 00003
+ERROR: OVERFLOW
+PART VALUE: one            
+POINTER: 00008
+ 
+=================================================
+EX 3 : UNSTRING INTO EXPLICIT FIELDS
+ 
+SOURCE STRING:   one  two three              
+ERROR: OVERFLOW
+PART1:                
+PART2: one            
+POINTER: 00008
+ 
+=================================================
+EX 4 : UNSTRING WITH MULTIPLE DELIMITERS 
+ 
+SOURCE STRING: a<<b>>c!d|e                   
+ 
+VALUE: a    
+DELIMITER: <
+CHAR COUNT:1
+CURRENT POINTER: 00004
+TOTAL FIELDS FILLED: 01
+-------------------------------------------
+ 
+VALUE: b    
+DELIMITER: >
+CHAR COUNT:1
+CURRENT POINTER: 00006
+TOTAL FIELDS FILLED: 02
+-------------------------------------------
+ 
+VALUE:      
+DELIMITER: >
+CHAR COUNT:0
+CURRENT POINTER: 00007
+TOTAL FIELDS FILLED: 03
+-------------------------------------------
+ 
+VALUE: c    
+DELIMITER: !
+CHAR COUNT:1
+CURRENT POINTER: 00009
+TOTAL FIELDS FILLED: 04
+-------------------------------------------
+ 
+VALUE: d    
+DELIMITER: |
+CHAR COUNT:1
+CURRENT POINTER: 00011
+TOTAL FIELDS FILLED: 05
+-------------------------------------------
+ 
+VALUE: e    
+DELIMITER:  
+CHAR COUNT:0
+CURRENT POINTER: 00031
+TOTAL FIELDS FILLED: 06
+-------------------------------------------
+ 
+=================================================
+EX 5 : UNSTRING WITH MULTIPLE DELIMITERS INTO MULTIPLE DESTINATIONS
+ 
+SOURCE STRING: <x>y!z|w<<<                   
+ 
+STRING NUMBER: +000000001
+VALUE:      
+DELIMITER: <
+CHAR COUNT:0
+-------------------------------------------
+ 
+STRING NUMBER: +000000002
+VALUE: x    
+DELIMITER: >
+CHAR COUNT:1
+-------------------------------------------
+ 
+STRING NUMBER: +000000003
+VALUE: y    
+DELIMITER: !
+CHAR COUNT:1
+-------------------------------------------
+ 
+STRING NUMBER: +000000004
+VALUE: z    
+DELIMITER: |
+CHAR COUNT:1
+-------------------------------------------
+ 
+STRING NUMBER: +000000005
+VALUE: w    
+DELIMITER: <
+CHAR COUNT:1
+-------------------------------------------
+ 
+STRING NUMBER: +000000006
+VALUE:      
+DELIMITER:  
+CHAR COUNT:9
+-------------------------------------------
+TOTALS: 
+FIELDS FILLED: 06
+ 
+=================================================
+EX 6 : UNSTRING FORMATTED NUMBER
+ 
+SOURCE VALUE: $123,456.12
+PART 1: 123
+PART 2: 456
+PART 3: 012
+ 

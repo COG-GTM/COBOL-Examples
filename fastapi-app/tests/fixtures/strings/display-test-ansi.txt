@@ -1,0 +1,24 @@
+[37m[40m
+
+
+
+    hello world
+    hello world
+    hello world
+    hello world
+    hello world
+    [33m[46mhello world[37m[40m
+end of program, please press a key to exit
+
+
+
+
+
+
+
+
+
+
+
+
+

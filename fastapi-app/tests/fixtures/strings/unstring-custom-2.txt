@@ -1,0 +1,91 @@
+ 
+=================================================
+EX 1 : SIMPLE UNSTRING
+ 
+SOURCE STRING:                               
+PART1:                
+PART2:                
+ 
+=================================================
+EX 2 : UNSTRING MULTIPLE TIMES INTO SAME DEST.
+ 
+SOURCE STRING:                               
+Successfully unstrung.
+PART VALUE:                
+POINTER: 00031
+ERROR: OVERFLOW
+PART VALUE:                
+POINTER: 00031
+ 
+=================================================
+EX 3 : UNSTRING INTO EXPLICIT FIELDS
+ 
+SOURCE STRING:                               
+Successfully unstrung.
+PART1:                
+PART2:                
+POINTER: 00031
+ 
+=================================================
+EX 4 : UNSTRING WITH MULTIPLE DELIMITERS 
+ 
+SOURCE STRING:                               
+ 
+VALUE:      
+DELIMITER:  
+CHAR COUNT:0
+CURRENT POINTER: 00031
+TOTAL FIELDS FILLED: 01
+-------------------------------------------
+ 
+=================================================
+EX 5 : UNSTRING WITH MULTIPLE DELIMITERS INTO MULTIPLE DESTINATIONS
+ 
+SOURCE STRING:                               
+ 
+STRING NUMBER: +000000001
+VALUE:      
+DELIMITER:  
+CHAR COUNT:0
+-------------------------------------------
+ 
+STRING NUMBER: +000000002
+VALUE:      
+DELIMITER:  
+CHAR COUNT:0
+-------------------------------------------
+ 
+STRING NUMBER: +000000003
+VALUE:      
+DELIMITER:  
+CHAR COUNT:0
+-------------------------------------------
+ 
+STRING NUMBER: +000000004
+VALUE:      
+DELIMITER:  
+CHAR COUNT:0
+-------------------------------------------
+ 
+STRING NUMBER: +000000005
+VALUE:      
+DELIMITER:  
+CHAR COUNT:0
+-------------------------------------------
+ 
+STRING NUMBER: +000000006
+VALUE:      
+DELIMITER:  
+CHAR COUNT:0
+-------------------------------------------
+TOTALS: 
+FIELDS FILLED: 01
+ 
+=================================================
+EX 6 : UNSTRING FORMATTED NUMBER
+ 
+SOURCE VALUE: $123,456.12
+PART 1: 123
+PART 2: 456
+PART 3: 012
+ 

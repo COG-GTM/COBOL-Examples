@@ -1,0 +1,6 @@
+(plain) Enter a value: ñandúñandú
+ñandúña is not numeric.
+(right justify, zero fill) Enter another value: ñandúñandú
+dúñandú is not numeric.
+(trim) Enter a third value: １２３
+１２３ is not numeric.

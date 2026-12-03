@@ -1,0 +1,3 @@
+Enter first number: 99999.99999
+Enter second number: 9999999999
+Total: 10000099998.9999

@@ -1,0 +1,3 @@
+Enter first number: 5é
+Enter second number: é5
+Total: 0

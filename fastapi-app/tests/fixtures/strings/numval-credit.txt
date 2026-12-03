@@ -1,0 +1,3 @@
+Enter first number: 5CR
+Enter second number: 0
+Total: -5
