@@ -39,17 +39,28 @@ def find(slug: str) -> Example | None:
 
 
 class SourceUnavailable(LookupError):
-    """A source that a git checkout can't serve from its last commit."""
+    """A source that can't be served: not committed in a git checkout, or missing."""
+
+
+class GitUnavailable(SourceUnavailable):
+    """The repository is a git checkout but git can't be run."""
+
+
+def _in_git_checkout() -> bool:
+    return any((folder / ".git").exists() for folder in (REPO_ROOT, *REPO_ROOT.parents))
 
 
 def read_source(path: str) -> str:
     """The committed copy of a source, so local edits (like real credentials) never show.
 
-    Without a git checkout it reads the file on disk. In a checkout, a file git can't
-    serve from ``HEAD`` (untracked, or git unavailable) raises ``SourceUnavailable``.
+    Without a git checkout it reads the file on disk. In a checkout (including a parent
+    checkout), a file git can't serve from ``HEAD`` raises ``SourceUnavailable``.
     """
-    if not (REPO_ROOT / ".git").exists():
-        return (REPO_ROOT / path).read_text(encoding="utf-8")
+    if not _in_git_checkout():
+        try:
+            return (REPO_ROOT / path).read_text(encoding="utf-8")
+        except FileNotFoundError as error:
+            raise SourceUnavailable(path) from error
     try:
         committed = subprocess.run(
             ["git", "show", f"HEAD:./{path}"],
@@ -58,15 +69,18 @@ def read_source(path: str) -> str:
             check=True,
             timeout=5,
         ).stdout
-    except (OSError, subprocess.SubprocessError) as error:
+    except OSError as error:
+        raise GitUnavailable(path) from error
+    except subprocess.SubprocessError as error:
         raise SourceUnavailable(path) from error
     return committed.decode("utf-8")
 
 
 # Literals joined with `&` or continued on a `-` line in column 7, across
-# blank lines, `*>` inline comments and `*` or `/` comment lines.
+# sequence numbers in columns 1-6, blank lines, `*>` inline comments and `*` or `/` comment lines.
 _COMMENT_LINE = r"\r?\n[^\n]{6}[*/][^\n]*"
-_GAP = rf"(?:{_COMMENT_LINE}|\*>[^\n]*|\s)*"
+_NEXT_LINE = r"\r?\n[^\n]{6}(?=[ \t])"
+_GAP = rf"(?:{_COMMENT_LINE}|{_NEXT_LINE}|\*>[^\n]*|\s)*"
 _LITERAL_JOIN = re.compile(
     rf"['\"]{_GAP}&{_GAP}['\"]|[ \t]*(?:{_COMMENT_LINE}|\r?\n[ \t]*(?=\r?\n))*"
     rf"\r?\n[^\n]{{6}}-[ \t]*['\"]"

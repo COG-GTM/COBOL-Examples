@@ -6,21 +6,29 @@ from app import catalog
 from app.catalog import REPO_ROOT
 
 
+def _cobol_programs():
+    if catalog._in_git_checkout():
+        tracked = subprocess.run(
+            ["git", "ls-files", "--", ":(glob)*/*.cbl"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            check=True,
+            text=True,
+        ).stdout.split()
+    else:
+        tracked = [p.relative_to(REPO_ROOT).as_posix() for p in REPO_ROOT.glob("*/*.cbl")]
+    return {path for path in tracked if not path.startswith("fastapi-app/")}
+
+
 def test_every_cobol_program_is_in_the_catalog():
     listed = {path for g in catalog.GROUPS for e in g.examples for path in e.sources}
-    on_disk = {
-        p.relative_to(REPO_ROOT).as_posix()
-        for p in REPO_ROOT.glob("*/*.cbl")
-        if not p.is_relative_to(REPO_ROOT / "fastapi-app")
-    }
-    assert on_disk - listed == set()
+    assert _cobol_programs() - listed == set()
 
 
-def test_every_listed_source_exists_and_reads_as_utf8():
+def test_every_listed_source_can_be_served_as_utf8():
     for group in catalog.GROUPS:
         for example in group.examples:
             for path in example.sources:
-                assert (REPO_ROOT / path).is_file(), path
                 catalog.read_source(path)
 
 
@@ -73,6 +81,23 @@ def test_checkout_without_git_is_refused(tmp_path, monkeypatch):
     (tmp_path / "trim" / "trim.cbl").write_text("on disk\n")
     monkeypatch.setattr(catalog, "REPO_ROOT", tmp_path)
     monkeypatch.setenv("PATH", str(tmp_path / "no-bin"))
+    with pytest.raises(catalog.GitUnavailable):
+        catalog.read_source("trim/trim.cbl")
+
+
+def test_source_in_a_parent_checkout_is_refused(tmp_path, monkeypatch):
+    _git(tmp_path, "init", "-q")
+    project = tmp_path / "vendor" / "cobol"
+    (project / "trim").mkdir(parents=True)
+    (project / "trim" / "trim.cbl").write_text("never committed\n")
+    monkeypatch.setattr(catalog, "REPO_ROOT", project)
+    with pytest.raises(catalog.SourceUnavailable):
+        catalog.read_source("trim/trim.cbl")
+
+
+def test_missing_source_without_a_checkout_is_unavailable(tmp_path, monkeypatch):
+    monkeypatch.setattr(catalog, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(catalog, "_in_git_checkout", lambda: False)
     with pytest.raises(catalog.SourceUnavailable):
         catalog.read_source("trim/trim.cbl")
 
@@ -83,3 +108,11 @@ def test_uncommitted_source_page_is_404(client, monkeypatch):
 
     monkeypatch.setattr(catalog, "read_source", unavailable)
     assert client.get("/examples/trim/source?file=0").status_code == 404
+
+
+def test_source_page_without_git_is_503(client, monkeypatch):
+    def unavailable(path):
+        raise catalog.GitUnavailable(path)
+
+    monkeypatch.setattr(catalog, "read_source", unavailable)
+    assert client.get("/examples/trim/source?file=0").status_code == 503
