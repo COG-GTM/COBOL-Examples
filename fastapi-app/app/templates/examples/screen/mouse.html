@@ -53,7 +53,7 @@
       return;
     }
     if (event.target.id === "paint-key" || event.key === " ") return;
-    if (event.key.length === 1) {
+    if (/^[0-9qQ]$/.test(event.key)) {
       event.preventDefault();
       document.getElementById("paint-key").value = event.key;
       form.requestSubmit(form.querySelector('button[name="press"]'));
