@@ -112,13 +112,17 @@ def test_checkout_without_git_is_refused(tmp_path, monkeypatch):
 
 @requires_git
 def test_source_in_a_parent_checkout_is_refused(tmp_path, monkeypatch):
+    (tmp_path / "README.md").write_text("committed\n")
     _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", ".")
+    _git(tmp_path, "commit", "-qm", "init")
     project = tmp_path / "vendor" / "cobol"
     (project / "trim").mkdir(parents=True)
     (project / "trim" / "trim.cbl").write_text("never committed\n")
     monkeypatch.setattr(catalog, "REPO_ROOT", project)
-    with pytest.raises(catalog.SourceUnavailable):
+    with pytest.raises(catalog.SourceUnavailable) as raised:
         catalog.read_source("trim/trim.cbl")
+    assert not isinstance(raised.value, catalog.GitUnavailable)
 
 
 def test_missing_source_without_a_checkout_is_unavailable(tmp_path, monkeypatch):

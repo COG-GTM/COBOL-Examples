@@ -135,3 +135,11 @@ def test_masking_padded_blank_lines_stays_fast():
     start = time.perf_counter()
     catalog.mask_passwords(text * 50)
     assert time.perf_counter() - start < 0.5
+
+
+def test_masking_ignores_the_identification_area():
+    first = "           'PWD=' &".ljust(72) + "IDENT001"
+    text = f"{first}\n           'idpw;'\n" + "      * " + "PWD=wide;".rjust(80) + "\n"
+    masked = catalog.mask_passwords(text)
+    assert "idpw" not in masked
+    assert "wide" not in masked

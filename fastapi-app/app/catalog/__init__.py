@@ -95,8 +95,7 @@ _LITERAL_JOIN = re.compile(
 _PASSWORD = re.compile(r"(?<!\w)(?:PWD|PASSWORD)\s*=\s*(\{(?:[^}]|\}\})*\}|[^;\n]*)", re.IGNORECASE)
 
 
-def mask_passwords(text: str) -> str:
-    """Mask connection-string passwords, even when COBOL splits them across literals."""
+def _password_spans(text: str) -> set[int]:
     joined, origin, start = [], [], 0
     for join in _LITERAL_JOIN.finditer(text):
         joined.append(text[start : join.start()])
@@ -110,6 +109,25 @@ def mask_passwords(text: str) -> str:
     for join in _LITERAL_JOIN.finditer(text):
         for match in _PASSWORD.finditer(text, join.start(), join.end()):
             hidden.update(range(*match.span(1)))
+    return hidden
+
+
+def _without_identification_area(text: str) -> tuple[str, list[int]]:
+    """The text with columns 73 and up dropped, as the fixed-format compiler reads it."""
+    kept, origin, column = [], [], 0
+    for i, char in enumerate(text):
+        column = 0 if char == "\n" else column + 1
+        if char == "\n" or column <= 72:
+            kept.append(char)
+            origin.append(i)
+    return "".join(kept), origin
+
+
+def mask_passwords(text: str) -> str:
+    """Mask connection-string passwords, even when COBOL splits them across literals."""
+    hidden = _password_spans(text)
+    fixed, origin = _without_identification_area(text)
+    hidden.update(origin[i] for i in _password_spans(fixed))
     if not hidden:
         return text
     out, i = [], 0
