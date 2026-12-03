@@ -42,29 +42,38 @@ def read_source(path: str) -> str:
 
 
 # A COBOL literal ends with `' & '` or continues on a `-` line in column 7.
-_LITERAL_JOIN = r"(?:['\"]\s*&\s*['\"]|[ \t]*\r?\n[^\n]{6}-[ \t]*['\"])"
+_LITERAL_JOIN = re.compile(r"['\"]\s*&\s*['\"]|[ \t]*\r?\n[^\n]{6}-[ \t]*['\"]")
 _PASSWORD = re.compile(
-    rf"\b(PWD|PASSWORD)=(\{{(?:[^}}]|\}}\}})*\}}|[^;'\"\s]*(?:{_LITERAL_JOIN}[^;'\"\s]*)*)",
-    re.IGNORECASE,
+    r"(?<!\w)(?:PWD|PASSWORD)\s*=\s*(\{(?:[^}]|\}\})*\}|[^;'\"\s]*)", re.IGNORECASE
 )
-_JOIN = re.compile(_LITERAL_JOIN)
 
 
-def _mask(match: re.Match[str]) -> str:
-    value = match[2]
-    if value.startswith("{"):
-        return f"{match[1]}=****"
-    parts = _JOIN.split(value)
-    joins = _JOIN.findall(value)
-    masked = [("****" if part else "") for part in parts]
-    if not any(parts):
-        masked[0] = "****"
-    out = masked[0]
-    for join, part in zip(joins, masked[1:], strict=True):
-        out += join + part
-    return f"{match[1]}={out}"
+def mask_passwords(text: str) -> str:
+    """Mask connection-string passwords, even when COBOL splits them across literals."""
+    joined, origin, start = [], [], 0
+    for join in _LITERAL_JOIN.finditer(text):
+        joined.append(text[start : join.start()])
+        origin.extend(range(start, join.start()))
+        start = join.end()
+    joined.append(text[start:])
+    origin.extend(range(start, len(text)))
+    hidden = set()
+    for match in _PASSWORD.finditer("".join(joined)):
+        hidden.update(origin[i] for i in range(*match.span(1)))
+    if not hidden:
+        return text
+    out, i = [], 0
+    while i < len(text):
+        if i in hidden:
+            out.append("****")
+            while i in hidden:
+                i += 1
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
 
 
 def display_source(path: str) -> str:
     """Source text for the viewer, with connection-string passwords masked."""
-    return _PASSWORD.sub(_mask, read_source(path))
+    return mask_passwords(read_source(path))

@@ -38,8 +38,7 @@ def source(request: Request, slug: str, file: int = 0):
     if not 0 <= file < len(example.sources):
         raise HTTPException(status_code=404, detail="Source not found")
     path = example.sources[file]
-    return templates.TemplateResponse(
-        request,
-        "source.html",
-        {"example": example, "file": file, "path": path, "text": catalog.display_source(path)},
-    )
+    raw = catalog.read_source(path)
+    text = catalog.mask_passwords(raw)
+    context = {"example": example, "file": file, "path": path, "text": text, "masked": text != raw}
+    return templates.TemplateResponse(request, "source.html", context)

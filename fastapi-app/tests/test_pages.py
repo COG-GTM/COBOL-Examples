@@ -57,19 +57,40 @@ def test_source_viewer_masks_connection_passwords(client, monkeypatch):
         "'UID=demo;' & 'PWD=s3cret;' password=hunter2 PWD={a b;c}}d}; Enter password: x\n"
         "           'PWD=' &\n           'splitpw;' &\n"
         "           'PWD=part' &\n           'tail;' &\n"
-        '           "PWD=contin\n      -    "ued;"'
+        '           "PWD=contin\n      -    "ued;"\n'
+        "           'PW' & 'D=splitkey;' 'PWD=' & '{x y;z}';"
     )
     monkeypatch.setattr(catalog, "read_source", lambda path: text)
     code = _code_block(client.get("/examples/sql-example/source?file=0").text)
-    for secret in ("s3cret", "hunter2", "a b", "c}}d", "splitpw", "part", "tail", "contin", "ued"):
+    for secret in (
+        "s3cret",
+        "hunter2",
+        "a b",
+        "c}}d",
+        "splitpw",
+        "part",
+        "tail",
+        "contin",
+        "ued",
+        "splitkey",
+        "x y",
+    ):
         assert secret not in code
     expected = (
         "'UID=demo;' & 'PWD=****;' password=**** PWD=****; Enter password: x\n"
         "           'PWD=' &\n           '****;' &\n"
         "           'PWD=****' &\n           '****;' &\n"
-        '           "PWD=****\n      -    "****;"'
+        '           "PWD=****\n      -    "****;"\n'
+        "           'PW' & 'D=****;' 'PWD=' & '****';"
     )
     assert code == str(escape(expected))
+
+
+def test_source_page_says_when_passwords_are_masked(client, monkeypatch):
+    monkeypatch.setattr(catalog, "read_source", lambda path: "'UID=demo;' & 'PWD=s3cret;'")
+    assert "masked-note" in client.get("/examples/sql-example/source?file=0").text
+    monkeypatch.setattr(catalog, "read_source", lambda path: "DISPLAY 'PWD is unset'.")
+    assert "masked-note" not in client.get("/examples/sql-example/source?file=0").text
 
 
 def test_unknown_example_and_source_are_404(client):
