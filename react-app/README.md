@@ -62,6 +62,13 @@ For a program that ACCEPTs input, show each prompt followed by what was typed, a
 would (`INPUT: 5`), then the program's own DISPLAY lines. For `SECURE` or `NO-ECHO` fields, echo
 what the terminal shows instead (asterisks or nothing), never the typed text.
 
+Screen-mode programs (`DISPLAY ... AT`, `LINE`/`COLUMN`, colors, mouse) don't fit a line
+console. Model them with the virtual terminal in `src/cobol/screen.ts` (`createScreen`,
+`display` with 1-based positions) and render it with `<ScreenView screen={...} label="Terminal" />`, whose
+cells carry `data-line`/`data-column` for `cellFromEvent`. Pin `screenText(screen)` against
+the program's real screen (run it in a pty sized to the rows it uses, e.g. an 80×24 tmux pane,
+or 80×27 for `display_timing`).
+
 No registration is needed: `pages.ts` picks up the new folder, the catalog marks the example
 "Interactive", and you only touch files inside your own folder (plus `src/cobol/` for shared
 helpers). Keep each pull request to one category of examples so it is safe to merge on its own.
