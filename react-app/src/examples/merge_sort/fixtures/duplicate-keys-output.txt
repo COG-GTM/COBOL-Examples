@@ -1,0 +1,15 @@
+Merging and sorting files...
+00002b                                                 x                                                 00100f1-third                 
+00002d                                                 x                                                 00300f2-second                
+00005a1                                                x                                                 00100f1-first                 
+00005a2                                                x                                                 00200f1-second                
+00005c1                                                x                                                 00100f2-first                 
+00005c2                                                x                                                 00200f2-third                 
+Sorting merged file on descending contract id....
+00002d                                                 x                                                 00300f2-second                
+00005a2                                                x                                                 00200f1-second                
+00005c2                                                x                                                 00200f2-third                 
+00002b                                                 x                                                 00100f1-third                 
+00005a1                                                x                                                 00100f1-first                 
+00005c1                                                x                                                 00100f2-first                 
+Done.
