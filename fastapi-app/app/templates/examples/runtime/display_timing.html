@@ -4,11 +4,11 @@
 <h1>{{ example.title }}</h1>
 <p>{{ example.summary }} Each pass paints a 20&times;80 screen of <code>@</code> 100 times per run, ten runs, timing each run with <code>ACCEPT ... FROM TIME</code>; then it shows every run's difference and the average. Here Python paints an in-memory screen, so the times are this server's.</p>
 <form method="post">
-  <label>Replay times (optional): 20 lines of <code>start end</code> as hhmmssnn, 10 per pass
+  <label>Replay times (optional): 20 lines of <code>start end</code> as hhmmssnn, 10 per pass; leave empty to measure
     <textarea name="times" rows="6" placeholder="10000000 10000005">
 {{ times }}</textarea>
   </label>
-  <button type="submit">{{ "Replay" if times.strip() else "Run" }}</button>
+  <button type="submit">Run</button>
 </form>
 {% with errors = [error] if error else [] %}{% include "examples/runtime/_errors.html" %}{% endwith %}
 {% if passes %}
