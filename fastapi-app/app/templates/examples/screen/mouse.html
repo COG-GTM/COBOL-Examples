@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "examples/screen/_terminal.html" import styles, terminal %}
+{% block title %}{{ example.title }}{% endblock %}
+{% block content %}
+{{ styles() }}
+<style>
+  .paint { display: inline-block; background: #000; padding: 0.6rem; border-radius: 6px; max-width: 100%; overflow-x: auto; }
+  .canvas { display: grid; grid-template-columns: repeat(80, 0.6rem); }
+  .canvas button { width: 0.6rem; height: 1.1rem; padding: 0; border: 0; border-radius: 0; background: #000; cursor: crosshair; }
+  .canvas button:hover { outline: 1px solid #555; }
+  .canvas button.bg-0 { background: #000; } .canvas button.bg-1 { background: #0037da; } .canvas button.bg-2 { background: #13a10e; } .canvas button.bg-3 { background: #3a96dd; }
+  .canvas button.bg-4 { background: #c50f1f; } .canvas button.bg-5 { background: #881798; } .canvas button.bg-6 { background: #c19c00; } .canvas button.bg-7 { background: #cccccc; }
+  .paint .terminal { padding: 0; font-size: 0.8rem; line-height: 1.1rem; letter-spacing: 0; }
+  .keys { display: flex; gap: 0.5rem; align-items: end; flex-wrap: wrap; }
+</style>
+<h1>{{ example.title }}</h1>
+<p>Runs <code>mouse_example.cbl</code>, a tiny paint program. Click a cell in the top 18 rows to paint it in the current color, press a number key (0&ndash;7; 8 and 9 give 7) to change color, and Esc or Q to exit. The terminal reports mouse presses and releases only, so each click paints one cell.</p>
+{% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+{% if paint.stopped %}
+<p class="notice" data-testid="stopped">The program has ended: <code>STOP RUN</code> closes screen mode and the terminal goes back to the shell.</p>
+<p><a href="{{ url_for('mouse_page') }}">Run it again</a></p>
+{% else %}
+<form method="post" action="{{ url_for('mouse_event') }}" id="paint-form">
+  <input type="hidden" name="canvas" value="{{ encoded }}">
+  <input type="hidden" name="color" value="{{ paint.color }}">
+  <div class="paint">
+    <div class="canvas" data-testid="canvas">
+      {%- for row in canvas %}{% for line, column, css in row %}<button name="cell" value="{{ line }}-{{ column }}" aria-label="Line {{ line }}, column {{ column }}"{% if css %} class="{{ css }}"{% endif %}></button>{% endfor %}{% endfor -%}
+    </div>
+    {{ terminal(status_rows, "") }}
+  </div>
+  <div class="keys">
+    <label>Key <input name="key" id="paint-key" maxlength="1" size="2" autocomplete="off"></label>
+    <button type="submit" name="press" value="key">Press key</button>
+    <button type="submit" name="escape" value="1">Esc</button>
+  </div>
+</form>
+<script>
+  document.addEventListener("keydown", (event) => {
+    if (event.target.id === "paint-key" || event.ctrlKey || event.metaKey || event.altKey) return;
+    const form = document.getElementById("paint-form");
+    if (event.key === "Escape") {
+      event.preventDefault();
+      form.requestSubmit(form.querySelector('button[name="escape"]'));
+    } else if (event.key.length === 1) {
+      event.preventDefault();
+      document.getElementById("paint-key").value = event.key;
+      form.requestSubmit(form.querySelector('button[name="press"]'));
+    }
+  });
+</script>
+{% endif %}
+{% include "_sources.html" %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "examples/screen/_terminal.html" import styles, terminal %}
+{% block title %}{{ example.title }}{% endblock %}
+{% block content %}
+{{ styles() }}
+<h1>{{ example.title }}</h1>
+<p>Runs <code>accept-secure.cbl</code>: <code>ACCEPT ... SECURE</code> shows an asterisk per key, but the field still holds the plain text, which the program then displays.</p>
+<form method="post" action="{{ url_for('accept_secure_run') }}">
+  <label>Enter password:
+    <input name="password" type="password" maxlength="255" autocomplete="off">
+    <span class="hint">PIC X(16): keys past the 16th overwrite the last position.</span>
+    {% if error %}<span class="errors" role="alert">{{ error }}</span>{% endif %}
+  </label>
+  <button type="submit">Run</button>
+</form>
+{% if rows %}{{ terminal(rows, "Screen mode (80 × 24)") }}{% endif %}
+{% include "_sources.html" %}
+{% endblock %}

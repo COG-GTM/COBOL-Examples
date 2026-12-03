@@ -1,0 +1,3 @@
+Simple accept. Enter a value:    leading spaces and more than sixteen
+You entered:    leading space
+Press any key to enter screen mode.

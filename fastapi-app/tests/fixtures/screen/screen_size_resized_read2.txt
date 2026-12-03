@@ -1,0 +1,24 @@
+Using 'ACCEPT ... FROM LINES' and 'ACCEPT ... FROM
+--------------------------------------------------
+Current screen size:
+Columns:  50
+  Lines:  24
+
+Resize and press enter to continue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

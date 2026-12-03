@@ -1,0 +1,24 @@
+Enter value or wait 3 seconds:
+You entered:
+Enter 16 chars to auto skip: 1234567890123456
+You entered: 1234567890123456
+Enter a value (no echo):
+You entered: test
+Enter a value: TEST ME
+You entered: TEST ME
+end of program, please press a key to exit
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

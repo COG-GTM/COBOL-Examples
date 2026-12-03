@@ -1,0 +1,10 @@
+Using 'ACCEPT ... FROM LINES' and 'ACCEP
+----------------------------------------
+Current screen size:
+Columns:  40
+  Lines:  10
+
+Resize and press enter to continue
+
+
+
