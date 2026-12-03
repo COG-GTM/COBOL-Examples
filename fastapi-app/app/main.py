@@ -43,7 +43,7 @@ def source(request: Request, slug: str, file: int = 0):
     except catalog.GitUnavailable:
         raise HTTPException(status_code=503, detail="Git can't read this checkout") from None
     except catalog.SourceUnavailable:
-        raise HTTPException(status_code=404, detail="Source not committed") from None
+        raise HTTPException(status_code=404, detail="Source not available") from None
     text = catalog.mask_passwords(raw)
     context = {"example": example, "file": file, "path": path, "text": text, "masked": text != raw}
     return templates.TemplateResponse(request, "source.html", context)
