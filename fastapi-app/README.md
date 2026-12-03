@@ -15,7 +15,7 @@ uv run uvicorn app.main:app --reload
 Then open http://127.0.0.1:8000.
 
 - Each ported example's form takes the same input the COBOL program reads from the terminal or the command line. Input is used exactly as typed: leading and trailing spaces are kept, and an empty field counts as empty input.
-- The **Original source** links on each page show the `.cbl` files (and READMEs) from this repository as last committed, so local edits don't show. In a checkout (or a folder inside one), an uncommitted file returns 404 and a missing `git` returns 503; outside a git checkout the pages show the files on disk.
+- The **Original source** links on each page show the `.cbl` files (and READMEs) from this repository as last committed, so local edits don't show. In a checkout (or a folder inside one), an uncommitted file returns 404 and a missing or failing `git` returns 503; outside a git checkout the pages show the files on disk.
 - FastAPI also serves its generated API docs at `/docs`.
 
 ## Test it
