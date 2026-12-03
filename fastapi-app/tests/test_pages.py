@@ -12,6 +12,15 @@ def test_index_links_every_example(client):
             assert f'href="http://testserver/examples/{example.slug}"' in html
 
 
+def test_ported_examples_serve_their_port(client):
+    for group in catalog.GROUPS:
+        for example in group.examples:
+            if example.ported:
+                response = client.get(f"/examples/{example.slug}")
+                assert response.status_code == 200, example.slug
+                assert "not been ported yet" not in response.text, example.slug
+
+
 def test_unported_example_page_links_its_sources(client):
     unported = next((e for g in catalog.GROUPS for e in g.examples if not e.ported), None)
     if unported is None:
