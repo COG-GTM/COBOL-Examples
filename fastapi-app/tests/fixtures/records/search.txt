@@ -1,0 +1,36 @@
+ 
+==================================================
+Searching keyed table using binary search.
+Enter id-1 to search for: 3
+ Record found:
+----------------
+Item id-1: 0003
+Item id-2: 0103
+Item id-3: 0498
+Item Name: test item 3     
+Item Date: 2021/03/03
+ 
+ 
+==================================================
+Searching again with all required ids matching.
+Enter id-1 to search for: 2
+Enter id-2 to search for: 102
+Enter id-3 to search for: 499
+ Record found:
+----------------
+Item id-1: 0002
+Item id-2: 0102
+Item id-3: 0499
+Item Name: test item 2     
+Item Date: 2021/02/02
+ 
+ 
+==================================================
+Searching not keyed table using sequential search.
+Enter id: 1
+ Record found:
+---------------
+   ws-no-key-id: 0001
+ws-no-key-value: Value of id 1.           
+ 
+ 

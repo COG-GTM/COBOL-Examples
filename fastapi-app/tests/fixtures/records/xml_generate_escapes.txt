@@ -1,0 +1,8 @@
+XML document successfully generated.
+Generated xml for record: <&>       '"                false
+----------------------------
+<?xml version="1.0"?>
+<ws-record enabled="false"><name>&lt;&amp;&gt;</name><value>'&quot;</value><hex.ws-record-blank>01022020202020202020</hex.ws-record-blank></ws-record>
+----------------------------
+XML output character count: 0172
+Done.

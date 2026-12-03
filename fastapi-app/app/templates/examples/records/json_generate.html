@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ example.title }}{% endblock %}
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }} Edit what the program MOVEs into <code>ws-record</code> and run
+<code>JSON GENERATE</code> again.</p>
+<form method="post" action="{{ url_for('json_generate_run') }}">
+  <label>ws-record-name x(10) <input name="name" value="{{ record.name }}"></label>
+  <label>ws-record-value x(10) <input name="value" value="{{ record.value }}"></label>
+  <label>ws-record-blank x(10) <input name="blank" value="{{ record.blank }}"></label>
+  <label>ws-record-flag
+    <select name="flag">
+      <option value="enabled"{% if record.flag == "enabled" %} selected{% endif %}>SET ws-record-flag-enabled (true)</option>
+      <option value="disabled"{% if record.flag == "disabled" %} selected{% endif %}>SET ws-record-flag-disabled (false)</option>
+    </select>
+  </label>
+  <button type="submit">Run</button>
+</form>
+{% include "examples/records/_output.html" %}
+{% include "_sources.html" %}
+{% endblock %}
