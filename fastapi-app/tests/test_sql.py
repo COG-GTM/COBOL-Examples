@@ -155,7 +155,7 @@ def test_pages_never_show_the_connection_password(client):
     assert all(r.status_code == 200 for r in responses)
     pages += [r.text for r in responses]
     assert all("PWD=password" not in html for html in pages)
-    assert sum("PWD=****;" in html for html in pages) == 2
+    assert sum("PWD=****" in html for html in pages) == 2
 
 
 @pytest.mark.parametrize(
