@@ -41,7 +41,7 @@ def source(request: Request, slug: str, file: int = 0):
     try:
         raw = catalog.read_source(path)
     except catalog.GitUnavailable:
-        raise HTTPException(status_code=503, detail="Git is needed to show sources") from None
+        raise HTTPException(status_code=503, detail="Git can't read this checkout") from None
     except catalog.SourceUnavailable:
         raise HTTPException(status_code=404, detail="Source not committed") from None
     text = catalog.mask_passwords(raw)

@@ -1,4 +1,5 @@
 import subprocess
+import time
 
 import pytest
 from markupsafe import escape
@@ -43,9 +44,9 @@ def _code_block(html):
 def test_source_page_shows_the_original_cobol(client):
     response = client.get("/examples/trim/source?file=0")
     assert response.status_code == 200
-    if (catalog.REPO_ROOT / ".git").exists():
+    if catalog._in_git_checkout():
         expected = subprocess.run(
-            ["git", "show", "HEAD:trim/trim.cbl"],
+            ["git", "show", "HEAD:./trim/trim.cbl"],
             cwd=catalog.REPO_ROOT,
             capture_output=True,
             check=True,
@@ -123,3 +124,10 @@ def test_unknown_example_and_source_are_404(client):
     assert client.get("/examples/nope").status_code == 404
     assert client.get("/examples/nope/source").status_code == 404
     assert client.get("/examples/trim/source?file=9").status_code == 404
+
+
+def test_masking_padded_blank_lines_stays_fast():
+    text = "           'PWD=x;'" + "\n      " + "\n           " * 20 + "MOVE 1 TO X.\n"
+    start = time.perf_counter()
+    catalog.mask_passwords(text * 50)
+    assert time.perf_counter() - start < 0.5
