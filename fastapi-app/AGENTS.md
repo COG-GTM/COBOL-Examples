@@ -25,7 +25,7 @@ Groups: `strings`, `records`, `files`, `runtime`, `screen`, `sql`. Each group ow
 1. Write the port in `app/examples/<group>.py` and register its page on that file's `router` at `/examples/<slug>`. Group routers are included before the generic placeholder route, so the port's page replaces it.
 2. Add its template under `app/templates/examples/<group>/`.
 3. Set `ported=True` on the example in `app/catalog/<group>.py`.
-4. Pin the output to real GnuCOBOL output (`cobc -x <file>.cbl`, fixed format) in `tests/fixtures/<group>/`.
+4. Pin the output to real GnuCOBOL 3.1.2 output in `tests/fixtures/<group>/`, built as the example folder's README describes and run from that folder. Most build with `cobc -x <file>.cbl` (fixed format, no `-free`); `sub_program/` must also compile and link its subprograms, `json_generate/` and `xml_generate/` need JSON and XML support, `report_writer/` writes `report.txt`, and `sql/` needs esqlOC preprocessing, `-locsql` and PostgreSQL.
 
 ## Input fidelity
 
