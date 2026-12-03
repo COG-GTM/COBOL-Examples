@@ -33,6 +33,12 @@ describe('app routes', () => {
     }
   })
 
+  it('discovers every records port', () => {
+    for (const slug of ['redifines', 'json_generate', 'xml_generate', 'search']) {
+      expect(isPorted(slug)).toBe(true)
+    }
+  })
+
   it.each(EXAMPLES.filter((e) => isPorted(e.slug)).map((e) => e.slug))(
     'routes /examples/%s to its interactive page',
     async (slug) => {
