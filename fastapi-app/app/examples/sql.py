@@ -67,9 +67,11 @@ def sqlite_seed_script(postgres_sql: str) -> str:
         for line in postgres_sql.splitlines()
         if not re.match(r"\s*(CREATE DATABASE\b|\\c\b)", line, re.IGNORECASE)
     ]
-    script = "\n".join(lines)
-    script = re.sub(r"^(\s*\w+\s+)serial\b", r"\1integer", script, flags=re.IGNORECASE | re.M)
-    return re.sub(r"\bnow\(\)", "CURRENT_TIMESTAMP", script, flags=re.IGNORECASE)
+    parts = re.split(r"('(?:[^']|'')*')", "\n".join(lines))
+    for i in range(0, len(parts), 2):
+        code = re.sub(r"\bserial\b", "integer", parts[i], flags=re.IGNORECASE)
+        parts[i] = re.sub(r"\bnow\(\)", "CURRENT_TIMESTAMP", code, flags=re.IGNORECASE)
+    return "".join(parts)
 
 
 _ONE, _ANY = object(), object()

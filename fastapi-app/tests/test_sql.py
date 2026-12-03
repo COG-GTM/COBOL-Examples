@@ -203,7 +203,7 @@ def test_like_matches_a_regex_reference_and_never_backtracks_badly():
 def test_seed_translation_keeps_quoted_values():
     script = sqlite_seed_script(
         "CREATE TABLE t (\n\tid serial not null,\n\tx varchar);\n"
-        "INSERT INTO t (x) VALUES ('1 Serial St');"
+        "INSERT INTO t (x) VALUES ('1 Serial St', 'it''s now()', now());"
     )
     assert "\tid integer not null" in script
-    assert "'1 Serial St'" in script
+    assert "'1 Serial St', 'it''s now()', CURRENT_TIMESTAMP)" in script
