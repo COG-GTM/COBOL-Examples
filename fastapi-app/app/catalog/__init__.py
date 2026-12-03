@@ -43,9 +43,7 @@ def read_source(path: str) -> str:
 
 # A COBOL literal ends with `' & '` or continues on a `-` line in column 7.
 _LITERAL_JOIN = re.compile(r"['\"]\s*&\s*['\"]|[ \t]*\r?\n[^\n]{6}-[ \t]*['\"]")
-_PASSWORD = re.compile(
-    r"(?<!\w)(?:PWD|PASSWORD)\s*=\s*(\{(?:[^}]|\}\})*\}|[^;'\"\s]*)", re.IGNORECASE
-)
+_PASSWORD = re.compile(r"(?<!\w)(?:PWD|PASSWORD)\s*=\s*(\{(?:[^}]|\}\})*\}|[^;\n]*)", re.IGNORECASE)
 
 
 def mask_passwords(text: str) -> str:

@@ -54,7 +54,8 @@ def test_source_text_is_escaped(client, monkeypatch):
 
 def test_source_viewer_masks_connection_passwords(client, monkeypatch):
     text = (
-        "'UID=demo;' & 'PWD=s3cret;' password=hunter2 PWD={a b;c}}d}; Enter password: x\n"
+        "'UID=demo;' & 'PWD=s3cret;' password=hunter2; PWD={a b;c}}d}; Enter password: x\n"
+        "           'PWD=open spaced''s \"q;'\n"
         "           'PWD=' &\n           'splitpw;' &\n"
         "           'PWD=part' &\n           'tail;' &\n"
         '           "PWD=contin\n      -    "ued;"\n'
@@ -74,10 +75,12 @@ def test_source_viewer_masks_connection_passwords(client, monkeypatch):
         "ued",
         "splitkey",
         "x y",
+        "spaced",
     ):
         assert secret not in code
     expected = (
-        "'UID=demo;' & 'PWD=****;' password=**** PWD=****; Enter password: x\n"
+        "'UID=demo;' & 'PWD=****;' password=****; PWD=****; Enter password: x\n"
+        "           'PWD=****;'\n"
         "           'PWD=' &\n           '****;' &\n"
         "           'PWD=****' &\n           '****;' &\n"
         '           "PWD=****\n      -    "****;"\n'
