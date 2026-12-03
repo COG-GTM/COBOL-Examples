@@ -12,11 +12,12 @@ def test_every_cobol_program_is_in_the_catalog():
     assert on_disk - listed == set()
 
 
-def test_every_listed_source_exists():
+def test_every_listed_source_exists_and_reads_as_utf8():
     for group in catalog.GROUPS:
         for example in group.examples:
             for path in example.sources:
                 assert (REPO_ROOT / path).is_file(), path
+                catalog.read_source(path)
 
 
 def test_slugs_are_unique():
