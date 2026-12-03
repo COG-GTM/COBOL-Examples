@@ -3,7 +3,7 @@
 {% block content %}
 <h1>{{ example.title }}</h1>
 <p>{{ example.summary }}</p>
-<form method="post" action="{{ request.url.path }}">
+<form method="post" action="{{ url_for(request.scope.route.name) }}">
   {% for field in fields %}
   <label>{{ field.label }}
     <input name="{{ field.name }}" value="{{ field.value }}" size="{{ field.size + 2 }}" autocomplete="off" spellcheck="false">
