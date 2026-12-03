@@ -43,13 +43,16 @@ def _code_block(html):
 def test_source_page_shows_the_original_cobol(client):
     response = client.get("/examples/trim/source?file=0")
     assert response.status_code == 200
-    expected = subprocess.run(
-        ["git", "show", "HEAD:trim/trim.cbl"],
-        cwd=catalog.REPO_ROOT,
-        capture_output=True,
-        check=True,
-        text=True,
-    ).stdout
+    if (catalog.REPO_ROOT / ".git").exists():
+        expected = subprocess.run(
+            ["git", "show", "HEAD:trim/trim.cbl"],
+            cwd=catalog.REPO_ROOT,
+            capture_output=True,
+            check=True,
+            text=True,
+        ).stdout
+    else:
+        expected = (catalog.REPO_ROOT / "trim/trim.cbl").read_text(encoding="utf-8")
     assert _code_block(response.text) == str(escape(expected))
 
 
