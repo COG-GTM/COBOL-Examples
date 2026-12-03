@@ -41,9 +41,12 @@ def read_source(path: str) -> str:
     return (REPO_ROOT / path).read_text(encoding="utf-8")
 
 
-_PASSWORD = re.compile(r"\b(PWD|PASSWORD)=(?:\{(?:[^}]|\}\})*\}|[^;'\"\s]*)", re.IGNORECASE)
+_PASSWORD = re.compile(
+    r"\b(PWD|PASSWORD)=((?:['\"]\s*&\s*['\"])?)(?:\{(?:[^}]|\}\})*\}|[^;'\"\s]*)",
+    re.IGNORECASE,
+)
 
 
 def display_source(path: str) -> str:
     """Source text for the viewer, with connection-string passwords masked."""
-    return _PASSWORD.sub(r"\1=****", read_source(path))
+    return _PASSWORD.sub(r"\1=\2****", read_source(path))

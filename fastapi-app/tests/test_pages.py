@@ -53,16 +53,19 @@ def test_source_text_is_escaped(client, monkeypatch):
 
 
 def test_source_viewer_masks_connection_passwords(client, monkeypatch):
-    text = "'UID=demo;' & 'PWD=s3cret;' password=hunter2 PWD={a b;c}}d}; Enter password: x"
+    text = (
+        "'UID=demo;' & 'PWD=s3cret;' password=hunter2 PWD={a b;c}}d}; Enter password: x\n"
+        "           'PWD=' &\n           'splitpw;' &"
+    )
     monkeypatch.setattr(catalog, "read_source", lambda path: text)
     code = _code_block(client.get("/examples/sql-example/source?file=0").text)
-    assert "s3cret" not in code
-    assert "hunter2" not in code
-    assert "a b" not in code
-    assert "c}}d" not in code
-    assert "PWD=****;" in code
-    assert "UID=demo;" in code
-    assert "Enter password: x" in code
+    for secret in ("s3cret", "hunter2", "a b", "c}}d", "splitpw"):
+        assert secret not in code
+    expected = (
+        "'UID=demo;' & 'PWD=****;' password=**** PWD=****; Enter password: x\n"
+        "           'PWD=' &\n           '****;' &"
+    )
+    assert code == str(escape(expected))
 
 
 def test_unknown_example_and_source_are_404(client):
