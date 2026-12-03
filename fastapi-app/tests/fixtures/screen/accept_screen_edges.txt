@@ -1,0 +1,24 @@
+Enter value or wait 3 seconds:   hi there
+You entered:   hi there
+Enter 16 chars to auto skip: short
+You entered: short
+Enter a value (no echo):
+You entered: abcdefghijklmnoz
+Enter a value: MIXED-CASE_9
+You entered: MIXED-CASE_9
+end of program, please press a key to exit
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

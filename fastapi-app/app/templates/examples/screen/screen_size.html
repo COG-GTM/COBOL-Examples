@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "examples/screen/_terminal.html" import styles, terminal %}
+{% block title %}{{ example.title }}{% endblock %}
+{% block content %}
+{{ styles() }}
+<h1>{{ example.title }}</h1>
+<p>Runs <code>get_screen_size.cbl</code> on a terminal of the size you pick. It reads the size three times with <code>ACCEPT ... FROM LINES / COLS</code>, then three times with <code>CALL "CBL_GET_SCR_SIZE"</code>, waiting for Enter after each read, so you can resize the terminal in between. A resize crops what is already on screen, as a real terminal does.</p>
+{% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+{% if not step %}
+<form method="get" action="{{ url_for('screen_size_page') }}">
+  <label>Columns <input name="columns" value="{{ columns }}" inputmode="numeric" size="4"></label>
+  <label>Lines <input name="lines" value="{{ lines }}" inputmode="numeric" size="4"></label>
+  <button type="submit">Run the program</button>
+</form>
+{% else %}
+{{ terminal(rows, "Terminal (" ~ size[1] ~ " × " ~ size[0] ~ ")") }}
+{% if step < steps %}
+<form method="get" action="{{ url_for('screen_size_page') }}">
+  <input type="hidden" name="sizes" value="{{ history }}">
+  <p class="hint">Read {{ step }} of {{ steps - 1 }}. Resize the terminal if you like, then press Enter.</p>
+  <label>Columns <input name="columns" value="{{ columns if error else size[1] }}" inputmode="numeric" size="4"></label>
+  <label>Lines <input name="lines" value="{{ lines if error else size[0] }}" inputmode="numeric" size="4"></label>
+  <button type="submit">Press Enter</button>
+</form>
+{% else %}
+<p><a href="{{ url_for('screen_size_page') }}">Run it again</a></p>
+{% endif %}
+{% endif %}
+{% include "_sources.html" %}
+{% endblock %}

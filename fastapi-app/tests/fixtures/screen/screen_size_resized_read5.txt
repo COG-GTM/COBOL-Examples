@@ -1,0 +1,20 @@
+Using 'CBL_GET_SCR_SIZE' to get screen size:
+------------------------------------------------------------
+Current screen size:
+Columns:  60
+  Lines:  20
+
+Resize and press enter to continue
+
+
+
+
+
+
+
+
+
+
+
+
+

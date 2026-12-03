@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "examples/screen/_terminal.html" import styles, terminal %}
+{% block title %}{{ example.title }}{% endblock %}
+{% block content %}
+{{ styles() }}
+<h1>{{ example.title }}</h1>
+<p>Runs <code>accept.cbl</code>: a plain line-mode <code>ACCEPT</code>, then <code>ACCEPT OMITTED</code> switches to screen mode for <code>TIMEOUT</code>, <code>AUTO-SKIP</code>, <code>NO-ECHO</code> and <code>UPPER</code>. Every answer goes into the same <code>PIC X(16)</code> field.</p>
+<form method="post" action="{{ url_for('accept_run') }}">
+  {% for name, label, hint in [
+    ("simple", "Simple accept. Enter a value:", "Line mode: the field keeps the first 16 bytes (a non-ASCII character takes 2 or more)."),
+    ("timeout", "Enter value or wait 3 seconds:", "Leave empty to let the 3 seconds run out."),
+    ("auto_skip", "Enter 16 chars to auto skip:", "The field ends by itself at 16 positions (a non-ASCII character takes one per UTF-8 byte)."),
+    ("no_echo", "Enter a value (no echo):", "Nothing shows on screen while typing."),
+    ("upper", "Enter a value:", "UPPER turns letters to uppercase."),
+  ] %}
+  <label>{{ label }}
+    <input name="{{ name }}" value="{{ values[name] }}" maxlength="{{ 16 if name == 'auto_skip' else 255 }}" autocomplete="off"{% if name == 'no_echo' %} type="password"{% endif %}>
+    <span class="hint">{{ hint }}</span>
+    {% if errors[name] %}<span class="errors" role="alert">{{ errors[name] }}</span>{% endif %}
+  </label>
+  {% endfor %}
+  <button type="submit">Run</button>
+</form>
+{% if console %}
+<p class="terminal-label">Console (line mode)</p>
+<pre class="terminal" data-testid="console">{% for line in console %}{{ line }}
+{% endfor %}</pre>
+{{ terminal(rows, "Screen mode (80 × 24)") }}
+{% endif %}
+{% include "_sources.html" %}
+{% endblock %}

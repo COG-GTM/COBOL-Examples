@@ -1,0 +1,22 @@
+{% macro styles() %}
+<style>
+  .terminal { display: inline-block; background: #000; color: #c0c0c0; padding: 0.6rem; border-radius: 6px; font: 0.85rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; overflow-x: auto; max-width: 100%; }
+  .terminal-label { color: var(--muted); font-size: 0.85rem; margin: 1rem 0 0.25rem; }
+  .bg-0 { background: #000; } .bg-1 { background: #0037da; } .bg-2 { background: #13a10e; } .bg-3 { background: #3a96dd; }
+  .bg-4 { background: #c50f1f; } .bg-5 { background: #881798; } .bg-6 { background: #c19c00; } .bg-7 { background: #cccccc; }
+  .fg-0 { color: #000; } .fg-1 { color: #0037da; } .fg-2 { color: #13a10e; } .fg-3 { color: #3a96dd; }
+  .fg-4 { color: #c50f1f; } .fg-5 { color: #881798; } .fg-6 { color: #c19c00; } .fg-7 { color: #cccccc; }
+  .hl { font-weight: 700; } .hl.fg-7 { color: #fff; }
+  .errors { color: #a4161a; font-size: 0.85rem; font-weight: 400; }
+  .hint { color: var(--muted); font-size: 0.85rem; font-weight: 400; }
+</style>
+{% endmacro %}
+
+{% macro terminal(rows, label) -%}
+<p class="terminal-label">{{ label }}</p>
+<pre class="terminal" data-testid="terminal">
+{%- for row in rows -%}
+{%- for run in row %}{% if run.css %}<span class="{{ run.css }}">{{ run.text }}</span>{% else %}{{ run.text }}{% endif %}{% endfor %}
+{% endfor -%}
+</pre>
+{%- endmacro %}

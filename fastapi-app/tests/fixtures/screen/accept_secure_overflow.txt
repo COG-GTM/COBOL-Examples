@@ -1,0 +1,24 @@
+Enter password: ****************
+   You entered:   pass word abcn
+end of program, please press a key to exit
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
