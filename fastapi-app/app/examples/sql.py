@@ -72,11 +72,25 @@ def sqlite_seed_script(postgres_sql: str) -> str:
     return re.sub(r"\bnow\(\)", "CURRENT_TIMESTAMP", script, flags=re.IGNORECASE)
 
 
+def postgres_like(pattern: str | None, value: str | None, escape: str = "\\") -> bool | None:
+    """``value LIKE pattern ESCAPE escape`` as PostgreSQL evaluates it: case sensitive."""
+    if pattern is None or value is None:
+        return None
+    regex = []
+    chars = iter(pattern)
+    for c in chars:
+        if c == escape:
+            regex.append(re.escape(next(chars, "")))
+        else:
+            regex.append({"%": ".*", "_": "."}.get(c) or re.escape(c))
+    return re.fullmatch("".join(regex), value, re.DOTALL) is not None
+
+
 def connect() -> sqlite3.Connection:
     conn = sqlite3.connect(":memory:")
-    conn.execute("PRAGMA case_sensitive_like = ON")
-    if conn.execute("SELECT 'a' LIKE 'A'").fetchone()[0]:
-        raise RuntimeError("this SQLite build ignores PRAGMA case_sensitive_like")
+    # SQLite's own LIKE ignores ASCII case unless built with case_sensitive_like.
+    conn.create_function("like", 2, postgres_like, deterministic=True)
+    conn.create_function("like", 3, postgres_like, deterministic=True)
     conn.executescript(sqlite_seed_script(catalog.read_source(SEED_SCRIPT)))
     return conn
 

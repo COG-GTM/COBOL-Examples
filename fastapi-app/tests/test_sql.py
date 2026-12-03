@@ -159,3 +159,15 @@ def test_form_encoded_size_matches_what_browsers_send(text, sent):
 
     assert form_encoded_size(text) == len(sent)
     assert form_encoded_size("😀") == len("%F0%9F%98%80")
+
+
+def test_like_is_case_sensitive_and_honors_escapes():
+    from app.examples.sql import connect
+
+    conn = connect()
+    one = lambda sql: conn.execute(sql).fetchone()[0]  # noqa: E731
+    assert one("SELECT 'a' LIKE 'A'") == 0
+    assert one("SELECT 'John' LIKE 'J_hn%'") == 1
+    assert one("SELECT 'a%b' LIKE 'a\\%b' ESCAPE '\\'") == 1
+    assert one("SELECT 'axb' LIKE 'a\\%b' ESCAPE '\\'") == 0
+    assert one("SELECT NULL LIKE 'a'") is None
