@@ -1,3 +1,4 @@
+import os
 import re
 import subprocess
 from dataclasses import dataclass
@@ -43,7 +44,10 @@ class SourceUnavailable(LookupError):
 
 
 class GitUnavailable(SourceUnavailable):
-    """The repository is a git checkout but git can't be run."""
+    """The repository is a git checkout but git can't read it (missing, timed out, refused)."""
+
+
+_NOT_IN_HEAD = re.compile(r"(?:exists on disk, but not|does not exist) in 'HEAD'")
 
 
 def _in_git_checkout() -> bool:
@@ -68,11 +72,14 @@ def read_source(path: str) -> str:
             capture_output=True,
             check=True,
             timeout=5,
+            env={**os.environ, "LC_ALL": "C"},
         ).stdout
-    except OSError as error:
+    except subprocess.CalledProcessError as error:
+        if _NOT_IN_HEAD.search(error.stderr.decode("utf-8", "replace")):
+            raise SourceUnavailable(path) from error
         raise GitUnavailable(path) from error
-    except subprocess.SubprocessError as error:
-        raise SourceUnavailable(path) from error
+    except (OSError, subprocess.SubprocessError) as error:
+        raise GitUnavailable(path) from error
     return committed.decode("utf-8")
 
 
@@ -80,7 +87,7 @@ def read_source(path: str) -> str:
 # sequence numbers in columns 1-6, blank lines, `*>` inline comments and `*` or `/` comment lines.
 _COMMENT_LINE = r"\r?\n[^\n]{6}[*/][^\n]*"
 _NEXT_LINE = r"\r?\n[^\n]{6}(?=[ \t])"
-_GAP = rf"(?:{_COMMENT_LINE}|{_NEXT_LINE}|\*>[^\n]*|\s)*"
+_GAP = rf"(?:{_COMMENT_LINE}|{_NEXT_LINE}|\*>[^\n]*|\s)*+"
 _LITERAL_JOIN = re.compile(
     rf"['\"]{_GAP}&{_GAP}['\"]|[ \t]*(?:{_COMMENT_LINE}|\r?\n[ \t]*(?=\r?\n))*"
     rf"\r?\n[^\n]{{6}}-[ \t]*['\"]"

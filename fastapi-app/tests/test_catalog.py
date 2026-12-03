@@ -1,3 +1,4 @@
+import shutil
 import subprocess
 
 import pytest
@@ -37,6 +38,9 @@ def test_slugs_are_unique():
     assert len(slugs) == len(set(slugs))
 
 
+requires_git = pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
+
+
 def _git(cwd, *args):
     subprocess.run(
         ["git", "-c", "user.name=test", "-c", "user.email=test@example.com", *args],
@@ -46,6 +50,7 @@ def _git(cwd, *args):
     )
 
 
+@requires_git
 def test_source_is_read_from_the_last_commit(tmp_path, monkeypatch):
     (tmp_path / "trim").mkdir()
     source = tmp_path / "trim" / "trim.cbl"
@@ -66,15 +71,31 @@ def test_source_falls_back_to_disk_without_a_checkout(tmp_path, monkeypatch):
     assert catalog.read_source("trim/trim.cbl") == "on disk\n"
 
 
+@requires_git
 def test_uncommitted_source_in_a_checkout_is_refused(tmp_path, monkeypatch):
+    (tmp_path / "README.md").write_text("committed\n")
     _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", ".")
+    _git(tmp_path, "commit", "-qm", "init")
     (tmp_path / "trim").mkdir()
     (tmp_path / "trim" / "trim.cbl").write_text("never committed\n")
     monkeypatch.setattr(catalog, "REPO_ROOT", tmp_path)
-    with pytest.raises(catalog.SourceUnavailable):
+    with pytest.raises(catalog.SourceUnavailable) as raised:
+        catalog.read_source("trim/trim.cbl")
+    assert not isinstance(raised.value, catalog.GitUnavailable)
+
+
+@requires_git
+def test_unreadable_checkout_is_a_git_error(tmp_path, monkeypatch):
+    _git(tmp_path, "init", "-q")
+    (tmp_path / "trim").mkdir()
+    (tmp_path / "trim" / "trim.cbl").write_text("on disk\n")
+    monkeypatch.setattr(catalog, "REPO_ROOT", tmp_path)
+    with pytest.raises(catalog.GitUnavailable):
         catalog.read_source("trim/trim.cbl")
 
 
+@requires_git
 def test_checkout_without_git_is_refused(tmp_path, monkeypatch):
     _git(tmp_path, "init", "-q")
     (tmp_path / "trim").mkdir()
@@ -85,6 +106,7 @@ def test_checkout_without_git_is_refused(tmp_path, monkeypatch):
         catalog.read_source("trim/trim.cbl")
 
 
+@requires_git
 def test_source_in_a_parent_checkout_is_refused(tmp_path, monkeypatch):
     _git(tmp_path, "init", "-q")
     project = tmp_path / "vendor" / "cobol"
