@@ -16,6 +16,25 @@ router = APIRouter()
 
 
 # --- GnuCOBOL data rules -------------------------------------------------------------------------
+#
+# COBOL storage is bytes, and cobc counts PIC X widths, UNSTRING positions and ACCEPT lengths
+# in UTF-8 bytes. The ports run on "byte strings": text whose characters are the input's UTF-8
+# bytes (one ``str`` character per byte, via latin-1), turned back into text for the page. A
+# multibyte character cut at a field boundary shows as U+FFFD, as a terminal shows it.
+
+
+def to_bytes(text: str) -> str:
+    """Text as a byte string: one character per UTF-8 byte."""
+    return text.encode("utf-8").decode("latin-1")
+
+
+def from_bytes(data: str) -> str:
+    """A byte string written to the terminal, back as text."""
+    return data.encode("latin-1").decode("utf-8", errors="replace")
+
+
+def run_on_bytes(program, *inputs: str) -> str:
+    return from_bytes(program(*(to_bytes(value) for value in inputs)))
 
 
 def pic_x(value: str, width: int) -> str:
@@ -81,7 +100,7 @@ def move_to_unsigned(value: str, digits: int) -> str:
 
 
 def accept_unsigned(line: str, digits: int) -> str:
-    """ACCEPT into unsigned ``PIC 9(digits)``: only the first ``digits`` characters are moved."""
+    """ACCEPT into unsigned ``PIC 9(digits)``: only the first ``digits`` bytes are moved."""
     return move_to_unsigned(line[:digits], digits)
 
 
@@ -119,7 +138,7 @@ def _numval_is_valid(field: str) -> bool:
 
 def numval(field: str) -> Fraction:
     """FUNCTION NUMVAL as GnuCOBOL 3.1.2 evaluates it; an invalid argument gives 0. A CR or DB
-    in the field's last two characters is not seen as a sign."""
+    in the field's last two bytes is not seen as a sign."""
     if not _numval_is_valid(field):
         return Fraction(0)
     digits, scale, point, negative = "", 0, False, False
@@ -463,7 +482,7 @@ ACCEPT_NOTE = (
 def _trim_page(request: Request, value: str):
     fields = [Field("value", "ws-test-string-1 (PIC X(30)) VALUE", value, 30)]
     note = "The value replaces the literal in ws-test-string-1's VALUE clause; spaces are kept."
-    return _program_page(request, "trim", fields, run_trim(value), note)
+    return _program_page(request, "trim", fields, run_on_bytes(run_trim, value), note)
 
 
 @router.get("/examples/trim", response_class=HTMLResponse)
@@ -484,7 +503,9 @@ def _unstring_page(request: Request, values: dict[str, str]):
     }
     fields = [Field(name, labels[name], values[name], 30) for name in UNSTRING_DEFAULTS]
     note = "Each value replaces the literal MOVEd into ws-source-str before that example."
-    return _program_page(request, "unstring", fields, run_unstring(**values), note)
+    return _program_page(
+        request, "unstring", fields, run_on_bytes(run_unstring, *values.values()), note
+    )
 
 
 @router.get("/examples/unstring", response_class=HTMLResponse)
@@ -507,7 +528,9 @@ def _is_numeric_page(request: Request, values: dict[str, str]):
         "trimmed": "(trim) Enter a third value",
     }
     fields = [Field(name, labels[name], values[name], 10) for name in IS_NUMERIC_DEFAULTS]
-    return _program_page(request, "is-numeric", fields, run_is_numeric(**values), ACCEPT_NOTE)
+    return _program_page(
+        request, "is-numeric", fields, run_on_bytes(run_is_numeric, *values.values()), ACCEPT_NOTE
+    )
 
 
 @router.get("/examples/is-numeric", response_class=HTMLResponse)
@@ -528,7 +551,9 @@ def _numval_page(request: Request, values: dict[str, str]):
         Field("first", "Enter first number (PIC X(10), read with NUMVAL)", values["first"], 10),
         Field("second", "Enter second number (PIC 9(10))", values["second"], 10),
     ]
-    return _program_page(request, "numval", fields, run_numval(**values), ACCEPT_NOTE)
+    return _program_page(
+        request, "numval", fields, run_on_bytes(run_numval, *values.values()), ACCEPT_NOTE
+    )
 
 
 @router.get("/examples/numval", response_class=HTMLResponse)
@@ -543,7 +568,7 @@ def numval_run(request: Request, form: CobolForm):
 
 def _comp_page(request: Request, line: str):
     fields = [Field("input", "INPUT (PIC 999)", line, 3)]
-    return _program_page(request, "comp-test", fields, run_comp(line), ACCEPT_NOTE)
+    return _program_page(request, "comp-test", fields, run_on_bytes(run_comp, line), ACCEPT_NOTE)
 
 
 @router.get("/examples/comp-test", response_class=HTMLResponse)

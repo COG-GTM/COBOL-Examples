@@ -5,13 +5,18 @@ from dataclasses import replace
 import pytest
 
 from app.examples import strings
-from tests.conftest import fixture
+from tests.conftest import FIXTURES, fixture
 
 
 def output(response) -> str:
     assert response.status_code == 200
     text = response.text.split('<pre class="output" data-testid="output">', 1)[1]
     return html.unescape(text.split("</pre>", 1)[0])
+
+
+def terminal(name: str) -> str:
+    """A fixture as raw cobc output bytes, shown as a terminal shows them."""
+    return (FIXTURES / "strings" / f"{name}.txt").read_bytes().decode("utf-8", errors="replace")
 
 
 def screen(response) -> str:
@@ -195,3 +200,56 @@ def test_display_comp_2_drops_one_exponent_zero():
     assert strings.display_comp_2(1.2345678901234567e17) == "1.234567890123457E+17"
     assert strings.display_comp_2(1e-6) == "1E-6"
     assert strings.display_comp_2(0.0) == "0"
+
+
+@pytest.mark.parametrize(
+    ("value", "name"),
+    [("  José  Ñandú ", "trim-utf8-1"), ("ñandú ñandú ñandú ñandú ñandú", "trim-utf8-2")],
+)
+def test_trim_counts_utf8_bytes_like_cobc(client, value, name):
+    assert output(client.post("/examples/trim", data={"value": value})) == terminal(name)
+
+
+@pytest.mark.parametrize(
+    ("simple", "single", "multi", "name"),
+    [
+        ("José Ñandú", "á<<é>í!ó|ú", "ñ<ü>ç!ß|ø<<", "unstring-utf8-1"),
+        ("Ñandú", "ñandúñandúñandú|x", "José", "unstring-utf8-2"),
+    ],
+)
+def test_unstring_counts_utf8_bytes_like_cobc(client, simple, single, multi, name):
+    data = {"simple": simple, "single": single, "multi": multi}
+    assert output(client.post("/examples/unstring", data=data)) == terminal(name)
+
+
+@pytest.mark.parametrize(
+    ("lines", "name"),
+    [
+        (["José", "Ñandú", " Ñandú "], "is-numeric-utf8"),
+        (["ñandúñandú", "ñandúñandú", "１２３"], "is-numeric-utf8-long"),
+    ],
+)
+def test_is_numeric_counts_utf8_bytes_like_cobc(client, lines, name):
+    data = dict(zip(["plain", "justified", "trimmed"], lines, strict=True))
+    assert output(client.post("/examples/is-numeric", data=data)) == terminal(name)
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "name"),
+    [
+        ("Ñandú", "12", "numval-utf8"),
+        ("5é", "é5", "numval-utf8-digits"),
+        ("123456789é", "123456789é", "numval-utf8-cut"),
+    ],
+)
+def test_numval_counts_utf8_bytes_like_cobc(client, first, second, name):
+    data = {"first": first, "second": second}
+    assert output(client.post("/examples/numval", data=data)) == terminal(name)
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [("é5", "comp-utf8"), ("5é", "comp-utf8-after"), ("１", "comp-utf8-fullwidth")],
+)
+def test_comp_counts_utf8_bytes_like_cobc(client, line, name):
+    assert output(client.post("/examples/comp-test", data={"input": line})) == terminal(name)

@@ -1,0 +1,6 @@
+(plain) Enter a value: José
+José      is not numeric.
+(right justify, zero fill) Enter another value: Ñandú
+000Ñandú is not numeric.
+(trim) Enter a third value:  Ñandú 
+Ñandú is not numeric.

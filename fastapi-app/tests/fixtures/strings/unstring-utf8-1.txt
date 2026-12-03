@@ -1,0 +1,119 @@
+ 
+=================================================
+EX 1 : SIMPLE UNSTRING
+ 
+SOURCE STRING: José Ñandú                 
+PART1: José          
+PART2: Ñandú        
+ 
+=================================================
+EX 2 : UNSTRING MULTIPLE TIMES INTO SAME DEST.
+ 
+SOURCE STRING: José Ñandú                 
+ERROR: OVERFLOW
+PART VALUE: José          
+POINTER: 00007
+Successfully unstrung.
+PART VALUE: Ñandú        
+POINTER: 00031
+ 
+=================================================
+EX 3 : UNSTRING INTO EXPLICIT FIELDS
+ 
+SOURCE STRING: José Ñandú                 
+Successfully unstrung.
+PART1: José          
+PART2: Ñandú        
+POINTER: 00031
+ 
+=================================================
+EX 4 : UNSTRING WITH MULTIPLE DELIMITERS 
+ 
+SOURCE STRING: á<<é>í!ó|ú               
+ 
+VALUE: á   
+DELIMITER: <
+CHAR COUNT:2
+CURRENT POINTER: 00005
+TOTAL FIELDS FILLED: 01
+-------------------------------------------
+ 
+VALUE: é   
+DELIMITER: >
+CHAR COUNT:2
+CURRENT POINTER: 00008
+TOTAL FIELDS FILLED: 02
+-------------------------------------------
+ 
+VALUE: í   
+DELIMITER: !
+CHAR COUNT:2
+CURRENT POINTER: 00011
+TOTAL FIELDS FILLED: 03
+-------------------------------------------
+ 
+VALUE: ó   
+DELIMITER: |
+CHAR COUNT:2
+CURRENT POINTER: 00014
+TOTAL FIELDS FILLED: 04
+-------------------------------------------
+ 
+VALUE: ú   
+DELIMITER:  
+CHAR COUNT:7
+CURRENT POINTER: 00031
+TOTAL FIELDS FILLED: 05
+-------------------------------------------
+ 
+=================================================
+EX 5 : UNSTRING WITH MULTIPLE DELIMITERS INTO MULTIPLE DESTINATIONS
+ 
+SOURCE STRING: ñ<ü>ç!ß|ø<<              
+ 
+STRING NUMBER: +000000001
+VALUE: ñ   
+DELIMITER: <
+CHAR COUNT:2
+-------------------------------------------
+ 
+STRING NUMBER: +000000002
+VALUE: ü   
+DELIMITER: >
+CHAR COUNT:2
+-------------------------------------------
+ 
+STRING NUMBER: +000000003
+VALUE: ç   
+DELIMITER: !
+CHAR COUNT:2
+-------------------------------------------
+ 
+STRING NUMBER: +000000004
+VALUE: ß   
+DELIMITER: |
+CHAR COUNT:2
+-------------------------------------------
+ 
+STRING NUMBER: +000000005
+VALUE: ø   
+DELIMITER: <
+CHAR COUNT:2
+-------------------------------------------
+ 
+STRING NUMBER: +000000006
+VALUE:      
+DELIMITER:  
+CHAR COUNT:4
+-------------------------------------------
+TOTALS: 
+FIELDS FILLED: 06
+ 
+=================================================
+EX 6 : UNSTRING FORMATTED NUMBER
+ 
+SOURCE VALUE: $123,456.12
+PART 1: 123
+PART 2: 456
+PART 3: 012
+ 
