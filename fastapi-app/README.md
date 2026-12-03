@@ -15,7 +15,7 @@ uv run uvicorn app.main:app --reload
 Then open http://127.0.0.1:8000.
 
 - Each ported example's form takes the same input the COBOL program reads from the terminal or the command line. Input is used exactly as typed: leading and trailing spaces are kept, and an empty field counts as empty input.
-- The **Original source** links on each page show the `.cbl` files (and READMEs) from this repository as they are in your checkout.
+- The **Original source** links on each page show the `.cbl` files (and READMEs) from this repository as last committed, so local edits don't show; outside a git checkout they show the files on disk.
 - FastAPI also serves its generated API docs at `/docs`.
 
 ## Test it
@@ -32,7 +32,7 @@ To refresh a fixture, build the original program with GnuCOBOL 3.1.2 as its fold
 
 ## Host it
 
-The app is a single ASGI process with no state on disk, so any Python host works. It reads the COBOL sources from the repository checkout, so deploy the whole repository, not just `fastapi-app/`:
+The app is a single ASGI process with no state on disk, so any Python host works. It reads the COBOL sources from the repository (the committed copy when it's a git checkout), so deploy the whole repository, not just `fastapi-app/`:
 
 ```sh
 cd fastapi-app
@@ -40,7 +40,7 @@ uv sync --no-dev --locked
 uv run --no-dev uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers
 ```
 
-Run a reverse proxy on the same machine to handle TLS, answer only for the app's own hostname (reject any other `Host`) and pass that `Host` header through, set `X-Forwarded-Proto: https`, replace `X-Forwarded-For` with the client's address, and forward to `127.0.0.1:8000`, so clients never reach the app over plain HTTP. If the proxy runs on another host, bind to a private interface instead, add `--forwarded-allow-ips <proxy IP>` so links keep the `https` scheme, and firewall port 8000. There is no login. It is a demo, so don't serve a checkout that holds real credentials (the SQL example's connection string is meant to be edited locally).
+Run a reverse proxy on the same machine to handle TLS, answer only for the app's own hostname (reject any other `Host`) and pass that `Host` header through, set `X-Forwarded-Proto: https`, replace `X-Forwarded-For` with the client's address, and forward to `127.0.0.1:8000`, so clients never reach the app over plain HTTP. If the proxy runs on another host, bind to a private interface instead, add `--forwarded-allow-ips <proxy IP>` so links keep the `https` scheme, and firewall port 8000. There is no login. It is a demo: the source pages show committed files with connection-string passwords masked, but never commit real credentials, and don't deploy a copy without git history that holds them.
 
 ## How the examples map
 
