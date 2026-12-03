@@ -1,7 +1,6 @@
 """Ports of the runtime examples: command-line arguments, ACCEPT FROM, sub programs and
 DISPLAY timing."""
 
-import getpass
 import re
 import shlex
 import string
@@ -30,11 +29,16 @@ def accepted_line(typed: str) -> str:
     return re.split(r"\r\n|\r|\n", typed, maxsplit=1)[0]
 
 
+MAX_COMMAND_LINE = 4096
+
+
 def split_command_line(command_line: str) -> list[str]:
     """Split a typed command line into arguments the way a POSIX shell would.
 
-    Raises ``ValueError`` for an unclosed quote.
+    Raises ``ValueError`` for an unclosed quote or a line over ``MAX_COMMAND_LINE`` characters.
     """
+    if len(command_line) > MAX_COMMAND_LINE:
+        raise ValueError(f"longer than {MAX_COMMAND_LINE} characters")
     return shlex.split(command_line)
 
 
@@ -211,7 +215,7 @@ def _accept_from_defaults() -> dict[str, str]:
     return {
         "args": '"this is one cmd arg" these are individual',
         "console": "value",
-        "user": getpass.getuser(),
+        "user": "guest",
         "lines": "24",
         "columns": "80",
         "clock": "",
@@ -316,7 +320,7 @@ SYNTAXES = (
     'display "@" at ws-screen-position',
     'display "@" line ws-row-idx column ws-col-idx',
 )
-_TIME = re.compile(r"[0-9]{8}")
+_TIME = re.compile(r"([01][0-9]|2[0-3])[0-5][0-9][0-5][0-9][0-9]{2}")
 
 
 @dataclass(frozen=True)
@@ -391,13 +395,15 @@ def measure_pass() -> list[tuple[str, str]]:
 
 def parse_times(text: str) -> list[tuple[str, str]]:
     """20 ``start end`` pairs of hhmmssnn times, one per run, 10 for each pass."""
-    tokens = text.split()
-    if len(tokens) != 2 * RUNS * len(SYNTAXES) or not all(_TIME.fullmatch(t) for t in tokens):
+    rows = [line.split() for line in text.splitlines() if line.strip()]
+    if len(rows) != RUNS * len(SYNTAXES) or not all(
+        len(row) == 2 and all(_TIME.fullmatch(t) for t in row) for row in rows
+    ):
         raise ValueError(
-            f"Enter {RUNS * len(SYNTAXES)} lines of two 8-digit times (hhmmssnn), "
+            f"Enter {RUNS * len(SYNTAXES)} lines of two clock times (hhmmssnn), "
             "start and end, or leave the box empty to measure."
         )
-    return list(zip(tokens[::2], tokens[1::2], strict=True))
+    return [(start, end) for start, end in rows]
 
 
 def display_timing(times: list[tuple[str, str]]) -> list[dict]:

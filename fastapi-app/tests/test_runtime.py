@@ -54,6 +54,9 @@ def test_command_lines_split_like_a_shell():
     assert split("   ") == []
     with pytest.raises(ValueError):
         split('"unclosed')
+    assert len(split("a " * 2048)) == 2048
+    with pytest.raises(ValueError):
+        split("a" * 4097)
 
 
 def test_read_cmd_line_args_matches_cobc():
@@ -146,6 +149,8 @@ def test_command_args_page_reports_an_unclosed_quote(client):
     response = client.post("/examples/read-command-args", data={"args": '"oops'})
     assert response.status_code == 422
     assert "No closing quotation" in response.text
+    long = client.post("/examples/read-command-args", data={"args": "a" * 4097})
+    assert long.status_code == 422
     assert 'data-testid="full"' not in response.text
 
 
@@ -219,10 +224,24 @@ def test_display_timing_page_measures_by_default(client):
     assert re.search(r"\d\d\.\d\d", pre(page, "screen-1"))
 
 
-def test_display_timing_page_rejects_bad_times(client):
-    response = client.post("/examples/display-timing", data={"times": "1000 2000"})
+@pytest.mark.parametrize(
+    "times",
+    [
+        "1000 2000",
+        "\n".join(["10000000 10000001"] * 19 + ["10006000 10006100"]),
+        "\n".join(["10000000 10000001 10000002"] + ["10000000 10000001"] * 18 + ["10000000"]),
+        "\n".join(["24000000 00000001"] + ["10000000 10000001"] * 19),
+    ],
+)
+def test_display_timing_page_rejects_bad_times(client, times):
+    response = client.post("/examples/display-timing", data={"times": times})
     assert response.status_code == 422
-    assert "Enter 20 lines of two 8-digit times" in response.text
+    assert "Enter 20 lines of two clock times" in response.text
+
+
+def test_accept_from_defaults_to_a_demo_user(client):
+    page = client.get("/examples/accept-from").text
+    assert "accept from user name: guest" in pre(page, "output")
 
 
 def test_runtime_examples_are_ported(client):
