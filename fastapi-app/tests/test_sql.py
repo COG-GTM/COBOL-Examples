@@ -148,3 +148,14 @@ def test_pages_never_show_the_connection_password(client):
     pages += [r.text for r in responses]
     assert all("PWD=password" not in html for html in pages)
     assert sum("PWD=****;" in html for html in pages) == 2
+
+
+@pytest.mark.parametrize(
+    ("text", "sent"),
+    [("aZ09*-._", "aZ09*-._"), (" ", "+"), ("~", "%7E"), ('"', "%22"), ("é", "%C3%A9")],
+)
+def test_form_encoded_size_matches_what_browsers_send(text, sent):
+    from app.examples.sql import form_encoded_size
+
+    assert form_encoded_size(text) == len(sent)
+    assert form_encoded_size("😀") == len("%F0%9F%98%80")
