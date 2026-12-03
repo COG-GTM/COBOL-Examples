@@ -13,7 +13,7 @@
 <form method="post" action="{{ url_for('sql_example_input') }}" class="terminal-input">
   <input type="hidden" name="history" value="{{ history }}">
   <label>{{ session.prompt }}
-    <input type="text" name="line" autocomplete="off" autofocus spellcheck="false">
+    <input type="text" name="line" maxlength="{{ max_line }}" autocomplete="off" autofocus spellcheck="false">
   </label>
   <button type="submit">Enter</button>
 </form>

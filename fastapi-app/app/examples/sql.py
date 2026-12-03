@@ -11,12 +11,13 @@ import re
 import sqlite3
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from urllib.parse import urlencode
 
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 
 from app import catalog
-from app.forms import CobolForm
+from app.forms import MAX_FORM_BYTES, CobolForm
 from app.templating import templates
 
 router = APIRouter()
@@ -24,6 +25,10 @@ router = APIRouter()
 SEED_SCRIPT = "sql/create_test_db.sql"
 # The page replays every input on each request; this bounds that work.
 MAX_INPUTS = 200
+# A typed line is kept to the input box's maxlength; the next post must still fit
+# under the form cap with the history and one such line (up to 9 bytes a char).
+MAX_LINE = 256
+HISTORY_BUDGET = MAX_FORM_BYTES - 4096
 
 _COLUMNS = "ID, FIRST_NAME, LAST_NAME, PHONE, ADDRESS, IS_ENABLED, CREATE_DT, MOD_DT"
 ACCOUNT_ALL_CUR = f"SELECT {_COLUMNS} FROM ACCOUNTS ORDER BY ID"
@@ -204,6 +209,10 @@ def _query_accounts(conn: sqlite3.Connection, out, accept) -> None:
         again = accept(1, "Search again").upper() == "Y"
 
 
+def _history_too_big(history: list[str]) -> bool:
+    return len(urlencode({"history": json.dumps(history)})) > HISTORY_BUDGET
+
+
 def _page(request: Request, inputs: list[str], limit_reached: bool = False):
     return templates.TemplateResponse(
         request,
@@ -213,6 +222,7 @@ def _page(request: Request, inputs: list[str], limit_reached: bool = False):
             "session": run(inputs),
             "history": json.dumps(inputs),
             "limit_reached": limit_reached,
+            "max_line": MAX_LINE,
         },
     )
 
@@ -233,5 +243,6 @@ def sql_example_input(request: Request, form: CobolForm):
     history = history[:MAX_INPUTS]
     line = form.get("line")
     if line is not None and len(history) < MAX_INPUTS:
-        history.append(line.replace("\r", "").split("\n")[0])
-    return _page(request, history, limit_reached=len(history) >= MAX_INPUTS)
+        history.append(line.replace("\r", "").split("\n")[0][:MAX_LINE])
+    limit_reached = len(history) >= MAX_INPUTS or _history_too_big(history)
+    return _page(request, history, limit_reached=limit_reached)

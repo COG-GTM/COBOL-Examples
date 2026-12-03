@@ -1,6 +1,7 @@
 import json
 import re
 from html import unescape
+from urllib.parse import urlencode
 
 import pytest
 
@@ -117,3 +118,20 @@ def test_page_caps_the_replayed_history(client):
     assert _terminal(response.text) == run(["1"] * MAX_INPUTS).transcript
     assert "input limit" in response.text
     assert 'name="line"' not in response.text
+
+
+def test_page_stops_before_the_history_outgrows_the_form_cap(client):
+    from app.examples.sql import MAX_LINE
+    from app.forms import MAX_FORM_BYTES
+
+    line = "\x01" * MAX_LINE
+    history = "[]"
+    for _ in range(100):
+        response = client.post("/examples/sql-example", data={"history": history, "line": line})
+        assert response.status_code == 200
+        if 'name="line"' not in response.text:
+            break
+        history = _history(response.text)
+        assert len(json.loads(history)[-1]) == MAX_LINE
+        assert len(urlencode({"history": history, "line": "\uffff" * MAX_LINE})) <= MAX_FORM_BYTES
+    assert "input limit" in response.text
