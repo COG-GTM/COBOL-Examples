@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ example.title }}{% endblock %}
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }}</p>
+<p>The <code>accounts</code> table is seeded from <code>sql/create_test_db.sql</code> into SQLite for each run. Menu choices 1, 2 and 3 open the program's three cursors: all accounts, disabled accounts, and a <code>LIKE</code> search over first name, last name, phone and address.</p>
+
+<pre class="output terminal" id="terminal" aria-label="Program output" style="max-height: 34rem; overflow-y: auto;">{{ session.transcript }}</pre>
+
+{% if limit_reached and session.prompt %}
+<p class="notice">This session reached its input limit; restart the program to continue.</p>
+{% elif session.prompt %}
+<form method="post" action="{{ url_for('sql_example_input') }}" class="terminal-input">
+  <input type="hidden" name="history" value="{{ history }}">
+  <label>{{ session.prompt }}
+    <input type="text" name="line" maxlength="{{ max_line }}" autocomplete="off" autofocus spellcheck="false">
+  </label>
+  <button type="submit">Enter</button>
+</form>
+{% else %}
+<p class="notice">The program has ended.</p>
+{% endif %}
+<p><a href="{{ url_for('sql_example') }}">Restart the program</a></p>
+{% include "_sources.html" %}
+<script>
+  const terminal = document.getElementById("terminal");
+  terminal.scrollTop = terminal.scrollHeight;
+</script>
+{% endblock %}
