@@ -203,9 +203,15 @@ def test_like_matches_a_regex_reference_and_never_backtracks_badly():
 
 
 def test_seed_translation_keeps_quoted_values():
+    import sqlite3
+
     script = sqlite_seed_script(
-        "CREATE TABLE t (\n\tid serial not null,\n\tx varchar);\n"
-        "INSERT INTO t (x) VALUES ('1 Serial St', 'it''s now()', now());"
+        "CREATE TABLE t (\n\tid serial not null,\n\tx varchar,\n\ty varchar,\n"
+        "\tz timestamp, primary key (id));\n"
+        "INSERT INTO t (x, y, z) VALUES ('1 Serial St', 'it''s now()', now());"
     )
-    assert "\tid integer not null" in script
-    assert "'1 Serial St', 'it''s now()', CURRENT_TIMESTAMP)" in script
+    conn = sqlite3.connect(":memory:")
+    conn.executescript(script)
+    row = conn.execute("SELECT id, x, y, z FROM t").fetchone()
+    assert row[:3] == (1, "1 Serial St", "it's now()")
+    assert re.fullmatch(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d", row[3])
