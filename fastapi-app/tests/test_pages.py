@@ -1,3 +1,5 @@
+import subprocess
+
 import pytest
 from markupsafe import escape
 
@@ -41,7 +43,13 @@ def _code_block(html):
 def test_source_page_shows_the_original_cobol(client):
     response = client.get("/examples/trim/source?file=0")
     assert response.status_code == 200
-    expected = (catalog.REPO_ROOT / "trim/trim.cbl").read_text(encoding="utf-8")
+    expected = subprocess.run(
+        ["git", "show", "HEAD:trim/trim.cbl"],
+        cwd=catalog.REPO_ROOT,
+        capture_output=True,
+        check=True,
+        text=True,
+    ).stdout
     assert _code_block(response.text) == str(escape(expected))
 
 
@@ -61,7 +69,8 @@ def test_source_viewer_masks_connection_passwords(client, monkeypatch):
         '           "PWD=contin\n      -    "ued;"\n'
         "           'PW' & 'D=splitkey;' 'PWD=' & '{x y;z}';\n"
         "           'PWD=' & *> set below\n      * real one\n           'cmtpw;'\n"
-        '           "PWD=cont\n      * note\n      -    "inued;"'
+        '           "PWD=cont\n      * note\n      -    "inued;"\n'
+        "           'X' & *> PWD=incomment;\n           'Y'"
     )
     monkeypatch.setattr(catalog, "read_source", lambda path: text)
     code = _code_block(client.get("/examples/sql-example/source?file=0").text)
@@ -80,6 +89,7 @@ def test_source_viewer_masks_connection_passwords(client, monkeypatch):
         "spaced",
         "cmtpw",
         "inued",
+        "incomment",
     ):
         assert secret not in code
     expected = (
@@ -90,7 +100,8 @@ def test_source_viewer_masks_connection_passwords(client, monkeypatch):
         '           "PWD=****\n      -    "****;"\n'
         "           'PW' & 'D=****;' 'PWD=' & '****';\n"
         "           'PWD=' & *> set below\n      * real one\n           '****;'\n"
-        '           "PWD=****\n      * note\n      -    "****;"'
+        '           "PWD=****\n      * note\n      -    "****;"\n'
+        "           'X' & *> PWD=****;\n           'Y'"
     )
     assert code == str(escape(expected))
 
