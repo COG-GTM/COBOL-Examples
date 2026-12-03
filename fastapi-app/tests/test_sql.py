@@ -135,3 +135,15 @@ def test_page_stops_before_the_history_outgrows_the_form_cap(client):
         assert len(json.loads(history)[-1]) == MAX_LINE
         assert len(urlencode({"history": history, "line": "\uffff" * MAX_LINE})) <= MAX_FORM_BYTES
     assert "input limit" in response.text
+
+
+def test_pages_never_show_the_connection_password(client):
+    from app import catalog
+
+    pages = [client.get("/examples/sql-example").text]
+    sources = catalog.find("sql-example").sources
+    pages += [
+        client.get(f"/examples/sql-example/source?file={i}").text for i in range(len(sources))
+    ]
+    assert all("PWD=password" not in html for html in pages)
+    assert sum("PWD=****;" in html for html in pages) == 2
