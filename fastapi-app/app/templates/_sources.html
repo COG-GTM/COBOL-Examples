@@ -1,0 +1,6 @@
+<nav class="sources" aria-label="Original sources">
+  <span>Original source:</span>
+  {% for path in example.sources %}
+  <a href="{{ url_for('source', slug=example.slug) }}?file={{ loop.index0 }}">{{ path }}</a>
+  {% endfor %}
+</nav>

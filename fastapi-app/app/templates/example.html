@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ example.title }}{% endblock %}
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }}</p>
+<p class="notice">This example has not been ported yet.</p>
+{% include "_sources.html" %}
+{% endblock %}
