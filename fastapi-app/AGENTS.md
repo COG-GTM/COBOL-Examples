@@ -12,7 +12,7 @@ Python 3.12 + FastAPI app that ports the GnuCOBOL programs in this repository to
 ## Layout
 
 - `app/main.py`: the app, the examples index, the placeholder page and the source viewer.
-- `app/catalog/`: the examples index, one file per group; each example lists its original sources (paths from the repo root), read at request time.
+- `app/catalog/`: the examples index, one file per group; each example lists its original sources (paths from the repo root). The viewer shows the committed (git `HEAD`) copy, so local edits never reach the page, and falls back to the file on disk outside a git checkout; connection-string passwords are masked either way.
 - `app/examples/<group>.py`: the group's `router` and the Python port of each program.
 - `app/templates/examples/<group>/`: the group's pages, extending `base.html`; include `_sources.html` to link the original COBOL.
 - `app/forms.py`: `CobolForm`, the way to read form input (see below).

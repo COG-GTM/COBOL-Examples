@@ -1,4 +1,5 @@
 import re
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -38,7 +39,21 @@ def find(slug: str) -> Example | None:
 
 
 def read_source(path: str) -> str:
-    return (REPO_ROOT / path).read_text(encoding="utf-8")
+    """The committed copy of a source, so local edits (like real credentials) never show.
+
+    Outside a git checkout, or for a file git doesn't track, it falls back to the file on disk.
+    """
+    try:
+        committed = subprocess.run(
+            ["git", "show", f"HEAD:./{path}"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            check=True,
+            timeout=5,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return (REPO_ROOT / path).read_text(encoding="utf-8")
+    return committed.decode("utf-8")
 
 
 # Literals joined with `&` or continued on a `-` line in column 7, across
