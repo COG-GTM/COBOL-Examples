@@ -153,7 +153,7 @@ export const EXAMPLES: ExampleMeta[] = [
     slug: 'sql',
     title: 'Embedded SQL',
     category: 'sql',
-    summary: 'Query an accounts table with cursors: all rows, disabled rows, and by last name.',
+    summary: 'Query an accounts table with cursors: all rows, disabled rows, and a LIKE search on name, phone or address.',
     sources: ['sql/sql_example.cbl', 'sql/create_test_db.sql', 'sql/generated_sql_ex.cbl'],
   },
 ]
