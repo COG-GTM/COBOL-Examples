@@ -1,0 +1,7 @@
+
+accept from lines: 000000007
+accept from columns: 000000042
+Using CBL_GET_SCR_SIZE instead:
+Num lines:   007
+Num cols:    042
+end of program, please press a key to exit
