@@ -29,4 +29,4 @@ Groups: `strings`, `records`, `files`, `runtime`, `screen`, `sql`. Each group ow
 
 ## Input fidelity
 
-COBOL `PIC X` input keeps its spaces and an empty field is valid. FastAPI's `Form()` parameters turn an empty field into "missing" (a 422 for a required field, the default otherwise), so read form input with a `form: CobolForm` parameter (from `app.forms`): values arrive exactly as typed, `""` stays `""`, and an omitted field is absent. Never trim input in shared code. Query parameters (`Query()`) already keep `""` and spaces.
+COBOL `PIC X` input keeps its spaces and an empty field is valid. FastAPI's `Form()` parameters turn an empty field into "missing" (a 422 for a required field, the default otherwise), so read form input with a `form: CobolForm` parameter (from `app.forms`): values arrive exactly as typed, `""` stays `""`, and an omitted field is absent. Never trim input in shared code. `CobolForm` caps the body at 64 KiB (413) and refuses file uploads (400). Query parameters (`Query()`) already keep `""` and spaces.
