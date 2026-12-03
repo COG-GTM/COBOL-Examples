@@ -41,7 +41,7 @@ def read_source(path: str) -> str:
     return (REPO_ROOT / path).read_text(encoding="utf-8")
 
 
-_PASSWORD = re.compile(r"\b(PWD|PASSWORD)=[^;'\"\s]*", re.IGNORECASE)
+_PASSWORD = re.compile(r"\b(PWD|PASSWORD)=(?:\{(?:[^}]|\}\})*\}|[^;'\"\s]*)", re.IGNORECASE)
 
 
 def display_source(path: str) -> str:
