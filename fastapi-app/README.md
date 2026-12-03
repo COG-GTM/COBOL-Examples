@@ -1,6 +1,6 @@
 # COBOL Examples: Python FastAPI port
 
-A FastAPI app with one page per COBOL program in this repository. Each page runs the Python port and links to the original source, so you can compare the two. The index at `/` lists every example and marks the ones that aren't ported yet.
+A FastAPI app with one page per example in this repository. A ported example's page runs the Python port and links to the original COBOL source, so you can compare the two. The index at `/` lists every example and marks the ones that aren't ported yet; their pages show only the source links. The groups are ported in separate pull requests, so what you can run depends on which of them have merged.
 
 ## Run it
 
@@ -14,21 +14,21 @@ uv run uvicorn app.main:app --reload
 
 Then open http://127.0.0.1:8000.
 
-- Each example page's form takes the same input the COBOL program reads from the terminal or the command line. Input is used exactly as typed: leading and trailing spaces are kept, and an empty field counts as empty input.
+- Each ported example's form takes the same input the COBOL program reads from the terminal or the command line. Input is used exactly as typed: leading and trailing spaces are kept, and an empty field counts as empty input.
 - The **Original source** links on each page show the `.cbl` files (and READMEs) from this repository as they are in your checkout.
 - FastAPI also serves its generated API docs at `/docs`.
 
 ## Test it
 
 ```sh
-uv run pytest                 # tests, pinned to real GnuCOBOL output in tests/fixtures/
+uv run pytest                 # tests; ported examples compare against GnuCOBOL output in tests/fixtures/
 uv run ruff check .           # lint
 uv run ruff format --check .  # formatting
 ```
 
 CI runs the same three commands (`.github/workflows/fastapi-app.yml`) on every pull request that touches `fastapi-app/` or the COBOL sources.
 
-To refresh a fixture, compile the original program with GnuCOBOL 3.1.2 (`cobc -x <file>.cbl`; the sources are fixed-format, so don't pass `-free`), run it, and save its output under `tests/fixtures/<group>/`.
+To refresh a fixture, build the original program with GnuCOBOL 3.1.2 as its folder's README describes, run it, and save its output under `tests/fixtures/<group>/`. Most examples build with `cobc -x <file>.cbl` (the sources are fixed-format, so don't pass `-free`). The exceptions: `sub_program/` links its subprograms into the main program, `json_generate/` and `xml_generate/` need a GnuCOBOL built with JSON and XML support, `report_writer/` writes `report.txt` instead of printing, and `sql/` needs esqlOC and PostgreSQL, so its fixtures come from running the queries against `create_test_db.sql`.
 
 ## Host it
 
