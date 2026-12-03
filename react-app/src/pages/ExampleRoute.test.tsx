@@ -8,6 +8,19 @@ vi.mock('../examples/pages.ts', () => ({
 }))
 
 describe('ExampleRoute', () => {
+  it('shows only the COBOL source for an example not yet ported', async () => {
+    render(
+      <MemoryRouter initialEntries={['/examples/display_test']}>
+        <Routes>
+          <Route path="/examples/:slug" element={<ExampleRoute />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('heading', { level: 1, name: 'Positioned DISPLAY' })).toBeInTheDocument()
+    expect(screen.getByText(/has not been ported yet/)).toBeInTheDocument()
+    expect((await screen.findAllByText(/program-id\./i)).length).toBeGreaterThan(0)
+  })
+
   it('keeps the page and its source when the example fails to load', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     render(

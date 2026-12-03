@@ -39,23 +39,18 @@ describe('app routes', () => {
     }
   })
 
-  it.each(EXAMPLES.filter((e) => isPorted(e.slug)).map((e) => e.slug))(
-    'routes /examples/%s to its interactive page',
-    async (slug) => {
+  it.each(EXAMPLES)(
+    'routes /examples/$slug to its interactive page',
+    async ({ slug, category }) => {
       renderAt(`/examples/${slug}`)
-      expect(await screen.findByRole('log')).toBeInTheDocument()
+      expect(isPorted(slug)).toBe(true)
+      const outputs = category === 'screen'
+        ? await screen.findAllByRole('group', { name: 'Terminal' })
+        : await screen.findAllByRole('log')
+      expect(outputs[0]).toBeInTheDocument()
       await waitFor(() => expect(screen.queryByText(/has not been ported yet/)).not.toBeInTheDocument())
     },
   )
-
-  const unported = EXAMPLES.find((example) => !isPorted(example.slug))
-
-  it.skipIf(!unported)('shows only the COBOL source for an example not yet ported', async () => {
-    renderAt(`/examples/${unported!.slug}`)
-    expect(screen.getByRole('heading', { level: 1, name: unported!.title })).toBeInTheDocument()
-    expect(screen.getByText(/has not been ported yet/)).toBeInTheDocument()
-    expect((await screen.findAllByText(/program-id\./i)).length).toBeGreaterThan(0)
-  })
 
   it('shows a not-found page for unknown routes', () => {
     renderAt('/examples/nope')
