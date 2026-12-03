@@ -276,6 +276,12 @@ def test_screen_size_page_keeps_the_run_after_a_bad_resize(client):
     assert 'name="columns" value="30"' in response.text
 
 
+def test_screen_size_page_keeps_a_blank_dimension_blank(client):
+    response = client.get("/examples/screen-size", params={"columns": "", "lines": "24"})
+    assert response.status_code == 422
+    assert 'name="columns" value=""' in response.text
+
+
 # mouse_example.cbl
 
 

@@ -341,7 +341,11 @@ def screen_size_page(
 ):
     """Each Enter submits the reads so far in ``sizes`` plus the terminal's size now. An
     invalid size keeps the run where it was."""
-    context: dict = {"lines": lines or "24", "columns": columns or "80", "error": None}
+    context: dict = {
+        "lines": "24" if lines is None else lines,
+        "columns": "80" if columns is None else columns,
+        "error": None,
+    }
     history = parse_sizes(sizes)
     if history is None or len(history) >= SIZE_STEPS or any(size_error(*size) for size in history):
         history, context["error"] = [], "That run of the program can't be replayed; start again."
