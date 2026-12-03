@@ -1,3 +1,4 @@
+import shutil
 import subprocess
 import time
 
@@ -41,6 +42,9 @@ def _code_block(html):
     return html.split('<pre class="source"><code>', 1)[1].split("</code></pre>", 1)[0]
 
 
+@pytest.mark.skipif(
+    catalog._in_git_checkout() and shutil.which("git") is None, reason="checkout needs git"
+)
 def test_source_page_shows_the_original_cobol(client):
     response = client.get("/examples/trim/source?file=0")
     assert response.status_code == 200

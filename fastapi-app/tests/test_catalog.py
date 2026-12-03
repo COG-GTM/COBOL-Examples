@@ -6,6 +6,11 @@ import pytest
 from app import catalog
 from app.catalog import REPO_ROOT
 
+requires_git = pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
+checkout_needs_git = pytest.mark.skipif(
+    catalog._in_git_checkout() and shutil.which("git") is None, reason="checkout needs git"
+)
+
 
 def _cobol_programs():
     if catalog._in_git_checkout():
@@ -21,11 +26,13 @@ def _cobol_programs():
     return {path for path in tracked if not path.startswith("fastapi-app/")}
 
 
+@checkout_needs_git
 def test_every_cobol_program_is_in_the_catalog():
     listed = {path for g in catalog.GROUPS for e in g.examples for path in e.sources}
     assert _cobol_programs() - listed == set()
 
 
+@checkout_needs_git
 def test_every_listed_source_can_be_served_as_utf8():
     for group in catalog.GROUPS:
         for example in group.examples:
@@ -36,9 +43,6 @@ def test_every_listed_source_can_be_served_as_utf8():
 def test_slugs_are_unique():
     slugs = [e.slug for g in catalog.GROUPS for e in g.examples]
     assert len(slugs) == len(set(slugs))
-
-
-requires_git = pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
 
 
 def _git(cwd, *args):
