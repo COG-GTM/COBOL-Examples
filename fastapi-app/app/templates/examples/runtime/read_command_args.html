@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ example.title }}{% endblock %}
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }} Type the arguments as you would after the program name in a shell; quote an argument to keep its spaces.</p>
+<form method="post">
+  <label>Command line
+    <input name="args" value="{{ command_line }}" autocomplete="off">
+  </label>
+  <button type="submit">Run</button>
+</form>
+{% with errors = [error] if error else [] %}{% include "examples/runtime/_errors.html" %}{% endwith %}
+{% if full is not none %}
+<p>{{ args | length }} argument{{ "" if args | length == 1 else "s" }}.</p>
+<h2>read_cmd_line_args.cbl</h2>
+<p><code>ACCEPT ws-cmd-args FROM COMMAND-LINE</code> into <code>PIC X(256)</code>, then <code>INSPECT</code> for <code>--test</code>.</p>
+<pre class="output" data-testid="full">{{ full }}</pre>
+<h2>read_specific_cmd_line_args.cbl</h2>
+<p><code>DISPLAY n UPON ARGUMENT-NUMBER</code> and <code>ACCEPT ws-cmd-args FROM ARGUMENT-VALUE</code> into <code>PIC X(99)</code>, one argument per line.</p>
+<pre class="output" data-testid="each">{{ each }}</pre>
+{% endif %}
+{% include "_sources.html" %}
+{% endblock %}

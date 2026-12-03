@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ example.title }}{% endblock %}
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }} Date and time come from the server clock unless you freeze them the way <code>COB_CURRENT_DATE</code> does (hundredths keep running).</p>
+<form method="post">
+  <label>Command line
+    <input name="args" value="{{ args }}" autocomplete="off">
+  </label>
+  <label>Typed at "Enter value:"
+    <input name="console" value="{{ console }}" autocomplete="off">
+  </label>
+  <label>User name
+    <input name="user" value="{{ user }}" autocomplete="off">
+  </label>
+  <label>Terminal lines (7&ndash;255)
+    <input name="lines" value="{{ lines }}" inputmode="numeric">
+  </label>
+  <label>Terminal columns (42&ndash;255)
+    <input name="columns" value="{{ columns }}" inputmode="numeric">
+  </label>
+  <label>COB_CURRENT_DATE (optional, YYYY/MM/DD HH:MM:SS)
+    <input name="clock" value="{{ clock }}" placeholder="2024/02/29 13:05:09" autocomplete="off">
+  </label>
+  <button type="submit">Run</button>
+</form>
+{% include "examples/runtime/_errors.html" %}
+{% if output is not none %}
+<h2>Line mode</h2>
+<pre class="output" data-testid="output">{{ output }}</pre>
+<h2>Screen mode ({{ lines }}&times;{{ columns }} terminal, after pressing enter)</h2>
+<pre class="output" data-testid="screen">{{ screen | join("\n") }}</pre>
+{% endif %}
+{% include "_sources.html" %}
+{% endblock %}

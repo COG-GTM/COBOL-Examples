@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ example.title }}{% endblock %}
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }} Each value is accepted into a <code>PIC X(10)</code> field.</p>
+<form method="post">
+  <label>Value for #1
+    <input name="first" value="{{ first }}" autocomplete="off">
+  </label>
+  <label>Value for #2
+    <input name="second" value="{{ second }}" autocomplete="off">
+  </label>
+  <button type="submit">Run</button>
+</form>
+<pre class="output" data-testid="output">{{ output }}</pre>
+{% include "_sources.html" %}
+{% endblock %}
