@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ example.title }}{% endblock %}
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }} The program reads <code>input.txt</code> and GENERATEs one detail line per student record into <code>report.txt</code>, plus one more after the end of the file: its loop repeats the last record (a zero-filled line when the file is empty): 66-line pages with details on lines 6 to 42.</p>
+{% include "_sources.html" %}
+<form method="post" action="{{ url_for('report_writer_run') }}" style="max-width: none">
+  <label>input.txt
+    <textarea name="input" rows="10" spellcheck="false">
+{{ input }}</textarea>
+  </label>
+  <p style="margin: 0">Each line is one record: student id <code>9(6)</code>, name <code>X(20)</code>, major <code>XXX</code>, courses <code>99</code> (31 bytes).</p>
+  <button type="submit">Run</button>
+</form>
+<h2>Output</h2>
+<pre class="output" data-testid="display">{{ run.display | join("\n") }}</pre>
+<h2><code>report.txt</code> ({{ run.report | length }} lines)</h2>
+<pre data-file="report.txt">{{ run.report | join("\n") }}</pre>
+{% endblock %}

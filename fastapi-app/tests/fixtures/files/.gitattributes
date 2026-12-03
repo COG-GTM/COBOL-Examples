@@ -1,0 +1,2 @@
+# Fixtures are byte-exact cobc output: keep their line endings on every checkout.
+* -text

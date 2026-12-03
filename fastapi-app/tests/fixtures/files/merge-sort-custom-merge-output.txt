@@ -1,0 +1,7 @@
+00000 spaced                                           first-0                                           00005
+00001last-1                                            first-1                                           00900west-1
+00002last-2                                            first-2                                           00100east-2
+00002last-2w                                           first-2w                                          00005west-2
+00005dup-east                                          first-a                                           00100east-5
+00005dup-west                                          first-b                                           00100west-5
+23456a-very-long-last-name-that-runs-past-fifty-charactfirst-big                                         77777comment, with comma, and

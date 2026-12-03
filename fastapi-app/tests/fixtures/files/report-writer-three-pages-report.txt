@@ -1,0 +1,196 @@
+                                           Customer Order Report
+                                                                                                   PAGE   1
+
+
+
+   000001     Student 1                PHY   00
+   000002     Student 2                ENG   01
+   000003     Student 3                ART   02
+   000004     Student 4                PHY   03
+   000005     Student 5                ENG   04
+   000006     Student 6                ART   05
+   000007     Student 7                PHY   06
+   000008     Student 8                ENG   07
+   000009     Student 9                ART   08
+   000010     Student 10               PHY   09
+   000011     Student 11               ENG   10
+   000012     Student 12               ART   11
+   000013     Student 13               PHY   12
+   000014     Student 14               ENG   00
+   000015     Student 15               ART   01
+   000016     Student 16               PHY   02
+   000017     Student 17               ENG   03
+   000018     Student 18               ART   04
+   000019     Student 19               PHY   05
+   000020     Student 20               ENG   06
+   000021     Student 21               ART   07
+   000022     Student 22               PHY   08
+   000023     Student 23               ENG   09
+   000024     Student 24               ART   10
+   000025     Student 25               PHY   11
+   000026     Student 26               ENG   12
+   000027     Student 27               ART   00
+   000028     Student 28               PHY   01
+   000029     Student 29               ENG   02
+   000030     Student 30               ART   03
+   000031     Student 31               PHY   04
+   000032     Student 32               ENG   05
+   000033     Student 33               ART   06
+   000034     Student 34               PHY   07
+   000035     Student 35               ENG   08
+   000036     Student 36               ART   09
+   000037     Student 37               PHY   10
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   000038     Student 38               ENG   11
+   000039     Student 39               ART   12
+   000040     Student 40               PHY   00
+   000041     Student 41               ENG   01
+   000042     Student 42               ART   02
+   000043     Student 43               PHY   03
+   000044     Student 44               ENG   04
+   000045     Student 45               ART   05
+   000046     Student 46               PHY   06
+   000047     Student 47               ENG   07
+   000048     Student 48               ART   08
+   000049     Student 49               PHY   09
+   000050     Student 50               ENG   10
+   000051     Student 51               ART   11
+   000052     Student 52               PHY   12
+   000053     Student 53               ENG   00
+   000054     Student 54               ART   01
+   000055     Student 55               PHY   02
+   000056     Student 56               ENG   03
+   000057     Student 57               ART   04
+   000058     Student 58               PHY   05
+   000059     Student 59               ENG   06
+   000060     Student 60               ART   07
+   000061     Student 61               PHY   08
+   000062     Student 62               ENG   09
+   000063     Student 63               ART   10
+   000064     Student 64               PHY   11
+   000065     Student 65               ENG   12
+   000066     Student 66               ART   00
+   000067     Student 67               PHY   01
+   000068     Student 68               ENG   02
+   000069     Student 69               ART   03
+   000070     Student 70               PHY   04
+   000071     Student 71               ENG   05
+   000072     Student 72               ART   06
+   000073     Student 73               PHY   07
+   000074     Student 74               ENG   08
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   000075     Student 75               ART   09
+   000075     Student 75               ART   09
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
