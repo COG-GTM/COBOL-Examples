@@ -28,7 +28,7 @@ uv run ruff format --check .  # formatting
 
 CI runs the same three commands (`.github/workflows/fastapi-app.yml`) on every pull request that touches `fastapi-app/` or the COBOL sources.
 
-To refresh a fixture, build the original program with GnuCOBOL 3.1.2 as its folder's README describes, run it, and save its output under `tests/fixtures/<group>/`. Most examples build with `cobc -x <file>.cbl` (the sources are fixed-format, so don't pass `-free`). The exceptions: `sub_program/` links its subprograms into the main program, `json_generate/` and `xml_generate/` need a GnuCOBOL built with JSON and XML support, `report_writer/` writes `report.txt` instead of printing, and `sql/` needs esqlOC and PostgreSQL, so its fixtures come from running the queries against `create_test_db.sql`.
+To refresh a fixture, build the original program with GnuCOBOL 3.1.2 as its folder's README describes, run it from that folder (some programs, like `report_writer/`, read input files from the working directory), and save its output under `tests/fixtures/<group>/`. Most examples build with `cobc -x <file>.cbl` (the sources are fixed-format, so don't pass `-free`). The exceptions: `sub_program/` links its subprograms into the main program, `json_generate/` and `xml_generate/` need a GnuCOBOL built with JSON and XML support, `report_writer/` writes `report.txt` instead of printing, and `sql/` needs esqlOC and PostgreSQL, so its fixtures come from running the queries against `create_test_db.sql`.
 
 ## Host it
 
