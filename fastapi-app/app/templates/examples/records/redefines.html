@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ example.title }}{% endblock %}
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }} <code>ws-corp-name</code> redefines the 30 bytes of <code>ws-customer-name</code>
+(first name x(10) + last name x(20)), and <code>ws-data-comp-value</code> (COMP-2) redefines the first
+8 bytes of <code>ws-data-disp-value</code> (x(10)). Edit what the program MOVEs and run it again.</p>
+<form method="post" action="{{ url_for('redefines_run') }}">
+  {% for c in customers %}{% set n = loop.index %}
+  <fieldset>
+    <legend>Customer {{ n }}</legend>
+    <label>Customer type
+      <select name="c{{ n }}_type">
+        <option value="1"{% if c.type == "1" %} selected{% endif %}>1 – person</option>
+        <option value="2"{% if c.type == "2" %} selected{% endif %}>2 – corp</option>
+      </select>
+    </label>
+    <label>Name entered as
+      <select name="c{{ n }}_name_entry">
+        <option value="person"{% if c.name_entry == "person" %} selected{% endif %}>first/last name</option>
+        <option value="corp"{% if c.name_entry == "corp" %} selected{% endif %}>corp name</option>
+      </select>
+    </label>
+    <label>First name x(10) <input name="c{{ n }}_first_name" value="{{ c.first_name }}"></label>
+    <label>Last name x(20) <input name="c{{ n }}_last_name" value="{{ c.last_name }}"></label>
+    <label>Corp name x(30) <input name="c{{ n }}_corp_name" value="{{ c.corp_name }}"></label>
+    <label>Street x(20) <input name="c{{ n }}_street" value="{{ c.street }}"></label>
+    <label>State xx <input name="c{{ n }}_state" value="{{ c.state }}"></label>
+    <label>Zip 9(5) <input name="c{{ n }}_zip_code" value="{{ c.zip_code }}"></label>
+  </fieldset>
+  {% endfor %}
+  <fieldset>
+    <legend>Redefines with different variable types</legend>
+    <label>MOVE to ws-data-disp-value(1), x(10) <input name="disp_value" value="{{ disp_value }}"></label>
+    <label>MOVE to ws-data-comp-value(2), COMP-2 (numeric literal) <input name="comp_value" value="{{ comp_value }}"></label>
+  </fieldset>
+  <button type="submit">Run</button>
+</form>
+{% if error %}<p class="notice" role="alert">{{ error }}</p>{% else %}
+{% include "examples/records/_output.html" %}
+<h2>Storage</h2>
+<table class="storage">
+  <thead><tr><th>Field</th><th>Bytes (hex)</th></tr></thead>
+  <tbody>
+    {% for name in names %}<tr><td>ws-customer-name({{ loop.index }}) / ws-corp-name({{ loop.index }})</td><td><code>{{ name.hex(" ") }}</code></td></tr>{% endfor %}
+    {% for bytes in storage %}<tr><td>ws-data-disp-value({{ loop.index }}) / ws-data-comp-value({{ loop.index }})</td><td><code>{{ bytes.hex(" ") }}</code></td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% include "_sources.html" %}
+{% endblock %}
