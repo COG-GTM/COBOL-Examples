@@ -317,6 +317,8 @@ def whole_number(text: str | None) -> int | None:
 
 def parse_sizes(text: str) -> list[tuple[int, int]] | None:
     """``"80x24,100x30"`` (columns x lines) as (lines, columns) pairs."""
+    if len(text) > SIZE_STEPS * len("9999x9999,"):
+        return None
     sizes = []
     for item in filter(None, text.split(",")):
         columns, _, lines = item.partition("x")

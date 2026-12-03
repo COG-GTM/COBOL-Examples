@@ -282,6 +282,12 @@ def test_screen_size_page_keeps_a_blank_dimension_blank(client):
     assert 'name="columns" value=""' in response.text
 
 
+
+def test_screen_size_page_rejects_an_overlong_history(client):
+    response = client.get("/examples/screen-size", params={"sizes": "80x24," * 10_000})
+    assert response.status_code == 422
+    assert "can't be replayed" in response.text
+
 # mouse_example.cbl
 
 
