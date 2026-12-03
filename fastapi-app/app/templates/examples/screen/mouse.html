@@ -38,6 +38,11 @@
   </div>
 </form>
 <script>
+  let submitting = false;
+  document.getElementById("paint-form").addEventListener("submit", (event) => {
+    if (submitting) event.preventDefault();
+    submitting = true;
+  });
   document.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const form = document.getElementById("paint-form");
