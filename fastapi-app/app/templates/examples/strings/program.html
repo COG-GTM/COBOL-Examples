@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ example.title }}{% endblock %}
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }}</p>
+<form method="post" action="{{ request.url.path }}">
+  {% for field in fields %}
+  <label>{{ field.label }}
+    <input name="{{ field.name }}" value="{{ field.value }}" size="{{ field.size + 2 }}" autocomplete="off" spellcheck="false">
+  </label>
+  {% endfor %}
+  <button type="submit">Run</button>
+</form>
+<p class="hint">{{ note }}</p>
+<h2>Output</h2>
+<pre class="output" data-testid="output">{{ output }}</pre>
+{% include "_sources.html" %}
+{% endblock %}

@@ -1,0 +1,3 @@
+Enter first number: abc
+Enter second number: 12a
+Total: 12

@@ -1,0 +1,6 @@
+(plain) Enter a value:   42
+  42       is not numeric.
+(right justify, zero fill) Enter another value: 4 2
+00000004 2 is not numeric.
+(trim) Enter a third value:   42  
+42 is numeric!

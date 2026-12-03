@@ -1,0 +1,6 @@
+(plain) Enter a value: 12345678901234
+1234567890 is numeric!
+(right justify, zero fill) Enter another value: 12345678901234
+5678901234 is numeric!
+(trim) Enter a third value:  0012345678x
+001234567 is numeric!

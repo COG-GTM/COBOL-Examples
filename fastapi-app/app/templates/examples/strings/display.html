@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% set palette = ["#000000", "#0037da", "#13a10e", "#3a96dd", "#c50f1f", "#881798", "#c19c00", "#cccccc"] %}
+{% block title %}{{ example.title }}{% endblock %}
+{% block content %}
+<h1>{{ example.title }}</h1>
+<p>{{ example.summary }}</p>
+<nav class="sources" aria-label="Run the program">
+  <a href="{{ url_for('display_page') }}?step=0">Reset</a>
+  {% if steps < last %}
+  <a href="{{ url_for('display_page') }}?step={{ steps + 1 }}" data-testid="step">Step</a>
+  <a href="{{ url_for('display_page') }}?step={{ last }}">Run to end</a>
+  {% endif %}
+</nav>
+<ol class="statements">
+  {% for statement in statements %}
+  <li{% if loop.index <= steps %} class="done"{% elif loop.index == steps + 1 %} class="next"{% endif %}><code>{{ statement.source }}</code></li>
+  {% endfor %}
+  <li{% if steps == last %} class="done"{% elif steps == last - 1 %} class="next"{% endif %}><code>goback</code></li>
+</ol>
+<pre class="output screen" data-testid="screen" style="width: 80ch; background: #000; color: #cccccc;">{% for row in rows %}{% for span in row %}{% if span.colors %}<span style="color: {{ palette[span.colors[0]] }}; background: {{ palette[span.colors[1]] }};">{{ span.text }}</span>{% else %}{{ span.text }}{% endif %}{% endfor %}
+{% endfor %}</pre>
+{% if bell %}<p class="notice">WITH BELL rang the terminal bell.</p>{% endif %}
+<p class="hint">An 80x24 terminal. WITH BLANK LINE clears the whole line before the text, WITH ERASE EOL clears the rest of the line after it, and the last DISPLAY uses foreground color 6 on background color 3.</p>
+<style>
+  .statements li.done { color: var(--muted); }
+  .statements li.next { font-weight: 700; }
+  .statements li.next::marker { content: "▶ "; }
+</style>
+{% include "_sources.html" %}
+{% endblock %}

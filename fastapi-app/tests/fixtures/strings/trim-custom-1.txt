@@ -1,0 +1,16 @@
+--  COBOL  rocks                --
+--COBOL  rocks--
+--COBOL  rocks                --
+--  COBOL  rocks--
+******************************
+  COBOL  rocks                
+******************************
+COBOL  rocks                  
+******************************
+COBOL  rocks                  
+******************************
+  COBOL  rocks                
+--    String literal    --
+--String literal--
+--String literal   --
+--   String literal--
