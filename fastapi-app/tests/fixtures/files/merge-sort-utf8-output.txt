@@ -1,0 +1,10 @@
+Creating test data files...
+Merging and sorting files...
+00002éééééééééééééééééééééééééx                                                 00005y                        
+00004Ñandú                                           Åsa                                              00999naïve                   
+00007José Pérez                                      Zoë                                              00123café olé               
+Sorting merged file on descending contract id....
+00004Ñandú                                           Åsa                                              00999naïve                   
+00007José Pérez                                      Zoë                                              00123café olé               
+00002éééééééééééééééééééééééééx                                                 00005y                        
+Done.

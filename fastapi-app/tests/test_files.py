@@ -13,7 +13,7 @@ from app.examples.files import (
 )
 from tests.conftest import FIXTURES, fixture
 
-# The merge-sort-custom and merge-sort-empty fixtures come from a copy of
+# The merge-sort-custom, merge-sort-utf8 and merge-sort-empty fixtures come from a copy of
 # merge_sort_test.cbl whose create-test-data paragraph is replaced by test files written
 # beforehand; every other fixture is the output of the unmodified programs.
 
@@ -53,17 +53,18 @@ def test_merge_sort_matches_cobc():
         assert lines == file_lines(f"merge-sort-{name}")
 
 
-def test_merge_sort_custom_files_match_cobc():
+@pytest.mark.parametrize("case", ["custom", "utf8"])
+def test_merge_sort_custom_files_match_cobc(case):
     run = merge_sort(
         *customers(
-            fixture("files/merge-sort-custom-test-file-1-input.txt"),
-            fixture("files/merge-sort-custom-test-file-2-input.txt"),
+            fixture(f"files/merge-sort-{case}-test-file-1-input.txt"),
+            fixture(f"files/merge-sort-{case}-test-file-2-input.txt"),
         )
     )
-    assert displayed(run.display) == fixture("files/merge-sort-custom-output.txt")
-    assert run.files["merge-output.txt"] == file_lines("merge-sort-custom-merge-output.txt")
+    assert displayed(run.display) == fixture(f"files/merge-sort-{case}-output.txt")
+    assert run.files["merge-output.txt"] == file_lines(f"merge-sort-{case}-merge-output.txt")
     assert run.files["sorted-contract-id.txt"] == file_lines(
-        "merge-sort-custom-sorted-contract-id.txt"
+        f"merge-sort-{case}-sorted-contract-id.txt"
     )
 
 
@@ -125,7 +126,7 @@ def test_merge_sort_page_shows_errors_instead_of_output(client):
     assert 'data-testid="display"' not in response.text
 
 
-@pytest.mark.parametrize("case", ["", "empty-", "irregular-", "three-pages-"])
+@pytest.mark.parametrize("case", ["", "empty-", "irregular-", "three-pages-", "utf8-"])
 def test_report_writer_matches_cobc(case):
     text = raw_fixture(f"report-writer-{case}input.txt") if case else REPORT_INPUT
     run = report_writer(text)
@@ -142,7 +143,7 @@ def test_report_writer_page_runs_input_txt(client):
     assert "/examples/report-writer/source?file=1" in page
 
 
-@pytest.mark.parametrize("case", ["empty", "irregular", "three-pages"])
+@pytest.mark.parametrize("case", ["empty", "irregular", "three-pages", "utf8"])
 def test_report_writer_page_runs_submitted_input(client, case):
     text = raw_fixture(f"report-writer-{case}-input.txt")
     page = client.post("/examples/report-writer", data={"input": text}).text

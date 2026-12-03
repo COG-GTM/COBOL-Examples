@@ -18,8 +18,13 @@ def _lines(text: str) -> list[str]:
     return text.removesuffix("\n").split("\n")
 
 
+def _pic_x_bytes(value: str, width: int) -> bytes:
+    # PIC X sizes are in bytes, so UTF-8 text such as "José" takes one position per byte.
+    return value.encode()[:width].ljust(width, b" ")
+
+
 def _pic_x(value: str, width: int) -> str:
-    return value[:width].ljust(width)
+    return _pic_x_bytes(value, width).decode(errors="replace")
 
 
 # merge_sort/merge_sort_test.cbl
@@ -170,34 +175,34 @@ class ReportRun:
     report: list[str] = field(default_factory=list)
 
 
-def read_records(text: str) -> list[str]:
+def read_records(text: str) -> list[bytes]:
     """READ of a LINE SEQUENTIAL file: carriage returns are dropped, short lines padded
-    with spaces and long lines cut to the record length."""
-    return [_pic_x(line.replace("\r", ""), RECORD_LENGTH) for line in _lines(text)]
+    with spaces and long lines cut to the record length (in bytes)."""
+    return [_pic_x_bytes(line.replace("\r", ""), RECORD_LENGTH) for line in _lines(text)]
 
 
-def _place(line: str, column: int, text: str) -> str:
-    return line.ljust(column - 1) + text
+def _place(line: bytes, column: int, text: bytes) -> bytes:
+    return line.ljust(column - 1, b" ") + text
 
 
-def _numeric(value: str) -> str:
+def _numeric(value: bytes) -> bytes:
     # SOURCE from an unsigned PIC 9 field to PIC 9: spaces become zeros, the rest is copied.
-    return value.replace(" ", "0")
+    return value.replace(b" ", b"0")
 
 
-def _detail_line(record: str) -> str:
-    line = _place("", 4, _numeric(record[0:6]))
+def _detail_line(record: bytes) -> str:
+    line = _place(b"", 4, _numeric(record[0:6]))
     line = _place(line, 15, record[6:26])
     line = _place(line, 40, record[26:29])
     line = _place(line, 46, _numeric(record[29:31]))
-    return line.rstrip(" ")
+    return line.rstrip(b" ").decode(errors="replace")
 
 
 def report_writer(text: str) -> ReportRun:
     records = read_records(text)
     # The loop GENERATEs once more after AT END with the last record still in the record
     # area (spaces when the file is empty), so the last line is always printed twice.
-    generated = [*records, records[-1] if records else " " * RECORD_LENGTH]
+    generated = [*records, records[-1] if records else b" " * RECORD_LENGTH]
 
     display = ["Starting test report program.", "Init test report."]
     display += ["Generate report line."] * len(generated)
@@ -205,8 +210,8 @@ def report_writer(text: str) -> ReportRun:
 
     pages = -(-len(generated) // DETAILS_PER_PAGE)
     report = [""] * (pages * PAGE_ADVANCE + 1)
-    report[0] = _place("", 44, "Customer Order Report")
-    report[1] = _place(_place("", 100, "PAGE"), 105, f"{1:>3}")
+    report[0] = " " * 43 + "Customer Order Report"
+    report[1] = f"{'PAGE':>103}{1:>4}"
     for index, record in enumerate(generated):
         page, row = divmod(index, DETAILS_PER_PAGE)
         report[page * PAGE_ADVANCE + FIRST_DETAIL + row - 1] = _detail_line(record)
