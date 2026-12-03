@@ -1,0 +1,39 @@
+from app import catalog
+
+
+def test_index_links_every_example(client):
+    html = client.get("/").text
+    for group in catalog.GROUPS:
+        assert group.title.replace("&", "&amp;") in html
+        for example in group.examples:
+            assert f'href="http://testserver/examples/{example.slug}"' in html
+
+
+def test_unported_example_page_links_its_sources(client):
+    unported = next(e for g in catalog.GROUPS for e in g.examples if not e.ported)
+    response = client.get(f"/examples/{unported.slug}")
+    assert response.status_code == 200
+    assert "not been ported yet" in response.text
+    for index, path in enumerate(unported.sources):
+        assert f"/examples/{unported.slug}/source?file={index}" in response.text
+        assert path in response.text
+
+
+def test_source_page_shows_the_original_cobol(client):
+    response = client.get("/examples/trim/source?file=0")
+    assert response.status_code == 200
+    assert "program-id. trim-function-test." in response.text
+    assert "function trim(ws-test-string-1 leading)" in response.text
+
+
+def test_source_text_is_escaped(client):
+    html = client.get("/examples/xml-generate/source?file=1").text
+    code = html.split('<pre class="source"><code>', 1)[1]
+    assert "&lt;" in code
+    assert "<root" not in code.lower()
+
+
+def test_unknown_example_and_source_are_404(client):
+    assert client.get("/examples/nope").status_code == 404
+    assert client.get("/examples/nope/source").status_code == 404
+    assert client.get("/examples/trim/source?file=9").status_code == 404

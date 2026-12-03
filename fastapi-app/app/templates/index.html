@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Examples</h1>
+<p>Each page runs a Python port of one COBOL program from this repository and links to the original source.</p>
+{% for group in groups %}
+<section class="group" id="{{ group.slug }}">
+  <h2>{{ group.title }}</h2>
+  <ul class="examples">
+    {% for example in group.examples %}
+    <li>
+      <a href="{{ url_for('example', slug=example.slug) }}">{{ example.title }}</a>
+      {% if not example.ported %}<span class="badge">not ported yet</span>{% endif %}
+      <p>{{ example.summary }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% endblock %}
