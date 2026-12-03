@@ -273,13 +273,18 @@ def sql_example(request: Request):
     return _page(request, [])
 
 
+def _is_utf8_text(value: object) -> bool:
+    # JSON can carry lone surrogates ("\\ud800"), which have no UTF-8 bytes.
+    return isinstance(value, str) and not re.search("[\\ud800-\\udfff]", value)
+
+
 @router.post("/examples/sql-example", response_class=HTMLResponse)
 def sql_example_input(request: Request, form: CobolForm):
     try:
         history = json.loads(form.get("history", "[]"))
     except ValueError:
         history = []
-    if not isinstance(history, list) or not all(isinstance(h, str) for h in history):
+    if not isinstance(history, list) or not all(_is_utf8_text(h) for h in history):
         history = []
     history = history[:MAX_INPUTS]
     line = form.get("line")

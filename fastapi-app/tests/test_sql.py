@@ -108,6 +108,14 @@ def test_page_ignores_a_tampered_history(client):
     assert json.loads(_history(response.text)) == ["2"]
 
 
+def test_page_ignores_a_history_with_lone_surrogates(client):
+    response = client.post(
+        "/examples/sql-example", data={"history": '["3", "\\ud800"]', "line": "2"}
+    )
+    assert response.status_code == 200
+    assert json.loads(_history(response.text)) == ["2"]
+
+
 def test_page_caps_the_replayed_history(client):
     from app.examples.sql import MAX_INPUTS
 
