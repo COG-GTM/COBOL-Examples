@@ -37,3 +37,10 @@ it('raises XML-CODE 400 when the document does not fit in PIC X(256)', () => {
 it('suppresses only space-filled fields, not other whitespace', () => {
   expect(generateXml({ ...DEFAULT_RECORD, name: '\u00a0', value: '', blank: '' })).toContain('<name>\u00a0</name>')
 })
+
+it('writes an XML-forbidden control character as hex with its field padding', () => {
+  const xml = generateXml({ ...DEFAULT_RECORD, name: 'a\u000bb ', value: 'a\tb' })
+  expect(xml).toContain('<hex.name>610b6220202020202020</hex.name>')
+  expect(xml).toContain('<value>a\tb</value>')
+  expect(new DOMParser().parseFromString(xml, 'application/xml').querySelector('parsererror')).toBeNull()
+})

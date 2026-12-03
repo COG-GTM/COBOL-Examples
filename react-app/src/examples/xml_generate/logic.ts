@@ -7,6 +7,7 @@ export { DEFAULT_RECORD, recordStorage }
 
 const OUTPUT_SIZE = 256
 const DECLARATION = '<?xml version="1.0"?>\n'
+const utf8 = new TextEncoder()
 
 /** libxml2 escaping of element text (xmlEncodeSpecialChars). */
 function escapeText(text: string): string {
@@ -18,6 +19,17 @@ function escapeAttribute(text: string): string {
   return text.replace(/[&<>"\n\r\t]/g, (c) =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\n': '&#10;', '\r': '&#13;', '\t': '&#9;' })[c]!,
   )
+}
+
+function formatElement(tag: string, field: string): string {
+  if (Array.from(field).some((character) => {
+    const code = character.codePointAt(0)!
+    return code < 32 && code !== 9 && code !== 10 && code !== 13
+  })) {
+    const hex = Array.from(utf8.encode(field), (byte) => byte.toString(16).padStart(2, '0')).join('')
+    return `<hex.${tag}>${hex}</hex.${tag}>`
+  }
+  return `<${tag}>${escapeText(trimmedContent(field))}</${tag}>`
 }
 
 /**
@@ -33,7 +45,7 @@ export function generateXml(record: XmlRecord): string {
   ]
   const children = elements
     .filter(([, field]) => trim(field) !== '')
-    .map(([tag, field]) => `<${tag}>${escapeText(trimmedContent(field))}</${tag}>`)
+    .map(([tag, field]) => formatElement(tag, field))
     .join('')
   const open = `<ws-record enabled="${escapeAttribute(trimmedContent(flag))}"`
   return DECLARATION + (children === '' ? `${open}/>` : `${open}>${children}</ws-record>`)
