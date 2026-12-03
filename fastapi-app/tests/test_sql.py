@@ -1,0 +1,106 @@
+import json
+import re
+from html import unescape
+
+import pytest
+
+from app.examples.sql import run, search_value, sqlite_seed_script
+from tests.conftest import fixture
+
+# Inputs fed to the real program (esqlOC + cobc -x + PostgreSQL seeded from
+# sql/create_test_db.sql); each fixture is its stdout.
+CASES = {
+    "menu": ["1", "2", "4"],
+    "search_empty": ["3", "", "n", "4"],
+    "search_spaces": ["3", "     ", "N", "4"],
+    "search_case": ["3", "tester", "y", "john", "Y", "JOHN", "yes", "John", "x", "4"],
+    "search_wild": ["3", "_", "y", "%", "y", "St_ ", "y", "1555555", "y", "Tester1_", "n", "4"],
+    "search_escape": ["3", "\\", "y", "Fake\\ St", "y", "\\%", "y", "a\\_b", "n", "4"],
+    "search_long": ["3", "x" * 60, "n", "3", " " * 47 + "Nowhere", "n", "4"],
+    "search_inner": ["3", "Fake St", "n", "3", "  Rock St, Nowhere  ", " y", "4"],
+    "bad_menu": ["", " 1", "12", "5", "a", "1x", "4"],
+}
+SESSION = ["1", "3", "Tester1", "y", "  Nowhere  ", "N", "5", "", "4"]
+
+
+@pytest.mark.parametrize("name", CASES)
+def test_output_matches_cobc(name):
+    session = run(CASES[name])
+    assert session.output == fixture(f"sql/{name}.txt")
+    assert session.prompt is None
+
+
+def test_transcript_matches_a_terminal_session():
+    assert run(SESSION).transcript == fixture("sql/session_transcript.txt")
+
+
+def test_run_stops_at_the_next_accept():
+    assert run([]).prompt == "Selection"
+    assert run([]).output.endswith("4) Exit\nSelection: ")
+    assert run(["3"]).prompt == "Search value"
+    assert run(["3", "Bob"]).prompt == "Search again"
+    assert run(["3", "Bob", "y"]).prompt == "Search value"
+    assert run(["3", "Bob", ""]).prompt == "Selection"
+
+
+def test_search_value_is_trimmed_wrapped_and_measured():
+    assert search_value("  Tester1  ".ljust(48)) == ("%Tester1%".ljust(50), 9)
+    assert search_value(" " * 48) == ("%%".ljust(50), 2)
+    assert search_value("x" * 48) == ("%" + "x" * 48 + "%", 50)
+
+
+def test_seed_script_loads_every_account():
+    import sqlite3
+
+    from app import catalog
+
+    conn = sqlite3.connect(":memory:")
+    conn.executescript(sqlite_seed_script(catalog.read_source("sql/create_test_db.sql")))
+    rows = conn.execute("SELECT id, first_name, is_enabled, create_dt FROM accounts").fetchall()
+    assert [r[:3] for r in rows[:2]] == [(1, "John", "Y"), (2, "Mike", "Y")]
+    assert len(rows) == 11
+    assert all(r[3] for r in rows)
+
+
+def _terminal(html: str) -> str:
+    return unescape(re.search(r'<pre class="output terminal"[^>]*>(.*?)</pre>', html, re.S)[1])
+
+
+def _history(html: str) -> str:
+    return unescape(re.search(r'name="history" value="([^"]*)"', html)[1])
+
+
+def test_page_starts_at_the_menu(client):
+    response = client.get("/examples/sql-example")
+    assert response.status_code == 200
+    assert _terminal(response.text) == run([]).transcript
+    assert json.loads(_history(response.text)) == []
+    assert "not been ported yet" not in response.text
+    assert "/examples/sql-example/source?file=0" in response.text
+
+
+def test_page_walks_a_full_session(client):
+    history = "[]"
+    for line in SESSION:
+        response = client.post("/examples/sql-example", data={"history": history, "line": line})
+        assert response.status_code == 200
+        if line != SESSION[-1]:
+            history = _history(response.text)
+    assert _terminal(response.text) == fixture("sql/session_transcript.txt")
+    assert "The program has ended." in response.text
+    assert 'name="line"' not in response.text
+
+
+def test_page_keeps_empty_and_spaced_input(client):
+    history = json.dumps(["3"])
+    response = client.post("/examples/sql-example", data={"history": history, "line": "   "})
+    assert json.loads(_history(response.text)) == ["3", "   "]
+    assert "Search value: %%" in _terminal(response.text)
+    response = client.post("/examples/sql-example", data={"history": "[]", "line": ""})
+    assert "Please make a selection between 1-4" in _terminal(response.text)
+
+
+def test_page_ignores_a_tampered_history(client):
+    response = client.post("/examples/sql-example", data={"history": "{bad", "line": "2"})
+    assert response.status_code == 200
+    assert json.loads(_history(response.text)) == ["2"]

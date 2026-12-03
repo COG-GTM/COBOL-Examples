@@ -1,0 +1,41 @@
+ 
+COBOL SQL DB Example Program
+----------------------------
+ 
+ 
+1) Display all accounts
+2) Display disabled accounts
+3) Query accounts
+4) Exit
+Selection:  
+Enter search value: Search value: %Fake St%                                         
+Length: +00009
+ 
+ACCOUNTS:
+ 
+ ID   | First    | Last     | Phone      | Address                | Enabled 
+------|----------|----------|------------|------------------------|---------
+00001 | John     | Tester   | 1555555010 | 123 Fake St, Nowhere   | Y
+ 
+Search again? (Y/[N])  
+1) Display all accounts
+2) Display disabled accounts
+3) Query accounts
+4) Exit
+Selection:  
+Enter search value: Search value: %Rock St, Nowhere%                                
+Length: +00018
+ 
+ACCOUNTS:
+ 
+ ID   | First    | Last     | Phone      | Address                | Enabled 
+------|----------|----------|------------|------------------------|---------
+00004 | Jack     | Tester3  | 1555555014 | 120 Rock St, Nowhere   | Y
+ 
+Search again? (Y/[N])  
+1) Display all accounts
+2) Display disabled accounts
+3) Query accounts
+4) Exit
+Selection: Disconnected.
+ 

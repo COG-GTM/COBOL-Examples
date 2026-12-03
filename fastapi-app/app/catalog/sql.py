@@ -11,5 +11,6 @@ EXAMPLES = (
             "sql/create_test_db.sql",
             "sql/README.md",
         ),
+        ported=True,
     ),
 )

@@ -1,3 +1,226 @@
-from fastapi import APIRouter
+"""Port of sql/sql_example.cbl: an account browser over three SQL cursors.
+
+The original connects to PostgreSQL through esqlOC/ODBC. This port runs the same
+three cursor queries against an in-memory SQLite database seeded from
+``sql/create_test_db.sql``, with PostgreSQL ``LIKE`` semantics (case sensitive,
+``\\`` escapes) so the results match the original.
+"""
+
+import json
+import re
+import sqlite3
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+
+from fastapi import APIRouter, Request
+from fastapi.responses import HTMLResponse
+
+from app import catalog
+from app.forms import CobolForm
+from app.templating import templates
 
 router = APIRouter()
+
+SEED_SCRIPT = "sql/create_test_db.sql"
+
+_COLUMNS = "ID, FIRST_NAME, LAST_NAME, PHONE, ADDRESS, IS_ENABLED, CREATE_DT, MOD_DT"
+ACCOUNT_ALL_CUR = f"SELECT {_COLUMNS} FROM ACCOUNTS ORDER BY ID"
+ACCOUNT_DISABLED_CUR = f"SELECT {_COLUMNS} FROM ACCOUNTS WHERE IS_ENABLED = 'N' ORDER BY ID"
+ACCOUNT_QUERY_CUR = (
+    f"SELECT {_COLUMNS} FROM ACCOUNTS WHERE "
+    "FIRST_NAME LIKE :v ESCAPE '\\' OR LAST_NAME LIKE :v ESCAPE '\\' "
+    "OR PHONE LIKE :v ESCAPE '\\' OR ADDRESS LIKE :v ESCAPE '\\' ORDER BY ID"
+)
+
+MENU = (
+    " \n"
+    "1) Display all accounts\n"
+    "2) Display disabled accounts\n"
+    "3) Query accounts\n"
+    "4) Exit\n"
+    "Selection: "
+)
+TABLE_HEADER = (
+    " \n"
+    "ACCOUNTS:\n"
+    " \n"
+    " ID   | First    | Last     | Phone      | Address                | Enabled \n"
+    "------|----------|----------|------------|------------------------|---------\n"
+)
+
+
+def sqlite_seed_script(postgres_sql: str) -> str:
+    """Translate the PostgreSQL seed script to SQLite.
+
+    ``CREATE DATABASE`` and the psql ``\\c`` meta-command have no SQLite
+    equivalent (the connection is the database); ``serial`` becomes an
+    ``INTEGER`` rowid key and ``now()`` becomes ``CURRENT_TIMESTAMP``.
+    """
+    lines = [
+        line
+        for line in postgres_sql.splitlines()
+        if not re.match(r"\s*(CREATE DATABASE\b|\\c\b)", line, re.IGNORECASE)
+    ]
+    script = "\n".join(lines)
+    script = re.sub(r"\bserial\b", "integer", script, flags=re.IGNORECASE)
+    return re.sub(r"\bnow\(\)", "CURRENT_TIMESTAMP", script, flags=re.IGNORECASE)
+
+
+def connect() -> sqlite3.Connection:
+    conn = sqlite3.connect(":memory:")
+    conn.execute("PRAGMA case_sensitive_like = ON")
+    conn.executescript(sqlite_seed_script(catalog.read_source(SEED_SCRIPT)))
+    return conn
+
+
+def pic_x(value: object, size: int) -> str:
+    return str(value)[:size].ljust(size)
+
+
+def pic_9(value: int, size: int) -> str:
+    return str(abs(int(value)) % 10**size).zfill(size)
+
+
+def display_comp5_s9_4(value: int) -> str:
+    # A 2-byte COMP-5 field holds up to 32767, so DISPLAY shows a sign and 5 digits.
+    return ("-" if value < 0 else "+") + str(abs(value)).zfill(5)
+
+
+def account_line(row: tuple) -> str:
+    account_id, first, last, phone, address, enabled = row[:6]
+    return " | ".join(
+        (
+            pic_9(account_id, 5),
+            pic_x(first, 8),
+            pic_x(last, 8),
+            pic_x(phone, 10),
+            pic_x(address, 22),
+            pic_x(enabled, 1),
+        )
+    )
+
+
+def accounts_table(rows: list[tuple]) -> str:
+    return TABLE_HEADER + "".join(account_line(row) + "\n" for row in rows[:100])
+
+
+def search_value(search_string: str) -> tuple[str, int]:
+    """``string '%' function trim(ws-search-string) '%'`` into PIC X(50), and its length."""
+    trimmed = search_string.strip(" ")
+    text = pic_x("%" + trimmed + "%", 50)
+    return text, len(text.rstrip(" "))
+
+
+@dataclass
+class Step:
+    """One piece of the program's terminal session: output text or an input line."""
+
+    kind: str  # "out" or "in"
+    text: str
+
+
+@dataclass
+class Session:
+    steps: list[Step] = field(default_factory=list)
+    prompt: str | None = None  # what the next ACCEPT is waiting for, None once it stopped
+
+    @property
+    def output(self) -> str:
+        """What the program writes to stdout (no input echo)."""
+        return "".join(s.text for s in self.steps if s.kind == "out")
+
+    @property
+    def transcript(self) -> str:
+        """The terminal view: output with each typed line echoed after its prompt."""
+        return "".join(s.text if s.kind == "out" else s.text + "\n" for s in self.steps)
+
+
+class _NeedInput(Exception):
+    def __init__(self, prompt: str):
+        self.prompt = prompt
+
+
+def run(inputs: list[str]) -> Session:
+    """Run the program on the given input lines, stopping at the first ACCEPT without one."""
+    session = Session()
+    lines: Iterator[str] = iter(inputs)
+
+    def out(text: str) -> None:
+        session.steps.append(Step("out", text))
+
+    def accept(size: int, prompt: str) -> str:
+        line = next(lines, None)
+        if line is None:
+            raise _NeedInput(prompt)
+        session.steps.append(Step("in", line))
+        return pic_x(line, size)
+
+    conn = connect()
+    try:
+        _main(conn, out, accept)
+    except _NeedInput as need:
+        session.prompt = need.prompt
+    finally:
+        conn.close()
+    return session
+
+
+def _main(conn: sqlite3.Connection, out, accept) -> None:
+    out(" \nCOBOL SQL DB Example Program\n----------------------------\n \n")
+    while True:
+        out(MENU)
+        choice = accept(1, "Selection")
+        if choice == "1":
+            out(accounts_table(conn.execute(ACCOUNT_ALL_CUR).fetchall()))
+        elif choice == "2":
+            out(accounts_table(conn.execute(ACCOUNT_DISABLED_CUR).fetchall()))
+        elif choice == "3":
+            _query_accounts(conn, out, accept)
+        elif choice == "4":
+            break
+        else:
+            out("Please make a selection between 1-4\n")
+    out("Disconnected.\n \n")
+
+
+def _query_accounts(conn: sqlite3.Connection, out, accept) -> None:
+    again = True
+    while again:
+        out(" \nEnter search value: ")
+        text, length = search_value(accept(48, "Search value"))
+        out(f"Search value: {text}\nLength: {display_comp5_s9_4(length)}\n")
+        rows = conn.execute(ACCOUNT_QUERY_CUR, {"v": text[:length]}).fetchall()
+        out(accounts_table(rows))
+        out(" \nSearch again? (Y/[N]) ")
+        again = accept(1, "Search again").upper() == "Y"
+
+
+def _page(request: Request, inputs: list[str]):
+    return templates.TemplateResponse(
+        request,
+        "examples/sql/sql_example.html",
+        {
+            "example": catalog.find("sql-example"),
+            "session": run(inputs),
+            "history": json.dumps(inputs),
+        },
+    )
+
+
+@router.get("/examples/sql-example", response_class=HTMLResponse)
+def sql_example(request: Request):
+    return _page(request, [])
+
+
+@router.post("/examples/sql-example", response_class=HTMLResponse)
+def sql_example_input(request: Request, form: CobolForm):
+    try:
+        history = json.loads(form.get("history", "[]"))
+    except ValueError:
+        history = []
+    if not isinstance(history, list) or not all(isinstance(h, str) for h in history):
+        history = []
+    line = form.get("line")
+    if line is not None:
+        history.append(line.replace("\r", "").split("\n")[0])
+    return _page(request, history)
