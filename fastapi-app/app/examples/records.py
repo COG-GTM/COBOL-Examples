@@ -283,7 +283,7 @@ def _found_item(lines: list[bytes], index: int | None) -> None:
 
 def search(inputs: list[str] | tuple[str, ...] = DEFAULT_SEARCH_INPUTS) -> bytes:
     """Port of search.cbl as a terminal transcript: each typed line is echoed after its prompt."""
-    typed = [to_bytes(line).splitlines()[0] if line else b"" for line in inputs]
+    typed = [to_bytes(line).partition(b"\n")[0] for line in inputs]
     accepted = [accept_unsigned(line, 4) for line in typed]
 
     def prompt(n: int) -> bytes:
