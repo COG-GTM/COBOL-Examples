@@ -59,7 +59,9 @@ def test_source_viewer_masks_connection_passwords(client, monkeypatch):
         "           'PWD=' &\n           'splitpw;' &\n"
         "           'PWD=part' &\n           'tail;' &\n"
         '           "PWD=contin\n      -    "ued;"\n'
-        "           'PW' & 'D=splitkey;' 'PWD=' & '{x y;z}';"
+        "           'PW' & 'D=splitkey;' 'PWD=' & '{x y;z}';\n"
+        "           'PWD=' & *> set below\n      * real one\n           'cmtpw;'\n"
+        '           "PWD=cont\n      * note\n      -    "inued;"'
     )
     monkeypatch.setattr(catalog, "read_source", lambda path: text)
     code = _code_block(client.get("/examples/sql-example/source?file=0").text)
@@ -76,6 +78,8 @@ def test_source_viewer_masks_connection_passwords(client, monkeypatch):
         "splitkey",
         "x y",
         "spaced",
+        "cmtpw",
+        "inued",
     ):
         assert secret not in code
     expected = (
@@ -84,7 +88,9 @@ def test_source_viewer_masks_connection_passwords(client, monkeypatch):
         "           'PWD=' &\n           '****;' &\n"
         "           'PWD=****' &\n           '****;' &\n"
         '           "PWD=****\n      -    "****;"\n'
-        "           'PW' & 'D=****;' 'PWD=' & '****';"
+        "           'PW' & 'D=****;' 'PWD=' & '****';\n"
+        "           'PWD=' & *> set below\n      * real one\n           '****;'\n"
+        '           "PWD=****\n      * note\n      -    "****;"'
     )
     assert code == str(escape(expected))
 

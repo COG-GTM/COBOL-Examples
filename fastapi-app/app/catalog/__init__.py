@@ -41,8 +41,14 @@ def read_source(path: str) -> str:
     return (REPO_ROOT / path).read_text(encoding="utf-8")
 
 
-# A COBOL literal ends with `' & '` or continues on a `-` line in column 7.
-_LITERAL_JOIN = re.compile(r"['\"]\s*&\s*['\"]|[ \t]*\r?\n[^\n]{6}-[ \t]*['\"]")
+# Literals joined with `&` or continued on a `-` line in column 7, across
+# blank lines, `*>` inline comments and `*` or `/` comment lines.
+_COMMENT_LINE = r"\r?\n[^\n]{6}[*/][^\n]*"
+_GAP = rf"(?:{_COMMENT_LINE}|\*>[^\n]*|\s)*"
+_LITERAL_JOIN = re.compile(
+    rf"['\"]{_GAP}&{_GAP}['\"]|[ \t]*(?:{_COMMENT_LINE}|\r?\n[ \t]*(?=\r?\n))*"
+    rf"\r?\n[^\n]{{6}}-[ \t]*['\"]"
+)
 _PASSWORD = re.compile(r"(?<!\w)(?:PWD|PASSWORD)\s*=\s*(\{(?:[^}]|\}\})*\}|[^;\n]*)", re.IGNORECASE)
 
 

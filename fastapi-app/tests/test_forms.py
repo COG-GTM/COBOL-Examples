@@ -4,7 +4,7 @@ import pytest
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.testclient import TestClient
 
-from app.forms import MAX_FORM_BYTES, CobolForm, cobol_form
+from app.forms import MAX_FORM_BYTES, MAX_FORM_FIELDS, CobolForm, cobol_form
 
 probe = FastAPI()
 
@@ -62,3 +62,10 @@ def test_oversized_chunked_form_is_rejected():
 def test_file_upload_is_rejected():
     response = TestClient(probe).post("/echo", files={"upload": ("a.txt", b"hi")})
     assert response.status_code == 400
+
+
+def test_form_field_limit():
+    fields = {f"f{i}": "" for i in range(MAX_FORM_FIELDS)}
+    assert TestClient(probe).post("/echo", data=fields).status_code == 200
+    fields["one_more"] = ""
+    assert TestClient(probe).post("/echo", data=fields).status_code == 400
