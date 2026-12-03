@@ -232,13 +232,19 @@ def test_display_timing_page_measures_by_default(client):
         "\n".join(["10000000 10000001"] * 19 + ["10006000 10006100"]),
         "\n".join(["10000000 10000001 10000002"] + ["10000000 10000001"] * 18 + ["10000000"]),
         "\n".join(["24000000 00000001"] + ["10000000 10000001"] * 19),
-        "\n".join(["10000000 10000001"] * 20) + " " * 2000,
     ],
 )
 def test_display_timing_page_rejects_bad_times(client, times):
     response = client.post("/examples/display-timing", data={"times": times})
     assert response.status_code == 422
     assert "Enter 20 lines of two clock times" in response.text
+
+
+def test_display_timing_page_rejects_oversized_replays(client):
+    times = "\n".join(["10000000 10000001"] * 20) + " " * 2000
+    response = client.post("/examples/display-timing", data={"times": times})
+    assert response.status_code == 422
+    assert "Replay times must be at most 2000 characters." in response.text
 
 
 def test_accept_from_defaults_to_a_demo_user(client):

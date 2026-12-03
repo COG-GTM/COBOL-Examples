@@ -397,7 +397,7 @@ def measure_pass() -> list[tuple[str, str]]:
 def parse_times(text: str) -> list[tuple[str, str]]:
     """20 ``start end`` pairs of hhmmssnn times, one per run, 10 for each pass."""
     if len(text) > MAX_TIMES_TEXT:
-        text = ""
+        raise ValueError(f"Replay times must be at most {MAX_TIMES_TEXT} characters.")
     rows = [line.split() for line in text.splitlines() if line.strip()]
     if len(rows) != RUNS * len(SYNTAXES) or not all(
         len(row) == 2 and all(_TIME.fullmatch(t) for t in row) for row in rows
