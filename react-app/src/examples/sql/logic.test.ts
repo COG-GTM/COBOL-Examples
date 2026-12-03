@@ -1,3 +1,4 @@
+import seedSql from '../../../../sql/create_test_db.sql?raw'
 import {
   SEED_ACCOUNTS,
   answerSearchAgain,
@@ -50,6 +51,17 @@ describe('display-account-results', () => {
 })
 
 describe('cursors', () => {
+  it('uses the same seed rows as create_test_db.sql in insertion order', () => {
+    const inserts = [...seedSql.matchAll(/\bINSERT\s+INTO\s+accounts\s*\([^)]*\)\s*VALUES\s*([^;]+);/gi)]
+    const rows = inserts.map(([, values], index) => {
+      const fields = [...values.matchAll(/'((?:''|[^'])*)'/g)].map(([, text]) => text.replaceAll("''", "'"))
+      expect(fields).toHaveLength(5)
+      const [firstName, lastName, phone, address, isEnabled] = fields
+      return { id: index + 1, firstName, lastName, phone, address, isEnabled }
+    })
+    expect(rows).toEqual(SEED_ACCOUNTS)
+  })
+
   // Expected ids come from running the same SELECTs against create_test_db.sql in PostgreSQL.
   it('ACCOUNT-DISABLED-CUR returns rows with IS_ENABLED = N', () => {
     expect(ids(fetchDisabledAccounts(SEED_ACCOUNTS))).toEqual([5, 6, 9])
