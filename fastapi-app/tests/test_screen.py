@@ -13,7 +13,7 @@ from app.examples.screen import (
     screen_size_screen,
     typed_into_field,
 )
-from tests.conftest import fixture
+from tests.conftest import FIXTURES, fixture
 
 ANSI_TO_COBOL = {0: 0, 1: 4, 2: 2, 3: 6, 4: 1, 5: 5, 6: 3, 7: 7}
 
@@ -110,6 +110,14 @@ def test_accept_console_matches_cobc(typed, name):
 )
 def test_accept_screen_matches_cobc(timeout, auto_skip, no_echo, upper, name):
     assert accept_screen(timeout, auto_skip, no_echo, upper).text() == captured(name)
+
+
+def test_accept_console_cuts_the_field_at_sixteen_bytes():
+    """The real output is raw bytes; a character split at byte 16 shows as U+FFFD."""
+    lines = (FIXTURES / "screen/accept_console_multibyte.bin").read_bytes().splitlines()
+    expected = [line.decode("utf-8", errors="replace") for line in lines]
+    assert accept_console("é" * 9)[1] == expected[0]
+    assert accept_console("a" + "é" * 8)[1] == expected[1]
 
 
 def test_typing_past_a_field_overwrites_its_last_position():
@@ -221,7 +229,10 @@ def test_screen_size_page_steps_through_the_reads(client):
 
     first = client.get("/examples/screen-size", params={"columns": "80", "lines": "24"})
     assert "Columns:  80" in first.text
+    assert "Terminal (80 × 24)" in first.text
     assert 'name="sizes" value="80x24"' in first.text
+    assert 'name="columns" value="80"' in first.text
+    assert 'name="lines" value="24"' in first.text
 
     params = {"sizes": "80x24,50x24,100x30", "columns": "300", "lines": "30"}
     call = client.get("/examples/screen-size", params=params)
@@ -242,13 +253,26 @@ def test_screen_size_page_steps_through_the_reads(client):
         {"columns": "39", "lines": "24"},
         {"columns": "80", "lines": "301"},
         {"columns": "abc", "lines": "24"},
+        {"columns": "²", "lines": "24"},
+        {"columns": "9" * 5000, "lines": "24"},
         {"sizes": "80x24,nope", "columns": "80", "lines": "24"},
+        {"sizes": "80x24,8²x24", "columns": "80", "lines": "24"},
     ],
 )
 def test_screen_size_page_rejects_bad_sizes(client, params):
     response = client.get("/examples/screen-size", params=params)
     assert response.status_code == 422
     assert 'role="alert"' in response.text
+
+
+def test_screen_size_page_keeps_the_run_after_a_bad_resize(client):
+    response = client.get(
+        "/examples/screen-size", params={"sizes": "80x24,50x24", "columns": "30", "lines": "24"}
+    )
+    assert response.status_code == 422
+    assert "Columns must be between 40 and 300." in response.text
+    assert 'name="sizes" value="80x24,50x24"' in response.text
+    assert "Terminal (50 × 24)" in response.text
 
 
 # mouse_example.cbl
@@ -312,6 +336,19 @@ def test_mouse_page_ends_on_escape(client):
     )
     assert 'data-testid="stopped"' in response.text
     assert 'name="cell"' not in response.text
+
+
+@pytest.mark.parametrize("cell", ["x", "²-3", "1-" + "9" * 5000])
+def test_mouse_page_rejects_a_bad_cell(client, cell):
+    response = client.post(
+        "/examples/mouse", data={"canvas": Paint().encode(), "color": "1", "cell": cell}
+    )
+    assert response.status_code == 422
+
+
+def test_mouse_page_puts_the_key_controls_first(client):
+    text = client.get("/examples/mouse").text
+    assert text.index('name="press"') < text.index('name="cell"')
 
 
 def test_mouse_page_rejects_a_bad_canvas(client):

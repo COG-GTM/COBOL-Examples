@@ -103,8 +103,10 @@ class Screen:
 
 
 def pic_x(value: str, width: int) -> str:
-    """MOVE to PIC X(width): cut to width characters, then pad with spaces."""
-    return value[:width].ljust(width)
+    """MOVE to PIC X(width) of what a line-mode ACCEPT reads: the field holds UTF-8 bytes,
+    so a cut can split a character, which then shows as U+FFFD."""
+    data = value.encode("utf-8")[:width]
+    return (data + b" " * (width - len(data))).decode("utf-8", errors="replace")
 
 
 def field_positions(typed: str) -> list[str]:
@@ -307,14 +309,21 @@ def screen_size_screen(sizes: list[tuple[int, int]]) -> Screen:
     return screen
 
 
+def whole_number(text: str | None) -> int | None:
+    if text is None or not (text.isascii() and text.isdigit()) or len(text) > 4:
+        return None
+    return int(text)
+
+
 def parse_sizes(text: str) -> list[tuple[int, int]] | None:
     """``"80x24,100x30"`` (columns x lines) as (lines, columns) pairs."""
     sizes = []
     for item in filter(None, text.split(",")):
         columns, _, lines = item.partition("x")
-        if not (columns.isdigit() and lines.isdigit()):
+        lines, columns = whole_number(lines), whole_number(columns)
+        if lines is None or columns is None:
             return None
-        sizes.append((int(lines), int(columns)))
+        sizes.append((lines, columns))
     return sizes
 
 
@@ -330,30 +339,28 @@ def size_error(lines: int, columns: int) -> str | None:
 def screen_size_page(
     request: Request, sizes: str = "", lines: str | None = None, columns: str | None = None
 ):
-    history = parse_sizes(sizes)
+    """Each Enter submits the reads so far in ``sizes`` plus the terminal's size now. An
+    invalid size keeps the run where it was."""
     context: dict = {"lines": lines or "24", "columns": columns or "80", "error": None}
-    if history is None or len(history) > SIZE_STEPS:
+    history = parse_sizes(sizes)
+    if history is None or len(history) >= SIZE_STEPS or any(size_error(*size) for size in history):
         history, context["error"] = [], "That run of the program can't be replayed; start again."
     elif lines is not None or columns is not None:
-        if not (str(lines).isdigit() and str(columns).isdigit()):
+        size = (whole_number(lines), whole_number(columns))
+        if None in size:
             context["error"] = "Lines and columns must be whole numbers."
         else:
-            context["error"] = size_error(int(lines), int(columns))
-        if context["error"] is None and len(history) < SIZE_STEPS:
-            history = [*history, (int(lines), int(columns))]
-    for size in history:
-        if context["error"] is None:
             context["error"] = size_error(*size)
-    if context["error"]:
-        context["history"] = ""
-        return _page(request, "screen-size", "screen_size.html", context, status_code=422)
+        if context["error"] is None:
+            history = [*history, size]
     context["history"] = ",".join(f"{cols}x{rows}" for rows, cols in history)
     context["step"] = len(history)
     context["steps"] = SIZE_STEPS
     if history:
         context["rows"] = screen_size_screen(history).rows()
-        context["terminal"] = history[-1]
-    return _page(request, "screen-size", "screen_size.html", context)
+        context["size"] = history[-1]
+    status_code = 422 if context["error"] else 200
+    return _page(request, "screen-size", "screen_size.html", context, status_code=status_code)
 
 
 # mouse_example.cbl
@@ -423,9 +430,10 @@ class Paint:
 
 def parse_cell(value: str) -> tuple[int, int] | None:
     line, _, column = value.partition("-")
-    if not (line.isdigit() and column.isdigit()):
+    line, column = whole_number(line), whole_number(column)
+    if line is None or column is None:
         return None
-    return int(line), int(column)
+    return line, column
 
 
 def _mouse_page(request: Request, paint: Paint, error: str | None = None, status_code=200):
