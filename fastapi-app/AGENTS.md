@@ -5,7 +5,7 @@ Python 3.12 + FastAPI app that ports the GnuCOBOL programs in this repository to
 ## Commands (run in `fastapi-app/`)
 
 - Install: `uv sync`
-- Serve: `uv run uvicorn app.main:app --reload` (http://127.0.0.1:8000)
+- Serve: `uv run uvicorn app.main:app --reload` (http://127.0.0.1:8000); in a git checkout the source pages need `git` on `PATH` (503 without it)
 - Test: `uv run pytest` (the git-backed source tests need `git` on `PATH` and are skipped without it)
 - Lint and format: `uv run ruff check .` and `uv run ruff format --check .`
 
