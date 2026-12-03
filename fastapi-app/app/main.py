@@ -41,5 +41,5 @@ def source(request: Request, slug: str, file: int = 0):
     return templates.TemplateResponse(
         request,
         "source.html",
-        {"example": example, "file": file, "path": path, "text": catalog.read_source(path)},
+        {"example": example, "file": file, "path": path, "text": catalog.display_source(path)},
     )

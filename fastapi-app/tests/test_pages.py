@@ -54,6 +54,16 @@ def test_source_text_is_escaped(client):
     assert code == str(escape(text))
 
 
+def test_source_viewer_masks_connection_passwords(client):
+    example = catalog.find("sql-example")
+    for index, path in enumerate(example.sources):
+        if "PWD=password" in catalog.read_source(path):
+            html = client.get(f"/examples/sql-example/source?file={index}").text
+            assert "PWD=password" not in html
+            assert "PWD=****;" in html
+            assert "UID=postgres;" in html
+
+
 def test_unknown_example_and_source_are_404(client):
     assert client.get("/examples/nope").status_code == 404
     assert client.get("/examples/nope/source").status_code == 404

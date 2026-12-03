@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -38,3 +39,11 @@ def find(slug: str) -> Example | None:
 
 def read_source(path: str) -> str:
     return (REPO_ROOT / path).read_text(encoding="utf-8")
+
+
+_PASSWORD = re.compile(r"\b(PWD|PASSWORD)=[^;'\"\s]*", re.IGNORECASE)
+
+
+def display_source(path: str) -> str:
+    """Source text for the viewer, with connection-string passwords masked."""
+    return _PASSWORD.sub(r"\1=****", read_source(path))
