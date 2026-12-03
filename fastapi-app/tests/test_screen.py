@@ -283,7 +283,7 @@ def test_screen_size_page_keeps_a_blank_dimension_blank(client):
 
 
 def test_screen_size_page_rejects_an_overlong_history(client):
-    response = client.get("/examples/screen-size", params={"sizes": "80x24," * 1_000})
+    response = client.get("/examples/screen-size", params={"sizes": "80x24" + "," * 100})
     assert response.status_code == 422
     assert "start again" in response.text
 
