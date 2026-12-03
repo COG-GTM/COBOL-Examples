@@ -31,7 +31,8 @@ def _code_block(html):
 def test_source_page_shows_the_original_cobol(client):
     response = client.get("/examples/trim/source?file=0")
     assert response.status_code == 200
-    assert _code_block(response.text) == str(escape(catalog.read_source("trim/trim.cbl")))
+    expected = (catalog.REPO_ROOT / "trim/trim.cbl").read_text(encoding="utf-8")
+    assert _code_block(response.text) == str(escape(expected))
 
 
 def test_source_text_is_escaped(client):
