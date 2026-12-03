@@ -46,7 +46,7 @@
       form.requestSubmit(form.querySelector('button[name="escape"]'));
       return;
     }
-    if (event.target.id === "paint-key" || (event.key === " " && event.target.tagName === "BUTTON")) return;
+    if (event.target.id === "paint-key" || event.key === " ") return;
     if (event.key.length === 1) {
       event.preventDefault();
       document.getElementById("paint-key").value = event.key;

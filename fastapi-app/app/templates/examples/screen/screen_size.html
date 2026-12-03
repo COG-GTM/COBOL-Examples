@@ -18,8 +18,8 @@
 <form method="get" action="{{ url_for('screen_size_page') }}">
   <input type="hidden" name="sizes" value="{{ history }}">
   <p class="hint">Read {{ step }} of {{ steps - 1 }}. Resize the terminal if you like, then press Enter.</p>
-  <label>Columns <input name="columns" value="{{ size[1] }}" inputmode="numeric" size="4"></label>
-  <label>Lines <input name="lines" value="{{ size[0] }}" inputmode="numeric" size="4"></label>
+  <label>Columns <input name="columns" value="{{ columns if error else size[1] }}" inputmode="numeric" size="4"></label>
+  <label>Lines <input name="lines" value="{{ lines if error else size[0] }}" inputmode="numeric" size="4"></label>
   <button type="submit">Press Enter</button>
 </form>
 {% else %}

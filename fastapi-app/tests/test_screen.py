@@ -273,6 +273,7 @@ def test_screen_size_page_keeps_the_run_after_a_bad_resize(client):
     assert "Columns must be between 40 and 300." in response.text
     assert 'name="sizes" value="80x24,50x24"' in response.text
     assert "Terminal (50 × 24)" in response.text
+    assert 'name="columns" value="30"' in response.text
 
 
 # mouse_example.cbl

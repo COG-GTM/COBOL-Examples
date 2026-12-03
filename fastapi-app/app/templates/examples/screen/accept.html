@@ -9,7 +9,7 @@
   {% for name, label, hint in [
     ("simple", "Simple accept. Enter a value:", "Line mode: the field keeps the first 16 bytes (a non-ASCII character takes 2 or more)."),
     ("timeout", "Enter value or wait 3 seconds:", "Leave empty to let the 3 seconds run out."),
-    ("auto_skip", "Enter 16 chars to auto skip:", "The field ends by itself at 16 characters."),
+    ("auto_skip", "Enter 16 chars to auto skip:", "The field ends by itself at 16 positions (a non-ASCII character takes one per UTF-8 byte)."),
     ("no_echo", "Enter a value (no echo):", "Nothing shows on screen while typing."),
     ("upper", "Enter a value:", "UPPER turns letters to uppercase."),
   ] %}
