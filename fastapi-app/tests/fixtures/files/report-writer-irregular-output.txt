@@ -1,0 +1,12 @@
+Starting test report program.
+Init test report.
+Generate report line.
+Generate report line.
+Generate report line.
+Generate report line.
+Generate report line.
+Generate report line.
+Generate report line.
+Generate report line.
+Terminate report.
+Done.

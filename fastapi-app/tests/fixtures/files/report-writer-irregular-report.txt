@@ -1,0 +1,66 @@
+                                           Customer Order Report
+                                                                                                   PAGE   1
+
+
+
+   010203     Al                       M     10
+   120000                                    00
+   000000                                    00
+   ABCDEF     GHIJKLMNOPQRSTUVWXYZ     012   34
+   000007     Crlf Line                ENG   04
+   000008     Mid CR             A     RT	   50
+   000009     No Newline               ART   50
+   000009     No Newline               ART   50
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
