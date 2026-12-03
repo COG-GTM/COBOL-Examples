@@ -51,6 +51,6 @@ Put it behind a reverse proxy for TLS. There is no login. It is a demo, so don't
 | Files | MERGE and SORT, Report Writer | `merge_sort/`, `report_writer/` |
 | Runtime | Command-line arguments, ACCEPT FROM, Sub programs, DISPLAY timing | `read_command_args/`, `accept/accept_from.cbl`, `sub_program/`, `display_timing/` |
 | Screen I/O | ACCEPT, ACCEPT SECURE, Screen size, Mouse | `accept/`, `screen_size/`, `mouse/` |
-| SQL | Embedded SQL | `sql/` (runs on SQLite instead of PostgreSQL) |
+| SQL | Embedded SQL | `sql/` (the port is planned on SQLite instead of PostgreSQL) |
 
 Contributors: [`AGENTS.md`](AGENTS.md) describes the layout and how to port an example.
