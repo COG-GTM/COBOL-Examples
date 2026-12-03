@@ -1,4 +1,5 @@
 import pytest
+from markupsafe import escape
 
 from app import catalog
 
@@ -23,11 +24,14 @@ def test_unported_example_page_links_its_sources(client):
         assert path in response.text
 
 
+def _code_block(html):
+    return html.split('<pre class="source"><code>', 1)[1].split("</code></pre>", 1)[0]
+
+
 def test_source_page_shows_the_original_cobol(client):
     response = client.get("/examples/trim/source?file=0")
     assert response.status_code == 200
-    assert "program-id. trim-function-test." in response.text
-    assert "function trim(ws-test-string-1 leading)" in response.text
+    assert _code_block(response.text) == str(escape(catalog.read_source("trim/trim.cbl")))
 
 
 def test_source_text_is_escaped(client):
