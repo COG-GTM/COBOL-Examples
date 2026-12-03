@@ -1,5 +1,6 @@
 import html
 import re
+from dataclasses import replace
 
 import pytest
 
@@ -150,11 +151,22 @@ def test_display_steps_through_the_statements(client):
     assert "WITH BELL rang" not in client.get("/examples/display-test?step=4").text
 
 
-def test_display_blank_line_and_erase_eol_clear_the_row():
-    screen_rows = strings.run_display(len(strings.DISPLAY_STATEMENTS))
-    text = ["".join(span.text for span in row) for row in screen_rows]
-    assert text[6] == "    hello world".ljust(80)
-    assert text[7] == "    hello world".ljust(80)
+def screen_text(monkeypatch, statements) -> list[str]:
+    monkeypatch.setattr(strings, "DISPLAY_STATEMENTS", tuple(statements))
+    rows = strings.run_display(len(statements))
+    return ["".join(span.text for span in row) for row in rows]
+
+
+def test_display_blank_line_and_erase_eol_clear_the_row(monkeypatch):
+    blank_line, erase_eol = strings.DISPLAY_STATEMENTS[2:4]
+    prefill = [strings.DisplayStatement("", 7, 20), strings.DisplayStatement("", 8, 10)]
+    cleared = screen_text(monkeypatch, [*prefill, blank_line, erase_eol])
+    assert cleared[6] == "    hello world".ljust(80)
+    assert cleared[7] == "    hello world".ljust(80)
+    plain = [replace(blank_line, blank_line=False), replace(erase_eol, erase_eol=False)]
+    kept = screen_text(monkeypatch, [*prefill, *plain])
+    assert kept[6].rstrip() == "    hello world    hello world"
+    assert kept[7].rstrip() == "    hello worldworld"
 
 
 def test_every_strings_example_is_ported(client):
@@ -171,6 +183,12 @@ def test_form_input_keeps_spaces_and_empty_fields(client):
     )
     assert 'name="plain" value=""' in response.text
     assert 'name="trimmed" value="  7"' in response.text
+
+
+@pytest.mark.parametrize(("line", "expected"), [("1\u00b2", "001"), ("\u00b2", "000")])
+def test_only_ascii_digits_are_digits(line, expected):
+    assert strings.accept_unsigned(line, 3) == expected
+    assert strings.numval("\u00b2".ljust(10)) == 0
 
 
 def test_display_comp_2_drops_one_exponent_zero():

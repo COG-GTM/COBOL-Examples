@@ -17,7 +17,7 @@
   {% endfor %}
   <li{% if steps == last %} class="done"{% elif steps == last - 1 %} class="next"{% endif %}><code>goback</code></li>
 </ol>
-<pre class="output screen" data-testid="screen" style="width: 80ch; background: #000; color: #cccccc;">{% for row in rows %}{% for span in row %}{% if span.colors %}<span style="color: {{ palette[span.colors[0]] }}; background: {{ palette[span.colors[1]] }};">{{ span.text }}</span>{% else %}{{ span.text }}{% endif %}{% endfor %}
+<pre class="output screen" data-testid="screen" style="width: 80ch; max-width: 100%; box-sizing: border-box; overflow-x: auto; background: #000; color: #cccccc;">{% for row in rows %}{% for span in row %}{% if span.colors %}<span style="color: {{ palette[span.colors[0]] }}; background: {{ palette[span.colors[1]] }};">{{ span.text }}</span>{% else %}{{ span.text }}{% endif %}{% endfor %}
 {% endfor %}</pre>
 {% if bell %}<p class="notice">WITH BELL rang the terminal bell.</p>{% endif %}
 <p class="hint">An 80x24 terminal. WITH BLANK LINE clears the whole line before the text, WITH ERASE EOL clears the rest of the line after it, and the last DISPLAY uses foreground color 6 on background color 3.</p>

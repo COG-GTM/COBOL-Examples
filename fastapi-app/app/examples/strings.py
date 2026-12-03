@@ -37,9 +37,14 @@ def trim(value: str, mode: str = "both") -> str:
     return value.strip(" ")
 
 
+def is_digit(c: str) -> bool:
+    """An ASCII digit; ``str.isdigit`` also accepts characters such as ``²``."""
+    return "0" <= c <= "9"
+
+
 def is_numeric(value: str) -> bool:
     """The IS NUMERIC class test on alphanumeric data: every character is a digit."""
-    return all("0" <= c <= "9" for c in value)
+    return all(is_digit(c) for c in value)
 
 
 def move_to_unsigned(value: str, digits: int) -> str:
@@ -52,10 +57,10 @@ def move_to_unsigned(value: str, digits: int) -> str:
     s = len(source) - len(source.lstrip(" \t\n\r\f\v"))
     if s < len(source) and source[s] in "+-":
         s += 1
-    integer_digits = sum(c.isdigit() for c in source[s:].split(".", 1)[0])
+    integer_digits = sum(is_digit(c) for c in source[s:].split(".", 1)[0])
     t = max(digits - integer_digits, 0)
     for _ in range(digits, integer_digits):
-        while not source[s].isdigit():
+        while not is_digit(source[s]):
             s += 1
         s += 1
     target = ["0"] * digits
@@ -86,7 +91,7 @@ def _numval_is_valid(field: str) -> bool:
     if start is None:
         return False
     leading_signs = sum(c != " " for c in field[:start])
-    if leading_signs > 1 or not (field[start].isdigit() or field[start] == "."):
+    if leading_signs > 1 or not (is_digit(field[start]) or field[start] == "."):
         return False
     sign = leading_signs == 1
     digits, point, space = 0, False, False
@@ -126,7 +131,7 @@ def numval(field: str) -> Fraction:
             negative = True
         elif c == ".":
             point = True
-        elif c.isdigit():
+        elif is_digit(c):
             digits += c
             scale += point
     value = Fraction(int(digits or "0"), 10**scale)
