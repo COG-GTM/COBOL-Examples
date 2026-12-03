@@ -45,13 +45,10 @@ def test_source_page_shows_the_original_cobol(client):
     assert _code_block(response.text) == str(escape(expected))
 
 
-def test_source_text_is_escaped(client):
-    example = catalog.find("xml-generate")
-    text = catalog.read_source(example.sources[1])
-    assert "<" in text
+def test_source_text_is_escaped(client, monkeypatch):
+    monkeypatch.setattr(catalog, "read_source", lambda path: "<ws-record>&</ws-record>")
     code = _code_block(client.get("/examples/xml-generate/source?file=1").text)
-    assert "<" not in code
-    assert code == str(escape(text))
+    assert code == "&lt;ws-record&gt;&amp;&lt;/ws-record&gt;"
 
 
 def test_source_viewer_masks_connection_passwords(client):
