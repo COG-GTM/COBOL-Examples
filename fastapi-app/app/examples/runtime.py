@@ -320,6 +320,7 @@ SYNTAXES = (
     'display "@" at ws-screen-position',
     'display "@" line ws-row-idx column ws-col-idx',
 )
+MAX_TIMES_TEXT = 2000
 _TIME = re.compile(r"([01][0-9]|2[0-3])[0-5][0-9][0-5][0-9][0-9]{2}")
 
 
@@ -395,6 +396,8 @@ def measure_pass() -> list[tuple[str, str]]:
 
 def parse_times(text: str) -> list[tuple[str, str]]:
     """20 ``start end`` pairs of hhmmssnn times, one per run, 10 for each pass."""
+    if len(text) > MAX_TIMES_TEXT:
+        text = ""
     rows = [line.split() for line in text.splitlines() if line.strip()]
     if len(rows) != RUNS * len(SYNTAXES) or not all(
         len(row) == 2 and all(_TIME.fullmatch(t) for t in row) for row in rows

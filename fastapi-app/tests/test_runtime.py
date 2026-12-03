@@ -4,6 +4,7 @@ from datetime import datetime
 
 import pytest
 
+from app import catalog
 from app.examples import runtime
 from app.examples.runtime import Terminal
 from tests.conftest import fixture
@@ -231,6 +232,7 @@ def test_display_timing_page_measures_by_default(client):
         "\n".join(["10000000 10000001"] * 19 + ["10006000 10006100"]),
         "\n".join(["10000000 10000001 10000002"] + ["10000000 10000001"] * 18 + ["10000000"]),
         "\n".join(["24000000 00000001"] + ["10000000 10000001"] * 19),
+        "\n".join(["10000000 10000001"] * 20) + " " * 2000,
     ],
 )
 def test_display_timing_page_rejects_bad_times(client, times):
@@ -246,6 +248,7 @@ def test_accept_from_defaults_to_a_demo_user(client):
 
 def test_runtime_examples_are_ported(client):
     for slug in ("read-command-args", "accept-from", "sub-program", "display-timing"):
+        assert catalog.find(slug).ported
         page = client.get(f"/examples/{slug}").text
         assert "not been ported yet" not in page
         assert f"/examples/{slug}/source?file=0" in page
