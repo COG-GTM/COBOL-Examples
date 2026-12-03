@@ -7,7 +7,9 @@
 
 <pre class="output terminal" id="terminal" aria-label="Program output" style="max-height: 34rem; overflow-y: auto;">{{ session.transcript }}</pre>
 
-{% if session.prompt %}
+{% if limit_reached and session.prompt %}
+<p class="notice">This session reached its input limit; restart the program to continue.</p>
+{% elif session.prompt %}
 <form method="post" action="{{ url_for('sql_example_input') }}" class="terminal-input">
   <input type="hidden" name="history" value="{{ history }}">
   <label>{{ session.prompt }}

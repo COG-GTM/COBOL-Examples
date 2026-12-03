@@ -19,6 +19,7 @@ CASES = {
     "search_long": ["3", "x" * 60, "n", "3", " " * 47 + "Nowhere", "n", "4"],
     "search_inner": ["3", "Fake St", "n", "3", "  Rock St, Nowhere  ", " y", "4"],
     "bad_menu": ["", " 1", "12", "5", "a", "1x", "4"],
+    "search_utf8": ["3", "café", "n", "3", "é" * 30, "n", "é", "4"],
 }
 SESSION = ["1", "3", "Tester1", "y", "  Nowhere  ", "N", "5", "", "4"]
 
@@ -47,6 +48,7 @@ def test_search_value_is_trimmed_wrapped_and_measured():
     assert search_value("  Tester1  ".ljust(48)) == ("%Tester1%".ljust(50), 9)
     assert search_value(" " * 48) == ("%%".ljust(50), 2)
     assert search_value("x" * 48) == ("%" + "x" * 48 + "%", 50)
+    assert search_value("café".ljust(43)) == ("%café%".ljust(49), 7)
 
 
 def test_seed_script_loads_every_account():
@@ -104,3 +106,14 @@ def test_page_ignores_a_tampered_history(client):
     response = client.post("/examples/sql-example", data={"history": "{bad", "line": "2"})
     assert response.status_code == 200
     assert json.loads(_history(response.text)) == ["2"]
+
+
+def test_page_caps_the_replayed_history(client):
+    from app.examples.sql import MAX_INPUTS
+
+    history = json.dumps(["1"] * (MAX_INPUTS + 50))
+    response = client.post("/examples/sql-example", data={"history": history, "line": "2"})
+    assert response.status_code == 200
+    assert _terminal(response.text) == run(["1"] * MAX_INPUTS).transcript
+    assert "input limit" in response.text
+    assert 'name="line"' not in response.text

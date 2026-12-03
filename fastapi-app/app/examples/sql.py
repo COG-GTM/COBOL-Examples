@@ -22,6 +22,8 @@ from app.templating import templates
 router = APIRouter()
 
 SEED_SCRIPT = "sql/create_test_db.sql"
+# The page replays every input on each request; this bounds that work.
+MAX_INPUTS = 200
 
 _COLUMNS = "ID, FIRST_NAME, LAST_NAME, PHONE, ADDRESS, IS_ENABLED, CREATE_DT, MOD_DT"
 ACCOUNT_ALL_CUR = f"SELECT {_COLUMNS} FROM ACCOUNTS ORDER BY ID"
@@ -69,12 +71,19 @@ def sqlite_seed_script(postgres_sql: str) -> str:
 def connect() -> sqlite3.Connection:
     conn = sqlite3.connect(":memory:")
     conn.execute("PRAGMA case_sensitive_like = ON")
+    if conn.execute("SELECT 'a' LIKE 'A'").fetchone()[0]:
+        raise RuntimeError("this SQLite build ignores PRAGMA case_sensitive_like")
     conn.executescript(sqlite_seed_script(catalog.read_source(SEED_SCRIPT)))
     return conn
 
 
 def pic_x(value: object, size: int) -> str:
-    return str(value)[:size].ljust(size)
+    """MOVE to PIC X(size): GnuCOBOL counts bytes, so UTF-8 text is cut and padded by byte.
+
+    A character split by the cut is dropped (the original passes the stray byte on).
+    """
+    text = str(value).encode()[:size].decode(errors="ignore")
+    return text + " " * (size - len(text.encode()))
 
 
 def pic_9(value: int, size: int) -> str:
@@ -108,7 +117,7 @@ def search_value(search_string: str) -> tuple[str, int]:
     """``string '%' function trim(ws-search-string) '%'`` into PIC X(50), and its length."""
     trimmed = search_string.strip(" ")
     text = pic_x("%" + trimmed + "%", 50)
-    return text, len(text.rstrip(" "))
+    return text, len(text.rstrip(" ").encode())
 
 
 @dataclass
@@ -189,13 +198,13 @@ def _query_accounts(conn: sqlite3.Connection, out, accept) -> None:
         out(" \nEnter search value: ")
         text, length = search_value(accept(48, "Search value"))
         out(f"Search value: {text}\nLength: {display_comp5_s9_4(length)}\n")
-        rows = conn.execute(ACCOUNT_QUERY_CUR, {"v": text[:length]}).fetchall()
+        rows = conn.execute(ACCOUNT_QUERY_CUR, {"v": text.encode()[:length].decode()}).fetchall()
         out(accounts_table(rows))
         out(" \nSearch again? (Y/[N]) ")
         again = accept(1, "Search again").upper() == "Y"
 
 
-def _page(request: Request, inputs: list[str]):
+def _page(request: Request, inputs: list[str], limit_reached: bool = False):
     return templates.TemplateResponse(
         request,
         "examples/sql/sql_example.html",
@@ -203,6 +212,7 @@ def _page(request: Request, inputs: list[str]):
             "example": catalog.find("sql-example"),
             "session": run(inputs),
             "history": json.dumps(inputs),
+            "limit_reached": limit_reached,
         },
     )
 
@@ -220,7 +230,8 @@ def sql_example_input(request: Request, form: CobolForm):
         history = []
     if not isinstance(history, list) or not all(isinstance(h, str) for h in history):
         history = []
+    history = history[:MAX_INPUTS]
     line = form.get("line")
-    if line is not None:
+    if line is not None and len(history) < MAX_INPUTS:
         history.append(line.replace("\r", "").split("\n")[0])
-    return _page(request, history)
+    return _page(request, history, limit_reached=len(history) >= MAX_INPUTS)
