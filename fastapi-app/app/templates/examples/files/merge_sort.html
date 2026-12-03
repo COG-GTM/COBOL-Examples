@@ -5,7 +5,7 @@
 <p>{{ example.summary }} The program writes two customer files, MERGEs them on ascending customer id into <code>merge-output.txt</code>, then SORTs that file on descending contract id into <code>sorted-contract-id.txt</code>, displaying each result.</p>
 {% include "_sources.html" %}
 <form method="post" action="{{ url_for('merge_sort_run') }}" style="max-width: none">
-  <p style="margin: 0">One customer per line: <code>id,last name,first name,contract id,comment</code>. Ids and contract ids are <code>PIC 9(5)</code>; names are <code>PIC X(50)</code> and the comment <code>PIC X(25)</code>.</p>
+  <p style="margin: 0">One customer per line: <code>id,last name,first name,contract id,comment</code> (the comment runs to the end of the line, commas included). Ids and contract ids are <code>PIC 9(5)</code>; names are <code>PIC X(50)</code> and the comment <code>PIC X(25)</code>.</p>
   <label>test-file-1.txt
     <textarea name="file_1" rows="8" spellcheck="false">
 {{ file_1 }}</textarea>
