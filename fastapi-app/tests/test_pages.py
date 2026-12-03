@@ -13,12 +13,13 @@ def test_index_links_every_example(client):
 
 
 def test_ported_examples_serve_their_port(client):
-    for group in catalog.GROUPS:
-        for example in group.examples:
-            if example.ported:
-                response = client.get(f"/examples/{example.slug}")
-                assert response.status_code == 200, example.slug
-                assert "not been ported yet" not in response.text, example.slug
+    ported = [e for g in catalog.GROUPS for e in g.examples if e.ported]
+    if not ported:
+        pytest.skip("no example is ported yet")
+    for example in ported:
+        response = client.get(f"/examples/{example.slug}")
+        assert response.status_code == 200, example.slug
+        assert "not been ported yet" not in response.text, example.slug
 
 
 def test_unported_example_page_links_its_sources(client):
