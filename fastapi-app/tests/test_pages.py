@@ -1,3 +1,5 @@
+import pytest
+
 from app import catalog
 
 
@@ -10,7 +12,9 @@ def test_index_links_every_example(client):
 
 
 def test_unported_example_page_links_its_sources(client):
-    unported = next(e for g in catalog.GROUPS for e in g.examples if not e.ported)
+    unported = next((e for g in catalog.GROUPS for e in g.examples if not e.ported), None)
+    if unported is None:
+        pytest.skip("every example is ported")
     response = client.get(f"/examples/{unported.slug}")
     assert response.status_code == 200
     assert "not been ported yet" in response.text
