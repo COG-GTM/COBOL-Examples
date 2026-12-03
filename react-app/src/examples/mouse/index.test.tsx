@@ -9,6 +9,17 @@ function cell(line: number, column: number) {
 }
 
 describe('mouse page', () => {
+  it('scrolls the drawing surface without a drag on the terminal', async () => {
+    const user = userEvent.setup()
+    render(<Page />, { wrapper: MemoryRouter })
+    const terminal = screen.getByRole('group', { name: 'Terminal' })
+    const scrollBy = vi.fn()
+    Object.defineProperties(terminal, { clientWidth: { value: 320 }, scrollBy: { value: scrollBy } })
+    await user.click(screen.getByRole('button', { name: 'Scroll right' }))
+    await user.click(screen.getByRole('button', { name: 'Scroll left' }))
+    expect(scrollBy.mock.calls).toEqual([[160, 0], [-160, 0]])
+  })
+
   it('draws with the mouse in the color picked on the keyboard', () => {
     render(<Page />, { wrapper: MemoryRouter })
     const terminal = screen.getByRole('group', { name: 'Terminal' })

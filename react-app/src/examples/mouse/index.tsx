@@ -74,10 +74,18 @@ export default function Page() {
       ) : (
         <>
           <p className="screen-note">
-            Click the terminal, then hold the left mouse button to draw. Keys 0–7 pick a color (8
+            Drag on the terminal with a finger or the left mouse button to draw. Keys 0–7 pick a color (8
             and 9 become 7, 0 is black and erases); Esc or Q ends the program. Current color:{' '}
             <strong>{COLOR_NAMES[state.color]}</strong>.
           </p>
+          <div className="screen-controls" role="group" aria-label="Scroll terminal">
+            <button type="button" onClick={() => terminal.current?.scrollBy(-terminal.current.clientWidth / 2, 0)}>
+              Scroll left
+            </button>
+            <button type="button" onClick={() => terminal.current?.scrollBy(terminal.current.clientWidth / 2, 0)}>
+              Scroll right
+            </button>
+          </div>
           <ScreenView
             ref={terminal}
             screen={state.screen}
