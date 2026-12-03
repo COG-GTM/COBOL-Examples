@@ -55,15 +55,19 @@ def test_source_text_is_escaped(client, monkeypatch):
 def test_source_viewer_masks_connection_passwords(client, monkeypatch):
     text = (
         "'UID=demo;' & 'PWD=s3cret;' password=hunter2 PWD={a b;c}}d}; Enter password: x\n"
-        "           'PWD=' &\n           'splitpw;' &"
+        "           'PWD=' &\n           'splitpw;' &\n"
+        "           'PWD=part' &\n           'tail;' &\n"
+        '           "PWD=contin\n      -    "ued;"'
     )
     monkeypatch.setattr(catalog, "read_source", lambda path: text)
     code = _code_block(client.get("/examples/sql-example/source?file=0").text)
-    for secret in ("s3cret", "hunter2", "a b", "c}}d", "splitpw"):
+    for secret in ("s3cret", "hunter2", "a b", "c}}d", "splitpw", "part", "tail", "contin", "ued"):
         assert secret not in code
     expected = (
         "'UID=demo;' & 'PWD=****;' password=**** PWD=****; Enter password: x\n"
-        "           'PWD=' &\n           '****;' &"
+        "           'PWD=' &\n           '****;' &\n"
+        "           'PWD=****' &\n           '****;' &\n"
+        '           "PWD=****\n      -    "****;"'
     )
     assert code == str(escape(expected))
 

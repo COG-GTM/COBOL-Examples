@@ -41,12 +41,30 @@ def read_source(path: str) -> str:
     return (REPO_ROOT / path).read_text(encoding="utf-8")
 
 
+# A COBOL literal ends with `' & '` or continues on a `-` line in column 7.
+_LITERAL_JOIN = r"(?:['\"]\s*&\s*['\"]|[ \t]*\r?\n[^\n]{6}-[ \t]*['\"])"
 _PASSWORD = re.compile(
-    r"\b(PWD|PASSWORD)=((?:['\"]\s*&\s*['\"])?)(?:\{(?:[^}]|\}\})*\}|[^;'\"\s]*)",
+    rf"\b(PWD|PASSWORD)=(\{{(?:[^}}]|\}}\}})*\}}|[^;'\"\s]*(?:{_LITERAL_JOIN}[^;'\"\s]*)*)",
     re.IGNORECASE,
 )
+_JOIN = re.compile(_LITERAL_JOIN)
+
+
+def _mask(match: re.Match[str]) -> str:
+    value = match[2]
+    if value.startswith("{"):
+        return f"{match[1]}=****"
+    parts = _JOIN.split(value)
+    joins = _JOIN.findall(value)
+    masked = [("****" if part else "") for part in parts]
+    if not any(parts):
+        masked[0] = "****"
+    out = masked[0]
+    for join, part in zip(joins, masked[1:], strict=True):
+        out += join + part
+    return f"{match[1]}={out}"
 
 
 def display_source(path: str) -> str:
     """Source text for the viewer, with connection-string passwords masked."""
-    return _PASSWORD.sub(r"\1=\2****", read_source(path))
+    return _PASSWORD.sub(_mask, read_source(path))
