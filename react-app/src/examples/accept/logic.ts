@@ -19,6 +19,7 @@ export interface AcceptInputs {
   /** null when the user lets the 3 second TIMEOUT expire. */
   beforeTimeout: string | null
   autoSkip: string
+  autoSkipAccepted: boolean
   /** null while the user is still typing (Enter not pressed yet). */
   noEcho: string | null
   upper: string
@@ -47,8 +48,12 @@ export function runAccept(inputs: AcceptInputs): ProgramOutput {
     { line: 2, col: 14, text: field(timed) },
     { line: 3, col: 1, text: 'Enter 16 chars to auto skip: ' },
     { line: 3, col: 30, text: typed(inputs.autoSkip) },
-    { line: 4, col: 1, text: 'You entered: ' },
-    { line: 4, col: 14, text: field(inputs.autoSkip) },
+    ...(inputs.autoSkipAccepted
+      ? [
+          { line: 4, col: 1, text: 'You entered: ' },
+          { line: 4, col: 14, text: field(inputs.autoSkip) },
+        ]
+      : []),
     // NO-ECHO shows nothing while typing; the value is DISPLAYed only after Enter.
     { line: 5, col: 1, text: 'Enter a value (no echo): ' },
     ...(inputs.noEcho === null

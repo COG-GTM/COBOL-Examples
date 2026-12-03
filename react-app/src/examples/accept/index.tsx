@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Console from '../../components/Console.tsx'
 import ExamplePage from '../../components/ExamplePage.tsx'
 import { splitArgs } from '../../cobol/commandLine.ts'
@@ -11,13 +11,16 @@ function AcceptExample() {
   const [timedOut, setTimedOut] = useState(false)
   const [beforeTimeout, setBeforeTimeout] = useState('typed')
   const [autoSkip, setAutoSkip] = useState('1234567890123456')
+  const [autoSkipAccepted, setAutoSkipAccepted] = useState(true)
   const [noEcho, setNoEcho] = useState('secret')
   const [noEchoEntered, setNoEchoEntered] = useState(true)
+  const noEchoInput = useRef<HTMLInputElement>(null)
   const [upper, setUpper] = useState('mixed Case')
   const output = runAccept({
     simple,
     beforeTimeout: timedOut ? null : beforeTimeout,
     autoSkip,
+    autoSkipAccepted,
     noEcho: noEchoEntered ? noEcho : null,
     upper,
   })
@@ -49,14 +52,30 @@ function AcceptExample() {
         </label>
       </div>
       <div style={row}>
-        <label className="field">
-          AUTO-SKIP
-          <input value={autoSkip} maxLength={16} onChange={(e) => setAutoSkip(e.target.value)} />
-        </label>
+        <form onSubmit={(e) => {
+          e.preventDefault()
+          setAutoSkipAccepted(true)
+          noEchoInput.current?.focus()
+        }}>
+          <label className="field">
+            AUTO-SKIP (16 characters or Enter)
+            <input
+              value={autoSkip}
+              maxLength={16}
+              onChange={(e) => {
+                const value = e.target.value
+                setAutoSkip(value)
+                setAutoSkipAccepted(value.length === 16)
+                if (value.length === 16) noEchoInput.current?.focus()
+              }}
+            />
+          </label>
+        </form>
         <form onSubmit={(e) => (e.preventDefault(), setNoEchoEntered(true))}>
           <label className="field">
             NO-ECHO (Enter to accept)
             <input
+              ref={noEchoInput}
               type="password"
               value={noEcho}
               maxLength={16}

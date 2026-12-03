@@ -8,6 +8,7 @@ describe('accept.cbl', () => {
     simple: 'test',
     beforeTimeout: 'typed',
     autoSkip: 'short',
+    autoSkipAccepted: true,
     noEcho: 'secret',
     upper: 'abc',
   }

@@ -50,6 +50,25 @@ describe('accept page', () => {
     expect(log).toHaveTextContent('accept from exception status: 000000000')
   })
 
+  it('commits AUTO-SKIP at 16 characters or on Enter and moves to NO-ECHO', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    const input = screen.getByLabelText(/AUTO-SKIP/)
+    const noEcho = screen.getByLabelText(/NO-ECHO/)
+    const log = screen.getByRole('log', { name: 'accept.cbl screen' })
+    await user.clear(input)
+    await user.type(input, 'abcdefghijklmnO')
+    expect(input).toHaveFocus()
+    expect(log).not.toHaveTextContent('You entered: abcdefghijklmnO')
+    await user.type(input, 'P')
+    expect(noEcho).toHaveFocus()
+    expect(log).toHaveTextContent('You entered: abcdefghijklmnOP')
+    await user.clear(input)
+    await user.type(input, 'short{Enter}')
+    expect(noEcho).toHaveFocus()
+    expect(log).toHaveTextContent('You entered: short')
+  })
+
   it('reveals SECURE and NO-ECHO values only after Enter', async () => {
     const user = userEvent.setup()
     renderPage()
