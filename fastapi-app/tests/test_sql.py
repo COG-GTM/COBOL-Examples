@@ -171,3 +171,31 @@ def test_like_is_case_sensitive_and_honors_escapes():
     assert one("SELECT 'a%b' LIKE 'a\\%b' ESCAPE '\\'") == 1
     assert one("SELECT 'axb' LIKE 'a\\%b' ESCAPE '\\'") == 0
     assert one("SELECT NULL LIKE 'a'") is None
+
+
+def test_like_matches_a_regex_reference_and_never_backtracks_badly():
+    import itertools
+    import time
+
+    from app.examples.sql import postgres_like
+
+    def reference(pattern, value):
+        regex = "".join({"%": ".*", "_": "."}.get(c) or re.escape(c) for c in pattern)
+        return re.fullmatch(regex, value, re.DOTALL) is not None
+
+    for n in range(5):
+        for pattern in map("".join, itertools.product("a%_", repeat=n)):
+            for value in ["", "a", "b", "ab", "aa", "aba", "baab"]:
+                assert postgres_like(pattern, value) == reference(pattern, value), (pattern, value)
+    start = time.perf_counter()
+    assert not postgres_like("%a" * 24 + "%b", "a" * 50)
+    assert time.perf_counter() - start < 0.1
+
+
+def test_seed_translation_keeps_quoted_values():
+    script = sqlite_seed_script(
+        "CREATE TABLE t (\n\tid serial not null,\n\tx varchar);\n"
+        "INSERT INTO t (x) VALUES ('1 Serial St');"
+    )
+    assert "\tid integer not null" in script
+    assert "'1 Serial St'" in script
