@@ -4,5 +4,8 @@
 <p><a href="{{ url_for('example', slug=example.slug) }}">&larr; {{ example.title }}</a></p>
 <h1>{{ path }}</h1>
 {% include "_sources.html" %}
+{% if masked %}
+<p class="masked-note">Connection-string passwords are shown as <code>****</code>. Put in your own before you build this program.</p>
+{% endif %}
 <pre class="source"><code>{{ text }}</code></pre>
 {% endblock %}

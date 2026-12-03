@@ -1,3 +1,5 @@
+import re
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -37,4 +39,60 @@ def find(slug: str) -> Example | None:
 
 
 def read_source(path: str) -> str:
-    return (REPO_ROOT / path).read_text(encoding="utf-8")
+    """The committed copy of a source, so local edits (like real credentials) never show.
+
+    Outside a git checkout, or for a file git doesn't track, it falls back to the file on disk.
+    """
+    try:
+        committed = subprocess.run(
+            ["git", "show", f"HEAD:./{path}"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            check=True,
+            timeout=5,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return (REPO_ROOT / path).read_text(encoding="utf-8")
+    return committed.decode("utf-8")
+
+
+# Literals joined with `&` or continued on a `-` line in column 7, across
+# blank lines, `*>` inline comments and `*` or `/` comment lines.
+_COMMENT_LINE = r"\r?\n[^\n]{6}[*/][^\n]*"
+_GAP = rf"(?:{_COMMENT_LINE}|\*>[^\n]*|\s)*"
+_LITERAL_JOIN = re.compile(
+    rf"['\"]{_GAP}&{_GAP}['\"]|[ \t]*(?:{_COMMENT_LINE}|\r?\n[ \t]*(?=\r?\n))*"
+    rf"\r?\n[^\n]{{6}}-[ \t]*['\"]"
+)
+_PASSWORD = re.compile(r"(?<!\w)(?:PWD|PASSWORD)\s*=\s*(\{(?:[^}]|\}\})*\}|[^;\n]*)", re.IGNORECASE)
+
+
+def mask_passwords(text: str) -> str:
+    """Mask connection-string passwords, even when COBOL splits them across literals."""
+    joined, origin, start = [], [], 0
+    for join in _LITERAL_JOIN.finditer(text):
+        joined.append(text[start : join.start()])
+        origin.extend(range(start, join.start()))
+        start = join.end()
+    joined.append(text[start:])
+    origin.extend(range(start, len(text)))
+    hidden = set()
+    for match in _PASSWORD.finditer("".join(joined)):
+        hidden.update(origin[i] for i in range(*match.span(1)))
+    if not hidden:
+        return text
+    out, i = [], 0
+    while i < len(text):
+        if i in hidden:
+            out.append("****")
+            while i in hidden:
+                i += 1
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
+def display_source(path: str) -> str:
+    """Source text for the viewer, with connection-string passwords masked."""
+    return mask_passwords(read_source(path))
