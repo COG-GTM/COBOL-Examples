@@ -97,6 +97,8 @@ def test_xml_generate_matches_cobc():
 def test_xml_generate_needs_room_for_the_final_newline():
     fits = records.xml_generate("&" * 10, "&" * 10, "&&&<<<aaaa")
     assert fits == cobc("xml_generate_just_fits.txt")
+    exact_fit = records.xml_generate("&" * 10, "&" * 10, "&&&<<<aaaa", False)
+    assert exact_fit == cobc("xml_generate_exact_fit.txt")
     at_capacity = records.xml_generate("&" * 10, "&" * 10, "&&&&&<aaaa")
     assert at_capacity == cobc("xml_generate_at_capacity.txt")
 
