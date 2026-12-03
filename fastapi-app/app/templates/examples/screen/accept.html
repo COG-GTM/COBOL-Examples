@@ -7,7 +7,7 @@
 <p>Runs <code>accept.cbl</code>: a plain line-mode <code>ACCEPT</code>, then <code>ACCEPT OMITTED</code> switches to screen mode for <code>TIMEOUT</code>, <code>AUTO-SKIP</code>, <code>NO-ECHO</code> and <code>UPPER</code>. Every answer goes into the same <code>PIC X(16)</code> field.</p>
 <form method="post" action="{{ url_for('accept_run') }}">
   {% for name, label, hint in [
-    ("simple", "Simple accept. Enter a value:", "Line mode: the field keeps the first 16 characters."),
+    ("simple", "Simple accept. Enter a value:", "Line mode: the field keeps the first 16 bytes (a non-ASCII character takes 2 or more)."),
     ("timeout", "Enter value or wait 3 seconds:", "Leave empty to let the 3 seconds run out."),
     ("auto_skip", "Enter 16 chars to auto skip:", "The field ends by itself at 16 characters."),
     ("no_echo", "Enter a value (no echo):", "Nothing shows on screen while typing."),
