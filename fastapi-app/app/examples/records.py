@@ -400,7 +400,8 @@ def xml_generate(
     root = b'<ws-record enabled="' + fields[3].rstrip(b" ") + b'"'
     root += b">" + children + b"</ws-record>" if children else b"/>"
     document = b'<?xml version="1.0"?>\n' + root
-    if len(document) > 256:
+    # libxml2 ends the document with a newline; libcob only drops it if it fits in the field.
+    if len(document) + 1 > 256:
         return b"Error generating xml error " + XML_OUT_FIELD_TOO_SMALL + b"\n"
     lines = [
         b"XML document successfully generated.",

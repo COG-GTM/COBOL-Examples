@@ -94,6 +94,17 @@ def test_xml_generate_matches_cobc():
     assert records.xml_generate("&" * 10, "&" * 10, "&" * 10) == cobc("xml_generate_overflow.txt")
 
 
+def test_xml_generate_needs_room_for_the_final_newline():
+    fits = records.xml_generate("&" * 10, "&" * 10, "&&&<<<aaaa")
+    assert fits == cobc("xml_generate_just_fits.txt")
+    at_capacity = records.xml_generate("&" * 10, "&" * 10, "&&&&&<aaaa")
+    assert at_capacity == cobc("xml_generate_at_capacity.txt")
+
+
+def test_search_reads_one_line_per_accept():
+    assert records.search(["3\nignored", "2", "102", "499", "1"]) == cobc("search.txt")
+
+
 @pytest.mark.parametrize("slug", ["redefines", "search", "json-generate", "xml-generate"])
 def test_pages_show_the_default_run(client, slug):
     response = client.get(f"/examples/{slug}")
