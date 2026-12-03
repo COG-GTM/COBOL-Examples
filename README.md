@@ -7,3 +7,15 @@ All program were written using [GnuCOBOL](https://gnucobol.sourceforge.io/) in L
 
 
 
+
+## Python FastAPI port
+
+[`fastapi-app/`](fastapi-app/) ports these examples to Python 3.12 with FastAPI. Each example gets a web page that runs the port and links to the original COBOL source. To try it, install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
+
+```sh
+cd fastapi-app
+uv sync
+uv run uvicorn app.main:app
+```
+
+Then open http://127.0.0.1:8000. [`fastapi-app/README.md`](fastapi-app/README.md) covers tests, hosting and how each example maps to its COBOL program.

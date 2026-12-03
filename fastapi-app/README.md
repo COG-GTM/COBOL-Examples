@@ -1,0 +1,56 @@
+# COBOL Examples: Python FastAPI port
+
+A FastAPI app with one page per COBOL program in this repository. Each page runs the Python port and links to the original source, so you can compare the two. The index at `/` lists every example and marks the ones that aren't ported yet.
+
+## Run it
+
+You need Python 3.12 or newer and [uv](https://docs.astral.sh/uv/getting-started/installation/). Nothing else: no GnuCOBOL and no database server.
+
+```sh
+cd fastapi-app
+uv sync                            # creates .venv from uv.lock
+uv run uvicorn app.main:app --reload
+```
+
+Then open http://127.0.0.1:8000.
+
+- Each example page's form takes the same input the COBOL program reads from the terminal or the command line. Input is used exactly as typed: leading and trailing spaces are kept, and an empty field counts as empty input.
+- The **Original source** links on each page show the `.cbl` files (and READMEs) from this repository as they are in your checkout.
+- FastAPI also serves its generated API docs at `/docs`.
+
+## Test it
+
+```sh
+uv run pytest                 # tests, pinned to real GnuCOBOL output in tests/fixtures/
+uv run ruff check .           # lint
+uv run ruff format --check .  # formatting
+```
+
+CI runs the same three commands (`.github/workflows/fastapi-app.yml`) on every pull request that touches `fastapi-app/` or the COBOL sources.
+
+To refresh a fixture, compile the original program with GnuCOBOL 3.1.2 (`cobc -x <file>.cbl`; the sources are fixed-format, so don't pass `-free`), run it, and save its output under `tests/fixtures/<group>/`.
+
+## Host it
+
+The app is a single ASGI process with no state on disk, so any Python host works. It reads the COBOL sources from the repository checkout, so deploy the whole repository, not just `fastapi-app/`:
+
+```sh
+cd fastapi-app
+uv sync --no-dev --locked
+uv run --no-dev uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Put it behind a reverse proxy for TLS. There is no login. It is a demo, so don't serve a checkout that holds real credentials (the SQL example's connection string is meant to be edited locally).
+
+## How the examples map
+
+| Group | Examples | COBOL sources |
+| --- | --- | --- |
+| Strings & numbers | TRIM, UNSTRING, IS NUMERIC, NUMVAL, COMP fields, DISPLAY | `trim/`, `unstring/`, `is_numeric/`, `numval_test/`, `comp_test/`, `display_test/` |
+| Records & tables | REDEFINES, SEARCH and SEARCH ALL, JSON GENERATE, XML GENERATE | `redifines/`, `search/`, `json_generate/`, `xml_generate/` |
+| Files | MERGE and SORT, Report Writer | `merge_sort/`, `report_writer/` |
+| Runtime | Command-line arguments, ACCEPT FROM, Sub programs, DISPLAY timing | `read_command_args/`, `accept/accept_from.cbl`, `sub_program/`, `display_timing/` |
+| Screen I/O | ACCEPT, ACCEPT SECURE, Screen size, Mouse | `accept/`, `screen_size/`, `mouse/` |
+| SQL | Embedded SQL | `sql/` (runs on SQLite instead of PostgreSQL) |
+
+Contributors: [`AGENTS.md`](AGENTS.md) describes the layout and how to port an example.
