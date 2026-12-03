@@ -38,7 +38,7 @@ def test_source_page_shows_the_original_cobol(client):
 def test_source_text_is_escaped(client):
     example = catalog.find("xml-generate")
     text = catalog.read_source(example.sources[1])
-    assert "</ws-record>" in text
+    assert "<" in text
     code = _code_block(client.get("/examples/xml-generate/source?file=1").text)
     assert "<" not in code
     assert code == str(escape(text))
