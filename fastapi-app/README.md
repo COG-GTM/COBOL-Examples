@@ -4,7 +4,7 @@ A FastAPI app with one page per example in this repository. A ported example's p
 
 ## Run it
 
-You need Python 3.12 or newer and [uv](https://docs.astral.sh/uv/getting-started/installation/). Nothing else: no GnuCOBOL and no database server.
+You need Python 3.12 or newer, [uv](https://docs.astral.sh/uv/getting-started/installation/) and, when you run from a git checkout, `git` on your `PATH`. Nothing else: no GnuCOBOL and no database server.
 
 ```sh
 cd fastapi-app
@@ -15,7 +15,7 @@ uv run uvicorn app.main:app --reload
 Then open http://127.0.0.1:8000.
 
 - Each ported example's form takes the same input the COBOL program reads from the terminal or the command line. Input is used exactly as typed: leading and trailing spaces are kept, and an empty field counts as empty input.
-- The **Original source** links on each page show the `.cbl` files (and READMEs) from this repository as last committed, so local edits don't show; outside a git checkout they show the files on disk.
+- The **Original source** links on each page show the `.cbl` files (and READMEs) from this repository as last committed, so local edits don't show. In a checkout, a file git can't serve from the last commit (uncommitted, or `git` missing) returns 404; outside a git checkout the pages show the files on disk.
 - FastAPI also serves its generated API docs at `/docs`.
 
 ## Test it
@@ -40,7 +40,7 @@ uv sync --no-dev --locked
 uv run --no-dev uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers
 ```
 
-Run a reverse proxy on the same machine to handle TLS, answer only for the app's own hostname (reject any other `Host`) and pass that `Host` header through, set `X-Forwarded-Proto: https`, replace `X-Forwarded-For` with the client's address, and forward to `127.0.0.1:8000`, so clients never reach the app over plain HTTP. If the proxy runs on another host, bind to a private interface instead, add `--forwarded-allow-ips <proxy IP>` so links keep the `https` scheme, and firewall port 8000. There is no login. It is a demo: the source pages show committed files with connection-string passwords masked, but never commit real credentials, and don't deploy a copy without git history that holds them.
+Run a reverse proxy on the same machine to handle TLS, answer only for the app's own hostname (reject any other `Host`) and pass that `Host` header through, set `X-Forwarded-Proto: https`, replace `X-Forwarded-For` with the client's address, and forward to `127.0.0.1:8000`, so clients never reach the app over plain HTTP. Have the proxy rate-limit requests, since each source page runs `git show`. If the proxy runs on another host, bind to a private interface instead, add `--forwarded-allow-ips <proxy IP>` so links keep the `https` scheme, and firewall port 8000. There is no login. It is a demo: the source pages show committed files with connection-string passwords masked, but never commit real credentials, and don't deploy a copy without git history that holds them.
 
 ## How the examples map
 
