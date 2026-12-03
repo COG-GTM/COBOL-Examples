@@ -11,7 +11,6 @@ import re
 import sqlite3
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from urllib.parse import urlencode
 
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
@@ -209,8 +208,15 @@ def _query_accounts(conn: sqlite3.Connection, out, accept) -> None:
         again = accept(1, "Search again").upper() == "Y"
 
 
+def form_encoded_size(text: str) -> int:
+    """Bytes a browser sends for ``text`` in an urlencoded form (WHATWG keeps ``*-._``)."""
+    return sum(
+        1 if c.isascii() and (c.isalnum() or c in "*-._ ") else 3 * len(c.encode()) for c in text
+    )
+
+
 def _history_too_big(history: list[str]) -> bool:
-    return len(urlencode({"history": json.dumps(history)})) > HISTORY_BUDGET
+    return form_encoded_size(json.dumps(history)) > HISTORY_BUDGET
 
 
 def _page(request: Request, inputs: list[str], limit_reached: bool = False):

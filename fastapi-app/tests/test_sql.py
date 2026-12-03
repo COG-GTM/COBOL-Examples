@@ -1,7 +1,6 @@
 import json
 import re
 from html import unescape
-from urllib.parse import urlencode
 
 import pytest
 
@@ -120,11 +119,12 @@ def test_page_caps_the_replayed_history(client):
     assert 'name="line"' not in response.text
 
 
-def test_page_stops_before_the_history_outgrows_the_form_cap(client):
-    from app.examples.sql import MAX_LINE
+@pytest.mark.parametrize("char", ["\x01", "~"])
+def test_page_stops_before_the_history_outgrows_the_form_cap(client, char):
+    from app.examples.sql import MAX_LINE, form_encoded_size
     from app.forms import MAX_FORM_BYTES
 
-    line = "\x01" * MAX_LINE
+    line = char * MAX_LINE
     history = "[]"
     for _ in range(100):
         response = client.post("/examples/sql-example", data={"history": history, "line": line})
@@ -133,7 +133,8 @@ def test_page_stops_before_the_history_outgrows_the_form_cap(client):
             break
         history = _history(response.text)
         assert len(json.loads(history)[-1]) == MAX_LINE
-        assert len(urlencode({"history": history, "line": "\uffff" * MAX_LINE})) <= MAX_FORM_BYTES
+        next_post = f"history={history}&line={'\uffff' * MAX_LINE}"
+        assert form_encoded_size(next_post) <= MAX_FORM_BYTES
     assert "input limit" in response.text
 
 
